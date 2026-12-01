@@ -4,14 +4,14 @@
 
 **Proyecto:** Gestión y seguimiento de documentos en empresas aseguradoras
 **Integrante(s):** [COMPLETAR]
-**Período:** [COMPLETAR] – 2026-12-02
+**Período:** 2026-11-20 – 2026-12-02
 
 ## 1. Herramientas de IA usadas
 
 | Herramienta | Versión / modelo | Uso |
 |---|---|---|
 | Claude Code (CLI de Anthropic) | Claude Opus 5.5 (`claude-opus-5-5`) | Aplicación de los agentes, cierre de hallazgos, implementación del backend y del frontend, adecuación del repositorio al Segundo Parcial (2026-12-02) |
-| OpenCode (agente de programación de código abierto) | [COMPLETAR: modelo usado] | Primeras versiones: PRD hasta la v0.4 con `01 AGENT_PRD.md` |
+| OpenCode (agente de programación de código abierto) | Claude Sonnet | Primeras versiones: PRD hasta la v0.4 con `01 AGENT_PRD.md` |
 | Cucumber.js | 13.3 (no es IA) | Ejecución de los escenarios Gherkin |
 
 ## 2. Prompts y agentes por entregable
