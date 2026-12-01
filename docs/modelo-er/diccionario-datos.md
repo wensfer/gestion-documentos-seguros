@@ -4,7 +4,7 @@
 **Motor:** PostgreSQL 18 (probado en 18.6; requiere 12 o superior) · convenciones de Laravel
 **Fuente física:** `database/schema.sql` · **Datos de prueba:** `database/seed.sql`
 **Diagrama:** `docs/modelo-er/diagrama-er.png` (imagen) · `docs/modelo-er/diagrama-er.mmd` (fuente Mermaid, notación Crow's Foot) · `diagrama-er.svg`
-**Requisitos:** PRD v0.8 (`docs/PRD.md`) · HU-001 a HU-016 (`docs/historias-usuario.md`)
+**Requisitos:** PRD v0.9 (`docs/PRD.md`) · HU-001 a HU-017 (`docs/historias-usuario.md`)
 **Fecha:** 2026-12-02
 
 Convenciones: `TIMESTAMP(0)` = `TIMESTAMP(0) WITHOUT TIME ZONE`. Valores de dominio en MAYÚSCULAS sin tildes; la interfaz muestra la etiqueta legible. Todas las FK son `ON DELETE RESTRICT ON UPDATE NO ACTION`: nada se elimina, se desactiva (PRD 6.4.8). Las tablas propias de Laravel (`sessions`, `password_reset_tokens`, `jobs`, etc.) no se documentan aquí.
@@ -20,6 +20,7 @@ Convenciones: `TIMESTAMP(0)` = `TIMESTAMP(0) WITHOUT TIME ZONE`. Valores de domi
 | `renovaciones` | Histórico inmutable | Renovaciones con fechas anteriores y nuevas | RF-09 |
 | `alertas` | Histórico (no se elimina; cambia estado y destinatario) | Alertas de vencimiento a 30, 15 y 7 días | RF-07, RF-08 |
 | `historial_documentos` | Histórico inmutable | Eventos de cada documento | RF-10 |
+| `archivos_documento` | Histórico inmutable | Copias digitales (PDF, JPG, PNG) que respaldan cada documento | RF-17 |
 
 ---
 
@@ -154,7 +155,7 @@ Inmutable: sin `updated_at`. Modelo Eloquent: `HistorialDocumento` (`UPDATED_AT 
 |---|---|---|---|---|---|---|
 | `id` | `BIGINT IDENTITY` | No | — | PK | Identificador | PRD 6.4.7 |
 | `documento_id` | `BIGINT` | No | — | FK → `documentos.id` | Documento | PRD 6.4.7 |
-| `evento` | `VARCHAR(15)` | No | — | `CHECK IN ('REGISTRO','CAMBIO_ESTADO','RENOVACION','REASIGNACION','MODIFICACION')` | Tipo de evento | PRD 6.4.7 |
+| `evento` | `VARCHAR(15)` | No | — | `CHECK IN ('REGISTRO','CAMBIO_ESTADO','RENOVACION','REASIGNACION','MODIFICACION','DIGITALIZACION')` | Tipo de evento | PRD 6.4.7 |
 | `estado_anterior` | `VARCHAR(16)` | Sí | — | `CHECK` dominio de estados | Estado antes del evento | PRD 6.4.7 |
 | `estado_nuevo` | `VARCHAR(16)` | Sí | — | `CHECK` dominio de estados | Estado después del evento | PRD 6.4.7 |
 | `renovacion_id` | `BIGINT` | Sí | — | FK → `renovaciones.id`; obligatorio si `RENOVACION` | Renovación asociada | RF-10 |
@@ -168,6 +169,25 @@ Restricciones `CHECK` por evento: `REGISTRO` (sin estado anterior), `CAMBIO_ESTA
 
 Acceso (SOL-01): el SEG solo consulta el historial de documentos que tiene asignados actualmente. Tras una reasignación, el nuevo responsable ve todos los eventos, incluidos los anteriores.
 
+## 8. `archivos_documento`
+
+Copias digitales de respaldo (RF-17, RN-14, SOL-16). Inmutable: sin `updated_at`; no se modifica ni se elimina. Modelo Eloquent: `ArchivoDocumento`. El archivo se guarda en el disco privado `documentos` de Laravel (`storage/app/private/documentos`), fuera del directorio público; esta tabla guarda sus metadatos.
+
+| Columna | Tipo | Nulo | Por defecto | Restricciones | Descripción | Origen |
+|---|---|---|---|---|---|---|
+| `id` | `BIGINT IDENTITY` | No | — | PK | Identificador | PRD 6.4.9 |
+| `documento_id` | `BIGINT` | No | — | FK → `documentos.id` | Documento al que respalda | PRD 6.4.9 |
+| `nombre_original` | `VARCHAR(255)` | No | — | | Nombre del archivo tal como se subió | PRD 6.4.9 |
+| `ruta` | `VARCHAR(500)` | No | — | `UNIQUE` (`uq_archivos_documento_ruta`) | Ruta interna `{documento_id}/{uuid}.{ext}`; nunca se expone en la API | RN-14 |
+| `tipo_mime` | `VARCHAR(100)` | No | — | `CHECK IN ('application/pdf','image/jpeg','image/png')` | Formato del archivo | RN-14 |
+| `tamano_bytes` | `BIGINT` | No | — | `CHECK (tamano_bytes > 0 AND tamano_bytes <= 10485760)` | Tamaño; máximo 10 MB | RN-14 |
+| `hash_sha256` | `CHAR(64)` | No | — | `UNIQUE (documento_id, hash_sha256)` | Huella del contenido: integridad del respaldo y control de duplicados | RN-14 |
+| `descripcion` | `VARCHAR(255)` | Sí | — | | Descripción opcional ("Póliza firmada") | PRD 6.4.9 |
+| `created_at` | `TIMESTAMP(0)` | No | `CURRENT_TIMESTAMP` | | Fecha de digitalización | PRD 6.4.9 |
+| `usuario_id` | `BIGINT` | No | — | FK → `users.id` | ADM o SEG responsable que subió el archivo | RN-14 |
+
+Índices: `uq_archivos_documento_documento_hash (documento_id, hash_sha256)` también lista las copias de un documento; `idx_archivos_documento_usuario_id (usuario_id)` para la FK.
+
 ## Relaciones
 
 | Relación | Cardinalidad | FK |
@@ -178,6 +198,8 @@ Acceso (SOL-01): el SEG solo consulta el historial de documentos que tiene asign
 | `documentos` → `renovaciones` | 1 : 0..N | `renovaciones.documento_id` |
 | `documentos` → `alertas` | 1 : 0..N (máx. 3 **activas** por ciclo) | `alertas.documento_id` |
 | `documentos` → `historial_documentos` | 1 : 1..N | `historial_documentos.documento_id` |
+| `documentos` → `archivos_documento` | 1 : 0..N | `archivos_documento.documento_id` |
+| `users` → `archivos_documento` (subió) | 1 : 0..N | `archivos_documento.usuario_id` |
 | `users` → `renovaciones` / `alertas` / `historial_documentos` | 1 : 0..N | `usuario_id`, `destinatario_id`, `responsable_*_id`, `usuario_id` |
 | `renovaciones` → `historial_documentos` | 1 : 0..1 | `historial_documentos.renovacion_id` |
 
@@ -215,6 +237,7 @@ No hay dependencias transitivas entre atributos no clave:
 | Columna | Por qué parece redundante | Por qué se conserva |
 |---|---|---|
 | `documentos.estado` | Se deriva de `fecha_vencimiento` y de la fecha actual (RN-01). | La fecha actual no es un dato de la tabla, así que el estado cambia sin que cambie ninguna columna. Guardarlo permite (1) filtrar e indexar por estado (`idx_documentos_estado`, RF-05, RNF-01) y (2) detectar el cambio para registrar el evento `CAMBIO_ESTADO` en el historial (RF-10, SOL-08). Lo recalcula siempre el sistema; el usuario nunca lo edita (RN-02). |
+| `archivos_documento.tipo_mime`, `tamano_bytes`, `nombre_original` | Se podrían leer del propio archivo. | El archivo está fuera de la base; guardarlos permite listar, validar con `CHECK` y mostrar las copias sin abrir cada archivo. Se fijan al subir y no cambian. |
 | `renovaciones.fecha_vigencia_anterior` / `fecha_vencimiento_anterior` | Las fechas anteriores ya estuvieron en `documentos`. | Son una **foto histórica**: `documentos` solo guarda las fechas actuales y las anteriores se perderían al renovar (RN-10). No son una copia de un valor vigente. |
 | `alertas.fecha_vencimiento_ciclo` | Coincide con `documentos.fecha_vencimiento` mientras el ciclo está abierto. | Identifica el ciclo de vigencia al que pertenece la alerta. Al renovar o corregir la fecha, las alertas antiguas conservan su ciclo y se distinguen de las nuevas (RN-04, SOL-03, SOL-11). |
 | `alertas.destinatario_id` | Coincide con `documentos.responsable_id` en las alertas pendientes. | Las alertas de ciclos anteriores conservan a quien se enviaron aunque el documento cambie de responsable (RN-05, SOL-02, SOL-12). |
@@ -230,6 +253,7 @@ No hay dependencias transitivas entre atributos no clave:
 | `idx_documentos_responsable_id` | El SEG solo ve sus documentos (SOL-01); reporte por responsable; reasignación masiva. |
 | `idx_documentos_cliente_id`, `idx_documentos_registrado_por_id` | Filtro y reporte por cliente; FK sin índice automático en PostgreSQL. |
 | `uq_documentos_tipo_cliente_fechas` | Evita documentos duplicados (RN-09) y cubre las búsquedas por `tipo_documento_id`. |
+| `uq_archivos_documento_documento_hash` | El mismo archivo no se sube dos veces al mismo documento (RN-14); lista las copias de un documento. |
 | `uq_alertas_documento_umbral_ciclo` (parcial, `estado = 'ACTIVA'`) | Una alerta activa por documento, umbral y ciclo (RN-04); hace idempotente la revisión diaria (SOL-04). |
 | `idx_alertas_documento_id_ciclo`, `idx_alertas_destinatario_id_created_at` | Alertas pendientes de un documento al reasignar o renovar; panel de alertas del usuario (RF-08). |
 | `idx_renovaciones_*`, `idx_historial_documentos_*` | Historial y renovaciones de un documento en orden cronológico (RF-09, RF-10); FK sin índice automático. |

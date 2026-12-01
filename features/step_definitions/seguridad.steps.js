@@ -9,6 +9,8 @@ const ROLES = { ADM: 'Administrador', SEG: 'Personal de seguros', SUPER: 'Superv
 Given('que existen los usuarios:', function (tabla) {
   this.prepararBase();
   this.fixture('usuarios', tabla.hashes());
+  this.contrasenas = Object.fromEntries(tabla.hashes().map((u) => [u.correo, u['contraseña']]));
+  this.correos = Object.fromEntries(tabla.hashes().map((u) => [u.nombre, u.correo]));
 });
 
 Given('que existe el cliente {string} con correo {string}', function (nombre, correo) {

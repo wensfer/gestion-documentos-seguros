@@ -113,6 +113,12 @@ class Documento extends Model
         return $this->hasMany(Alerta::class);
     }
 
+    /** Copias digitales del documento (RF-17, HU-017). */
+    public function archivos(): HasMany
+    {
+        return $this->hasMany(ArchivoDocumento::class);
+    }
+
     public function historial(): HasMany
     {
         return $this->hasMany(HistorialDocumento::class);

@@ -32,7 +32,7 @@ Desde la v0.8 la especificación sigue la estructura del repositorio exigida por
 ├── features/                     ← escenarios ejecutables
 │   ├── usuarios/          HU-001, HU-016
 │   ├── clientes/          HU-002
-│   ├── documentos/        HU-003, HU-004, HU-009, HU-013, HU-015
+│   ├── documentos/        HU-003, HU-004, HU-009, HU-013, HU-015, HU-017
 │   ├── consultas/         HU-005, HU-010
 │   ├── control-vigencia/  HU-006, HU-007
 │   ├── alertas/           HU-008
@@ -83,15 +83,15 @@ BDD_DB=otra_base npm run bdd   # otra base de pruebas
 
 **Estado (2026-12-02):**
 
-1. **Sintaxis con el parser oficial:** realizada. `npm run bdd:verificar` analiza los 145 escenarios (195 ejecuciones al expandir los `Ejemplos`) sin errores.
-2. **Definiciones de pasos:** implementadas para el inicio de sesión de HU-012 (BDD-012-01 a BDD-012-04): 5 ejecuciones, 18 pasos, todos pasan contra la API. El resto de los pasos aún no tiene definición: Cucumber los informa como *undefined* y genera el esqueleto de código para implementarlos.
-3. **Cobertura del comportamiento:** cada escenario está verificado además por pruebas PHPUnit del backend (`BACKEND/tests`, 78 pruebas), vinculadas en `HISTORIAL_CAMBIOS_BDD.md`.
+1. **Sintaxis con el parser oficial:** realizada. `npm run bdd:verificar` analiza los 153 escenarios (209 ejecuciones al expandir los `Ejemplos`) sin errores.
+2. **Definiciones de pasos:** implementadas para el inicio de sesión de HU-012 (BDD-012-01 a BDD-012-04: 5 ejecuciones, 18 pasos) y para la digitalización de HU-017 (BDD-017-01 a BDD-017-08: 14 ejecuciones, 77 pasos); todos pasan contra la API (`npm run bdd:login`, `npm run bdd:digitalizacion`). El resto de los pasos aún no tiene definición: Cucumber los informa como *undefined* y genera el esqueleto de código para implementarlos.
+3. **Cobertura del comportamiento:** cada escenario está verificado además por pruebas PHPUnit del backend (`BACKEND/tests`, 85 pruebas), vinculadas en `HISTORIAL_CAMBIOS_BDD.md`.
 
 ## Estado de los artefactos
 
 | Artefacto | Estado |
 |---|---|
-| 16 archivos `.feature` (145 escenarios) | ACTUALIZADO · sintaxis validada con Cucumber · pasos de inicio de sesión implementados |
+| 17 archivos `.feature` (153 escenarios) | ACTUALIZADO · sintaxis validada con Cucumber · pasos de inicio de sesión implementados |
 | BDD_GHERKIN.md | ACTUALIZADO |
 | MATRIZ_TRAZABILIDAD_BDD.md | ACTUALIZADO |
 | CASOS_PRUEBA_BDD.md | ACTUALIZADO (regenerado desde los `.feature`) |

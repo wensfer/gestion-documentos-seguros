@@ -41,14 +41,17 @@ Todas las rutas llevan el prefijo `/api` y usan JSON. La autenticación es por t
 | `PUT /documentos/{id}` | ADM, SEG responsable | HU-015 |
 | `POST /documentos/{id}/renovaciones` | ADM, SEG responsable | HU-009 |
 | `PATCH /documentos/{id}/responsable` · `POST /documentos/reasignacion-masiva` | ADM | HU-013 |
+| `GET /documentos/{id}/archivos` · `GET /archivos/{id}/descarga` | todos (SEG: asignados) | HU-017 |
+| `POST /documentos/{id}/archivos` (multipart: `archivo` PDF/JPG/PNG ≤ 10 MB, `descripcion`) | ADM, SEG responsable | HU-017 |
 | `GET /alertas` (`umbral`, `solo_pendientes`, `responsable_id`) | todos (SEG: propias) | HU-008 |
 | `GET /reportes/{general\|vigentes\|proximos\|vencidos\|renovaciones\|por_responsable\|por_cliente}` | ADM, SUPER | HU-011 |
 
-Formato de errores: `422` con `errors` por campo (validación) o con `codigo` (regla de negocio, por ejemplo `DOCUMENTOS_ASIGNADOS`, `ULTIMO_ADMINISTRADOR`, `VENCIMIENTO_NO_POSTERIOR`); `403` con `codigo: SIN_PERMISO`; `401` con `codigo: NO_AUTENTICADO`.
+Formato de errores: `422` con `errors` por campo (validación) o con `codigo` (regla de negocio, por ejemplo `DOCUMENTOS_ASIGNADOS`, `ULTIMO_ADMINISTRADOR`, `VENCIMIENTO_NO_POSTERIOR`, `ARCHIVO_DUPLICADO`); `403` con `codigo: SIN_PERMISO`; `401` con `codigo: NO_AUTENTICADO`.
 
 ## Estructura
 
-- `app/Services`: reglas de negocio (registro, modificación, renovación, reasignación, estados, revisión diaria).
+- `app/Services`: reglas de negocio (registro, modificación, renovación, reasignación, digitalización, estados, revisión diaria).
+- Copias digitales (HU-017): disco privado `documentos` (`storage/app/private/documentos`, configurable con `DOCUMENTOS_RUTA`). Inclúyalo en las copias de seguridad junto con la base de datos (RNF-03). El límite de PHP `upload_max_filesize` debe ser de al menos 10M.
 - `app/Http/Controllers/Api`, `app/Http/Requests`, `app/Http/Resources`: capa HTTP.
 - `app/Policies/DocumentoPolicy.php` y el middleware `rol`: matriz RBAC (PRD 3.2).
 - `tests/Feature`: pruebas de servicios y de API vinculadas a los escenarios BDD (`../features`).

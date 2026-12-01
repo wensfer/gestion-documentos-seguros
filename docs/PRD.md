@@ -1,9 +1,9 @@
 # PRD - Gestión y seguimiento de documentos en empresas aseguradoras
 
-**Versión:** v0.8 - Adecuación al formato del Segundo Parcial (RF/RNF, métricas, RNF de rendimiento y disponibilidad)
+**Versión:** v0.9 - Digitalización de documentos (RF-17), pedida por el docente
 **Estado:** APROBADO (2026-12-02) — definiciones SOL-05 a SOL-15 aprobadas por el estudiante
 **Fecha:** 2026-12-02
-**Versión anterior:** v0.7 (2026-12-02)
+**Versión anterior:** v0.8 (2026-12-02)
 
 > **Convención de fuentes** (según AGENT_PRD):
 > - **Definido:** información confirmada por el estudiante (levantamiento, v0.4 o `arreglo.md`).
@@ -26,11 +26,12 @@ Documento de especificación de requisitos del sistema de gestión y seguimiento
 - Control de fechas de vigencia y vencimiento con tres estados calculados automáticamente: **Vigente**, **Próximo a vencer** y **Vencido**.
 - Generación de alertas de vencimiento a los 30, 15 y 7 días antes del vencimiento.
 - Registro de renovaciones e historial de estados.
+- **Digitalización de documentos:** copia digital (PDF, JPG o PNG) de cada documento como respaldo, consultable y descargable (RF-17).
 - Consultas y reportes para personal autorizado.
 
 **No cubre:**
 - Integraciones con sistemas externos en la primera versión.
-- Procesamiento documental completo (OCR, firma digital, flujos de aprobación).
+- Procesamiento documental completo (OCR, firma digital, flujos de aprobación). El sistema guarda la copia digital, pero no lee ni interpreta su contenido.
 - Módulos de pago o cobranza de seguros.
 - Acceso directo de los clientes (sus datos son gestionados por personal autorizado).
 
@@ -72,6 +73,7 @@ Documento de especificación de requisitos del sistema de gestión y seguimiento
 | OBJ-04 | Localizar un documento rápidamente | Tiempo para encontrar un documento con los filtros | ≤ 30 s (antes: búsqueda manual en carpetas) | Prueba con usuarios durante la validación |
 | OBJ-05 | Dar trazabilidad completa | % de cambios de estado, renovaciones, reasignaciones y modificaciones con evento en el historial | 100 % | Pruebas automatizadas (RF-10) |
 | OBJ-06 | Proteger los datos de los clientes | Accesos indebidos detectados (un rol que ve u opera fuera de la matriz RBAC) | 0 | Pruebas de permisos en la API (RNF-02) |
+| OBJ-07 | Tener respaldo digital de los documentos | % de documentos vigentes con al menos una copia digital | ≥ 95 % a los 3 meses de uso | Conteo de `documentos` con filas en `archivos_documento` |
 
 ### 1.7 Descripción general del documento
 Organizado en secciones funcionales y no funcionales, con reglas de negocio, matriz de permisos, requisitos de datos, criterios de aceptación, matriz de trazabilidad y control de cambios.
@@ -165,6 +167,7 @@ Requisitos derivados de las definiciones de `arreglo.md` que no estaban cubierto
 | RF-14 | El sistema deberá permitir gestionar (crear, editar, desactivar) los tipos de documento | Administrador | ALTA | DEFINIDO (aprobado 2026-12-01) | RF-03 menciona "tipos configurables" pero ningún requisito define quién los configura; la matriz RBAC asigna "Gestionar tipos de documentos" al ADM |
 | RF-15 | El sistema deberá permitir modificar los datos de un documento registrado (excepto su historial) | Personal de seguros (documentos asignados), Administrador | ALTA | DEFINIDO (aprobado 2026-12-01) | La matriz RBAC incluye "Modificar documentos"; sin este requisito solo se podrían corregir fechas mediante renovación |
 | RF-16 | El sistema deberá permitir editar y activar/desactivar usuarios y clientes | Administrador | ALTA | DEFINIDO (aprobado 2026-12-01) | Los campos propuestos incluyen "Estado (activo/inactivo)" y la reasignación (RF-13) solo admite usuarios activos; la matriz habla de "Gestionar" usuarios y clientes |
+| RF-17 | El sistema deberá permitir digitalizar los documentos: subir una o varias copias digitales (PDF, JPG o PNG, hasta 10 MB cada una) de cada documento como respaldo, y consultarlas y descargarlas según el rol | Personal de seguros (documentos asignados), Administrador; consulta: Supervisor | ALTA | DEFINIDO (pedido por el docente, 2026-12-02; SOL-16) | El sistema solo controlaba datos y fechas; el docente pidió conservar también el documento digitalizado como respaldo. Reemplaza la exclusión del "archivo adjunto PDF" de SOL-14 |
 
 ### 3.2 Matriz de control de acceso (RBAC)
 
@@ -179,6 +182,8 @@ Requisitos derivados de las definiciones de `arreglo.md` que no estaban cubierto
 | Modificar documentos | ✓ | ✓ (asignados) | — | RF-15 |
 | Registrar renovaciones | ✓ | ✓ (asignados) | — | RF-09 |
 | Reasignar responsables | ✓ | — | — | RF-13 |
+| Digitalizar documentos (subir copias) | ✓ | ✓ (asignados) | — | RF-17 |
+| Ver y descargar copias digitales | ✓ (todos) | ✓ (asignados) | ✓ (todos) | RF-17 |
 | Consultar documentos | ✓ (todos) | ✓ (asignados) | ✓ (todos) | RF-05 |
 | Consultar historial | ✓ (todos) | ✓ (asignados) | ✓ (todos) | RF-10 |
 | Consultar alertas | ✓ (todas) | ✓ (propias) | ✓ (todas) | RF-08 |
@@ -251,6 +256,13 @@ El bloqueo inmediato de acceso como operación excepcional de seguridad (propues
 
 #### RN-12 — Corrección de datos frente a renovación (Definido)
 La **corrección** (RF-15) rectifica un dato registrado por error: actualiza el documento, registra el evento "Modificación" con el valor anterior y el nuevo, recalcula el estado y, si cambia la fecha de vencimiento, reinicia las alertas (RN-04). No crea un registro de renovación. La **renovación** (RF-09) inicia un nuevo ciclo de vigencia: conserva las fechas anteriores en el registro de renovaciones (RN-10) y las alertas activas del ciclo anterior pasan a *Invalidada* como histórico (SOL-11). *(SOL-03)*
+
+#### RN-14 — Copias digitales de respaldo (Definido, SOL-16)
+- Formatos: PDF, JPG o PNG; tamaño máximo 10 MB por archivo; un documento puede tener varias copias.
+- Suben copias el Administrador y el SEG responsable; consultan y descargan quienes pueden ver el documento.
+- Las copias **no se eliminan ni se reemplazan**: forman parte del historial del documento. Cada subida registra el evento "Digitalización".
+- Se guarda la huella SHA-256 de cada archivo: verifica la integridad del respaldo e impide subir dos veces el mismo archivo al mismo documento.
+- Los archivos se guardan fuera del directorio público y solo se descargan con sesión iniciada.
 
 #### RN-13 — Contraseñas y sesión (Definido, SOL-05)
 - La contraseña tiene al menos 8 caracteres e incluye letras y números.
@@ -373,7 +385,7 @@ Entorno nacional en español: interfaz y mensajes en español, fechas mostradas 
 | Fecha de vencimiento | Obl. | Posterior a la vigencia |
 | Estado | Auto | Calculado (RN-01, RN-02) |
 | Personal responsable | Obl. | Por defecto el SEG que registra (RN-07) |
-| Archivo adjunto (PDF) | **Fuera de la v1** | SOL-14 |
+| Copias digitales | Opc. | Una o varias, en `archivos_documento` (6.4.9, RF-17) |
 | Observaciones | Opc. | |
 | Usuario que registró | Auto | |
 | Fecha de registro | Auto | |
@@ -412,11 +424,25 @@ Entorno nacional en español: interfaz y mensajes en español, fechas mostradas 
 |---|---|---|
 | ID | Auto | |
 | Documento | Auto | |
-| Evento | Auto | Registro, cambio de estado, renovación, reasignación, modificación |
+| Evento | Auto | Registro, cambio de estado, renovación, reasignación, modificación, digitalización |
 | Estado anterior / estado nuevo | Auto | |
 | Usuario (o "Sistema") | Auto | |
 | Fecha y hora | Auto | |
 | Detalle | Auto | |
+
+#### 6.4.9 Archivos de documento *(RF-17, SOL-16)*
+
+| Campo | Tipo de campo | Observación |
+|---|---|---|
+| ID | Auto | |
+| Documento | Obl. | Documento al que respalda |
+| Nombre original | Auto | Nombre del archivo subido |
+| Tipo | Auto | PDF, JPG o PNG |
+| Tamaño | Auto | Máximo 10 MB |
+| Huella SHA-256 | Auto | Integridad y control de duplicados |
+| Descripción | Opc. | Ej.: "Póliza firmada por el cliente" |
+| Usuario que lo subió | Auto | |
+| Fecha y hora | Auto | |
 
 #### 6.4.8 Políticas de datos
 - **Retención:** durante el periodo académico y el ciclo de vida del documento.
@@ -448,7 +474,7 @@ Entorno nacional en español: interfaz y mensajes en español, fechas mostradas 
 | Requisito | Inspección | Prueba | Demostración | Análisis |
 |-----------|------------|--------|--------------|----------|
 | RF-01 a RF-12 | ✓ | ✓ | ✓ | ✓ |
-| RF-13 a RF-16 | ✓ | ✓ | ✓ | ✓ |
+| RF-13 a RF-17 | ✓ | ✓ | ✓ | ✓ |
 | RNF-02, RNF-06, RNF-08 | ✓ | ✓ | — | ✓ |
 | RNF-01, RNF-03 | ✓ | Prueba de carga y monitoreo en el servidor | — | ✓ |
 | RNF-04, RNF-05, RNF-07 | ✓ | Por definir | ✓ | ✓ |
@@ -472,6 +498,7 @@ Formato: **DADO QUE... CUANDO... ENTONCES...**
 - **RF-14:** DADO QUE el administrador crea un tipo de documento nuevo, CUANDO un usuario SEG registra un documento, ENTONCES puede seleccionar ese tipo; un tipo inactivo no aparece para nuevos registros.
 - **RF-15:** DADO QUE un usuario SEG es responsable de un documento, CUANDO modifica sus datos con valores válidos, ENTONCES el sistema guarda los cambios, recalcula el estado si cambió la fecha y registra la modificación en el historial; si cambió la fecha de vencimiento, invalida las alertas pendientes que ya no corresponden y reinicia la programación de alertas, y si se guarda la misma fecha no reinicia las alertas.
 - **RF-16:** DADO QUE el administrador desactiva un usuario SEG, CUANDO ese usuario intenta iniciar sesión, ENTONCES el acceso es denegado y no puede ser asignado como responsable. DADO QUE un usuario SEG tiene documentos asignados, CUANDO el administrador intenta desactivarlo, ENTONCES el sistema no completa la desactivación hasta que sus documentos se reasignen.
+- **RF-17:** DADO QUE un SEG es responsable de un documento, CUANDO sube un PDF de 2 MB, ENTONCES la copia queda asociada al documento con su huella SHA-256, el historial registra "Digitalización" y el Supervisor puede descargarla. DADO QUE se sube un archivo de otro formato o de más de 10 MB, ENTONCES se rechaza. DADO QUE el archivo ya fue subido al mismo documento, ENTONCES se rechaza como duplicado.
 
 ---
 ## 8. APÉNDICES
@@ -517,6 +544,7 @@ Formato: **DADO QUE... CUANDO... ENTONCES...**
 | Tipos de documento fijos | Adaptar el sistema a nuevos tipos | Gestión de tipos | RF-14 | 7.2 RF-14 | Prueba de alta y desactivación |
 | Errores de registro sin corrección | Mantener datos correctos | Modificación de documentos | RF-15 | 7.2 RF-15 | Prueba de modificación e historial |
 | Personal que deja la empresa | Mantener usuarios y clientes actualizados | Gestión de usuarios y clientes | RF-16 | 7.2 RF-16 | Prueba de desactivación |
+| Documentos físicos sin respaldo | Conservar una copia digital de cada documento | Digitalización | RF-17 | 7.2 RF-17 | Prueba de subida, descarga e integridad |
 
 **Trazabilidad:** Problema → Objetivo → Funcionalidad → Requisito → Criterio → Verificación
 
@@ -534,6 +562,7 @@ Formato: **DADO QUE... CUANDO... ENTONCES...**
 | R-04 | Subestimar la complejidad del cálculo de estados | Media | Media | Regla única basada en días restantes (RN-01) |
 | R-05 | Programador de tareas no disponible en el servidor | Media | Alta | Verificar el soporte de tareas programadas al definir el entorno |
 | R-06 | Errores o supuestos no validados introducidos por las herramientas de IA usadas en la especificación | Media | Alta | Revisión de cada artefacto por el estudiante, hallazgos BDD y bitácora (`docs/bitacora-ia.md`) |
+| R-07 | Pérdida o alteración de las copias digitales (falla del disco, borrado accidental) | Baja | Alta | Archivos fuera del directorio público y sin opción de borrado (RN-14); huella SHA-256 para detectar alteraciones; copia de seguridad diaria de la carpeta de archivos junto con la base de datos (RNF-03) |
 
 ---
 ## 10. INFORMACIÓN PENDIENTE
@@ -543,7 +572,7 @@ El PRD v0.5 fue **aprobado tal cual** por el estudiante el 2026-12-01: se incorp
 Todos los puntos que estaban **Por confirmar** quedaron resueltos (v0.7, 2026-12-02):
 
 1. ~~Si el Personal de seguros puede consultar documentos de otros responsables~~ — **Resuelto (SOL-01):** solo sus documentos asignados.
-2. ~~El archivo adjunto PDF~~ — **Fuera de la v1 (SOL-14).**
+2. ~~El archivo adjunto PDF~~ — Fuera de la v1 en SOL-14; **incorporado en la v0.9** como digitalización de documentos a pedido del docente (SOL-16, RF-17).
 3. ~~La recuperación de alertas omitidas~~ — **Resuelto (SOL-04, RN-06).**
 4. ~~La exportación a Excel/PDF~~ — **Fuera de la v1 (SOL-14).**
 5. ~~Marcar alertas como leídas~~ — **Fuera de la v1 (SOL-14).**
@@ -574,6 +603,7 @@ Siguen por definir, sin efecto en la funcionalidad: el hardware y el servidor de
 | RF-14 | Functional | Gestión de tipos de documento | ALTA | Definido | Tipos de documento fijos |
 | RF-15 | Functional | Modificación de documentos | ALTA | Definido | Errores de registro sin corrección |
 | RF-16 | Functional | Edición y activación/desactivación de usuarios y clientes | ALTA | Definido | Personal que deja la empresa |
+| RF-17 | Functional | Digitalización de documentos (copias de respaldo) | ALTA | Definido (v0.9) | Documentos físicos sin respaldo |
 | RNF-01 | Non-functional | Rendimiento de consultas y revisión diaria | IMPORTANTE | Definido (v0.8) | - |
 | RNF-02 | Non-functional | RBAC en interfaz y API | CRÍTICA | Definido | - |
 | RNF-03 | Non-functional | Disponibilidad en horario laboral y revisión diaria | IMPORTANTE | Definido (v0.8) | - |
@@ -657,5 +687,18 @@ Origen: requisitos del documento *05A Segundo Parcial* (estructura del repositor
 
 ---
 
-**PRD v0.8 — ESTADO: APROBADO (2026-12-02)**
+### 12.4 Control de cambios (v0.8 → v0.9)
+
+Origen: pedido del docente en la revisión del 2026-12-02: además de las alertas, el sistema debe permitir digitalizar los documentos y conservarlos como respaldo. Decisión registrada como SOL-16 (`docs/bdd/solucion_2.md`).
+
+| # | Cambio | Sección |
+|---|---|---|
+| 1 | Nuevo requisito RF-17 Digitalización de documentos | 1.2, 3.1 |
+| 2 | Nueva regla RN-14 Copias digitales de respaldo (formatos, tamaño, permisos, conservación, integridad) | 3.3 |
+| 3 | Permisos de subir y descargar en la matriz RBAC | 3.2 |
+| 4 | Datos de los archivos (6.4.9); el campo "Archivo adjunto (PDF)" de 6.4.4 deja de estar fuera de la v1 | 6.4 |
+| 5 | Nuevo evento "Digitalización" en el historial | 6.4.7 |
+| 6 | Objetivo OBJ-07 con métrica de respaldo digital | 1.6 |
+
+**PRD v0.9 — ESTADO: APROBADO (2026-12-02)**
 Historias de usuario: HU-001 a HU-016 en `docs/historias-usuario.md`. Trazabilidad: `docs/trazabilidad.md`.

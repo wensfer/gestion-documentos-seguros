@@ -23,6 +23,7 @@ class ReglaNegocioException extends RuntimeException
     public const CLIENTE_INACTIVO = 'CLIENTE_INACTIVO';
     public const TIPO_INACTIVO = 'TIPO_INACTIVO';
     public const DOCUMENTO_DUPLICADO = 'DOCUMENTO_DUPLICADO';
+    public const ARCHIVO_DUPLICADO = 'ARCHIVO_DUPLICADO';
 
     /**
      * @param  array<string, mixed>  $contexto

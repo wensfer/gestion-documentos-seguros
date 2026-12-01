@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AlertaController;
+use App\Http\Controllers\Api\ArchivoDocumentoController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CatalogoController;
 use App\Http\Controllers\Api\ClienteController;
@@ -55,6 +56,11 @@ Route::middleware(['auth:sanctum', 'activo'])->group(function () {
     Route::get('documentos/{documento}/renovaciones', [DocumentoController::class, 'renovaciones']);
     Route::post('documentos/{documento}/renovaciones', [DocumentoController::class, 'renovar']);
     Route::patch('documentos/{documento}/responsable', [DocumentoController::class, 'reasignar']);
+
+    // HU-017: digitalización (copias de respaldo)
+    Route::get('documentos/{documento}/archivos', [ArchivoDocumentoController::class, 'index']);
+    Route::post('documentos/{documento}/archivos', [ArchivoDocumentoController::class, 'store']);
+    Route::get('archivos/{archivo}/descarga', [ArchivoDocumentoController::class, 'descargar']);
 
     Route::get('alertas', [AlertaController::class, 'index']);
 

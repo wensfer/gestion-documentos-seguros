@@ -1,6 +1,6 @@
 # Gestión y seguimiento de documentos en empresas aseguradoras
 
-Sistema web que centraliza los documentos de seguros (pólizas, certificados, documentos del cliente y para renovación), asigna un responsable a cada uno, calcula su estado (**Vigente**, **Próximo a vencer**, **Vencido**), genera alertas a los **30, 15 y 7 días** antes del vencimiento y conserva el historial de renovaciones, reasignaciones y modificaciones.
+Sistema web que centraliza los documentos de seguros (pólizas, certificados, documentos del cliente y para renovación), guarda su **copia digital** (PDF o imagen escaneada) como respaldo, asigna un responsable a cada uno, calcula su estado (**Vigente**, **Próximo a vencer**, **Vencido**), genera alertas a los **30, 15 y 7 días** antes del vencimiento y conserva el historial de renovaciones, reasignaciones y modificaciones.
 
 **Problema que resuelve:** en la aseguradora los documentos y sus fechas se controlan a mano y en lugares distintos; los vencimientos se detectan tarde, no se sabe quién es responsable de cada documento ni qué cambios tuvo. Detalle en `docs/PRD.md`.
 
@@ -13,8 +13,8 @@ Sistema web que centraliza los documentos de seguros (pólizas, certificados, do
 /
 ├── README.md                    ← este archivo
 ├── docs/
-│   ├── PRD.md                   ← requisitos (RF-01…RF-16, RNF-01…RNF-08), objetivos y métricas, alcance, riesgos
-│   ├── historias-usuario.md     ← HU-001…HU-016 con MoSCoW, puntos, INVEST y criterios de aceptación
+│   ├── PRD.md                   ← requisitos (RF-01…RF-17, RNF-01…RNF-08), objetivos y métricas, alcance, riesgos
+│   ├── historias-usuario.md     ← HU-001…HU-017 con MoSCoW, puntos, INVEST y criterios de aceptación
 │   ├── trazabilidad.md          ← requisito ↔ historia ↔ entidades ↔ escenario BDD
 │   ├── bitacora-ia.md           ← herramientas, prompts, errores de la IA y decisiones
 │   ├── modelo-er/
@@ -27,7 +27,7 @@ Sistema web que centraliza los documentos de seguros (pólizas, certificados, do
 ├── database/
 │   ├── schema.sql               ← DDL completo (PostgreSQL 18)
 │   └── seed.sql                 ← datos de prueba realistas
-├── features/                    ← 16 archivos .feature (145 escenarios en español) + pasos de Cucumber.js
+├── features/                    ← 17 archivos .feature (153 escenarios en español) + pasos de Cucumber.js
 ├── package.json · cucumber.js   ← ejecución de los escenarios BDD
 ├── BACKEND/                     ← API REST (Laravel 12, PHP 8.2)
 └── FRONTEND/                    ← interfaz web (Vue 3 + Quasar 2)
@@ -80,8 +80,9 @@ Necesita una base PostgreSQL **de pruebas** (`backend_test` por defecto), porque
 
 ```bash
 npm install
-npm run bdd:verificar   # analiza los 145 escenarios con el parser de Gherkin (dry-run)
-npm run bdd:login       # escenarios de inicio de sesión de HU-012 contra la API real
+npm run bdd:verificar        # analiza los 153 escenarios con el parser de Gherkin (dry-run)
+npm run bdd:login            # inicio de sesión (HU-012) contra la API real
+npm run bdd:digitalizacion   # digitalización de documentos (HU-017) contra la API real
 npm run bdd             # todos; los pasos sin definición se informan como "undefined"
 ```
 
@@ -89,5 +90,5 @@ npm run bdd             # todos; los pasos sin definición se informan como "und
 
 ```bash
 cd BACKEND
-php artisan test        # 78 pruebas (SQLite en memoria)
+php artisan test        # 85 pruebas (SQLite en memoria)
 ```

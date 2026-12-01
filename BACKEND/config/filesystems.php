@@ -38,6 +38,16 @@ return [
             'report' => false,
         ],
 
+        // Copias digitales de los documentos (RF-17, HU-017). Privado: no se
+        // publica por URL; se descarga solo con la API (ArchivoDocumentoController).
+        'documentos' => [
+            'driver' => 'local',
+            'root' => env('DOCUMENTOS_RUTA', storage_path('app/private/documentos')),
+            'serve' => false,
+            'throw' => false,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

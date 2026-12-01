@@ -5,7 +5,7 @@ Sistema de gestión y seguimiento de documentos en empresas aseguradoras · PRD 
 ## Convenciones
 
 - **Formato:** *Como [rol], quiero [acción], para [beneficio]*.
-- **Identificador:** `HU-001` … `HU-016`; cada historia indica el requisito que cubre (`RF-xx`, `RNF-xx`).
+- **Identificador:** `HU-001` … `HU-017`; cada historia indica el requisito que cubre (`RF-xx`, `RNF-xx`).
 - **Prioridad MoSCoW:** se deriva de la criticidad asignada en el levantamiento: CRÍTICA → **Must**, ALTA → **Should**, BAJA → **Could**. Lo que queda fuera de la v1 se lista como **Won't**.
 - **Estimación:** puntos de historia (SP) en escala Fibonacci (1, 2, 3, 5, 8). Ninguna historia supera 8 SP.
 - **Criterios de aceptación:** cada historia tiene criterios `CA-xx` verificables y su archivo `.feature` en `features/`.
@@ -30,14 +30,15 @@ Sistema de gestión y seguimiento de documentos en empresas aseguradoras · PRD 
 | [HU-014](#hu-014) | Como Administrador, quiero crear, editar y desactivar tipos de documento, para adaptar el sistema a los documentos relacionados con la póliza que maneja la aseguradora sin cambiar el software. | RF-14 · RF-03 | **Should** | 3 | 6 | `features/configuracion/HU-014-gestionar-tipos-documento.feature` (8) |
 | [HU-015](#hu-015) | Como Personal de seguros responsable de un documento, quiero corregir los datos de un documento registrado, para mantener la información correcta sin tener que registrarlo de nuevo. | RF-15 · RNF-06 | **Should** | 5 | 9 | `features/documentos/HU-015-modificar-documento.feature` (12) |
 | [HU-016](#hu-016) | Como Administrador, quiero editar los datos de usuarios y clientes y activarlos o desactivarlos, para mantener la información actualizada e impedir el acceso de personal que ya no trabaja en la empresa sin perder su historial. | RF-16 · RNF-04 | **Should** | 5 | 9 | `features/usuarios/HU-016-editar-desactivar-usuarios-clientes.feature` (14) |
+| [HU-017](#hu-017) | Como Personal de seguros responsable de un documento, quiero subir la copia digital (PDF o imagen escaneada) del documento, para tenerlo como respaldo y poder consultarlo o descargarlo sin buscar el original en papel. | RF-17 · RNF-04 · RNF-08 | **Must** | 5 | 8 | `features/documentos/HU-017-digitalizar-documentos.feature` (8) |
 
-**Total:** 16 historias, 72 SP. Must: 8 · Should: 7 · Could: 1.
+**Total:** 17 historias, 77 SP. Must: 9 · Should: 7 · Could: 1. HU-017 se agregó en la v0.9 a pedido del docente.
 
 ### Won't (fuera de la v1)
 
 | Funcionalidad | Motivo |
 |---|---|
-| Adjuntar el archivo PDF del documento | Fuera de la v1 (SOL-14); el sistema controla datos y fechas, no el archivo. |
+| Reconocer el texto de las copias digitales (OCR) o firmarlas digitalmente | Fuera del alcance (PRD 1.2); el sistema conserva la copia, no la interpreta. |
 | Exportar reportes a Excel o PDF | Fuera de la v1 (SOL-14); los reportes se ven en pantalla y se imprimen desde el navegador. |
 | Marcar alertas como leídas | Fuera de la v1 (SOL-14). |
 | Bloqueo excepcional e inmediato de acceso | Fuera de la v1 (SOL-09); se usa la desactivación del usuario. |
@@ -63,6 +64,7 @@ Sistema de gestión y seguimiento de documentos en empresas aseguradoras · PRD 
 | HU-014 | Entregable por separado; depende solo de datos previos (HU-012) | Reglas en el PRD, detalle acordado (SOL) | Beneficio explícito para Administrador | 3 SP | ≤ 8 SP, una sola acción | 6 CA y 8 escenarios |
 | HU-015 | Entregable por separado; depende solo de datos previos (HU-003, HU-004, HU-006, HU-012) | Reglas en el PRD, detalle acordado (SOL) | Beneficio explícito para Personal de seguros | 5 SP | ≤ 8 SP, una sola acción | 9 CA y 12 escenarios |
 | HU-016 | Entregable por separado; depende solo de datos previos (HU-001, HU-002, HU-013) | Reglas en el PRD, detalle acordado (SOL) | Beneficio explícito para Administrador | 5 SP | ≤ 8 SP, una sola acción | 9 CA y 14 escenarios |
+| HU-017 | Entregable por separado; depende solo de datos previos (HU-003, HU-010) | Formatos y tamaño acordados (SOL-16) | Beneficio explícito para Personal de seguros | 5 SP | ≤ 8 SP, una sola acción | 8 CA y 8 escenarios |
 
 Las dependencias son de **datos** (por ejemplo, registrar un documento exige que existan un cliente y un tipo), no de implementación: cada historia se puede construir, probar y entregar por separado usando datos de prueba (`database/seed.sql`).
 
@@ -477,7 +479,7 @@ Se guardan automáticamente el usuario que registró y la fecha de registro, y s
    | Fecha de inicio de vigencia | Obligatorio (HU-004) |
    | Fecha de vencimiento | Obligatorio (HU-004) |
    | Personal responsable | Automático si registra SEG; obligatorio si registra ADM |
-   | Archivo adjunto PDF | **Fuera de la v1** (SOL-14) |
+   | Copia digital (PDF/imagen) | Se sube después, desde el detalle del documento (HU-017, SOL-16) |
    | Observaciones | Opcional |
    | Estado | Automático (HU-006) |
    | Usuario que registró, fecha de registro | Automáticos |
@@ -572,7 +574,7 @@ El documento, su estado y el evento "Registro" del historial se guardan juntos. 
 
 ### Información pendiente
 
-- ~~Archivo adjunto PDF~~: **Fuera de la v1** (SOL-14).
+- ~~Archivo adjunto PDF~~: fuera de la v1 en SOL-14; **incorporado como HU-017** (digitalización, SOL-16).
 
 ### Gherkin / BDD
 
@@ -2468,7 +2470,7 @@ Una corrección efectiva de la fecha de vencimiento invalida las alertas pendien
 ### Descripción funcional
 
 1. **Qué hace:** permite editar los datos de un documento.
-2. **Datos editables:** código, nombre, tipo, cliente, número de póliza, fechas de vigencia y vencimiento, observaciones. El archivo PDF queda fuera de la v1 (SOL-14).
+2. **Datos editables:** código, nombre, tipo, cliente, número de póliza, fechas de vigencia y vencimiento, observaciones. Las copias digitales se gestionan en HU-017 (SOL-16).
 3. **Validaciones:** las de HU-003 y HU-004, excluyendo el propio documento en la comprobación de duplicados.
 4. **Resultado exitoso:** cambios guardados, estado recalculado si corresponde y evento "Modificación" en el historial.
 5. **Resultado ante error:** mensaje; el documento queda como estaba.
@@ -2548,7 +2550,7 @@ Los cambios, el recálculo de estado, la invalidación de alertas (si correspond
 
 ### Información pendiente
 
-- ~~Archivo adjunto PDF~~: **Fuera de la v1** (SOL-14).
+- ~~Archivo adjunto PDF~~: fuera de la v1 en SOL-14; **incorporado como HU-017** (digitalización, SOL-16).
 - ~~Si una corrección de fechas reinicia las alertas del ciclo~~: **Resuelto** (SOL-03) — sí, solo si cambia la fecha de vencimiento.
 
 ### Gherkin / BDD
@@ -2743,5 +2745,154 @@ Feature: Edición y desactivación de usuarios y clientes
     Then el cliente no aparece para registrar nuevos documentos
     And sus documentos existentes se conservan
 ```
+
+---
+
+<a id="hu-017"></a>
+
+## HU-017 — Digitalizar Documentos
+
+> **Agregada 2026-12-02 (PRD v0.9):** pedido del docente; aplica SOL-16 de `docs/bdd/solucion_2.md`.
+
+### Identificación
+
+| Campo | Valor |
+|---|---|
+| ID | HU-017 |
+| Título | Digitalizar Documentos |
+| Módulo | Gestión de documentos |
+| Actor principal | Personal de seguros (SEG, documentos asignados); también Administrador (ADM). Consulta: Supervisor (SUPER) |
+| Prioridad (MoSCoW) | **Must** (requisito pedido por el docente) |
+| Estimación | 5 SP |
+| Dependencias | HU-003, HU-010 |
+| Estado | Implementada |
+| Requisito origen | RF-17 · RNF-04 · RNF-08 |
+
+### Historia de usuario
+
+> **Como** Personal de seguros responsable de un documento,
+> **quiero** subir la copia digital (PDF o imagen escaneada) del documento,
+> **para** tenerlo como respaldo y poder consultarlo o descargarlo sin buscar el original en papel.
+
+### Estimación
+
+**5 SP** — Subida con validación de formato y tamaño, almacenamiento privado, huella SHA-256, control de duplicados, descarga autenticada y evento en el historial.
+
+### Dependencias
+
+- **HU-003 Registrar Documento:** el documento debe existir.
+- **HU-010 Consultar Historial:** cada subida se registra como evento "Digitalización".
+
+### Precondiciones
+
+- El usuario ha iniciado sesión.
+- Para subir: es el Administrador o el SEG responsable del documento.
+
+### Reglas de negocio
+
+#### RN-01 — Formatos y tamaño
+Se aceptan archivos PDF, JPG o PNG de hasta 10 MB. Un documento puede tener varias copias. *(PRD RN-14)*
+
+#### RN-02 — Quién sube y quién consulta
+Suben copias el ADM y el SEG responsable. Las consultan y descargan quienes pueden ver el documento: ADM, SUPER y el SEG responsable. *(PRD 3.2, RN-14)*
+
+#### RN-03 — Conservación
+Las copias no se eliminan ni se reemplazan; si hace falta una versión nueva, se sube otra copia. *(PRD RN-14, 6.4.8)*
+
+#### RN-04 — Integridad y duplicados
+Se guarda la huella SHA-256 de cada archivo. El mismo archivo no se sube dos veces al mismo documento. *(PRD RN-14)*
+
+#### RN-05 — Acceso protegido
+Los archivos no tienen una dirección pública: solo se descargan con sesión iniciada y permiso sobre el documento. *(PRD RNF-04)*
+
+### Descripción funcional
+
+1. **Qué hace:** en el detalle del documento, permite elegir un archivo, agregar una descripción opcional y digitalizarlo; lista las copias con su nombre, tamaño, fecha y usuario, y permite verlas o descargarlas.
+2. **Datos que ingresa el usuario:** archivo (obligatorio) y descripción (opcional).
+3. **Validaciones:** formato PDF/JPG/PNG, tamaño ≤ 10 MB, permiso sobre el documento, archivo no repetido en el documento.
+4. **Resultado exitoso:** la copia queda guardada y asociada al documento, y el historial registra "Digitalización".
+5. **Resultado ante error:** mensaje; no se guarda ningún archivo.
+6. **Información que se actualiza:** `archivos_documento` y `historial_documentos`.
+
+### Criterios de aceptación
+
+#### CA-01 — Subir una copia en PDF
+**Dado que** Ana es responsable del documento DOC-0001
+**Cuando** sube el archivo "poliza-firmada.pdf" de 2 MB con la descripción "Póliza firmada"
+**Entonces** la copia queda asociada a DOC-0001 con su tamaño, fecha, usuario y huella SHA-256.
+
+#### CA-02 — Evento en el historial
+**Dado que** Ana subió una copia de DOC-0001
+**Cuando** se consulta el historial del documento
+**Entonces** aparece el evento "Digitalización" con el nombre del archivo y el usuario Ana.
+
+#### CA-03 — Imágenes escaneadas
+**Dado que** Ana tiene un escaneo en JPG y una foto en PNG
+**Cuando** los sube a DOC-0001
+**Entonces** ambas copias se guardan.
+
+#### CA-04 — Formato o tamaño no permitido
+**Dado que** Ana intenta subir un archivo .docx o un PDF de 12 MB
+**Cuando** confirma la subida
+**Entonces** el sistema lo rechaza con un mensaje y no guarda nada.
+
+#### CA-05 — Archivo repetido
+**Dado que** "poliza-firmada.pdf" ya está digitalizado en DOC-0001
+**Cuando** Ana vuelve a subir el mismo archivo, aunque tenga otro nombre
+**Entonces** el sistema lo rechaza por duplicado.
+
+#### CA-06 — Sin permiso para subir
+**Dado que** Luis (SEG) no es responsable de DOC-0001 y Carla es Supervisora
+**Cuando** intentan subir una copia
+**Entonces** el sistema deniega la operación.
+
+#### CA-07 — Consultar y descargar
+**Dado que** DOC-0001 tiene una copia digital
+**Cuando** Carla (SUPER) consulta el documento
+**Entonces** ve la lista de copias y puede descargarlas; Luis, que no es responsable, no puede.
+
+#### CA-08 — Las copias no se eliminan
+**Dado que** DOC-0001 tiene una copia digital
+**Cuando** cualquier usuario intenta eliminarla
+**Entonces** el sistema no ofrece la operación y la copia se conserva.
+
+### Caso exitoso
+
+**Entrada:** Ana sube "poliza-firmada.pdf" (2 MB) a DOC-0001
+→ **Validación:** Ana es la responsable; PDF ≤ 10 MB; archivo no repetido
+→ **Procesamiento:** se guarda en el disco privado, se calcula la huella SHA-256, se registra la copia y el evento "Digitalización"
+→ **Resultado:** la copia aparece en el detalle del documento y se puede ver o descargar.
+
+### Casos de error
+
+#### Error 1 — Archivo inválido
+- **Condición:** formato distinto de PDF/JPG/PNG, más de 10 MB o sin archivo.
+- **Acción:** digitalizar.
+- **Resultado:** rechazo con mensaje.
+- **Datos que NO deben modificarse:** copias existentes e historial.
+
+#### Error 2 — Duplicado
+- **Condición:** la misma huella SHA-256 ya existe en el documento.
+- **Acción:** digitalizar.
+- **Resultado:** rechazo (`ARCHIVO_DUPLICADO`).
+- **Datos que NO deben modificarse:** copias existentes; no queda ningún archivo nuevo en el disco.
+
+#### Error 3 — Sin permiso
+- **Condición:** SUPER, o SEG que no es responsable.
+- **Acción:** digitalizar (o descargar, en el caso del SEG no responsable).
+- **Resultado:** operación denegada.
+- **Datos que NO deben modificarse:** copias e historial.
+
+### Integridad / no modificación
+
+Las copias digitales y su huella no se modifican ni se eliminan. Digitalizar no cambia los datos, fechas, estado, responsable ni alertas del documento.
+
+### Información pendiente
+
+- Ninguna. Fuera de la v1: reconocimiento de texto (OCR) y firma digital (PRD 1.2).
+
+### Gherkin / BDD
+
+Escenarios completos en `features/documentos/HU-017-digitalizar-documentos.feature` (BDD-017-01 a BDD-017-08).
 
 ---

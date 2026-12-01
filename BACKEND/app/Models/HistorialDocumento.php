@@ -16,6 +16,9 @@ class HistorialDocumento extends Model
     public const EVENTO_REASIGNACION = 'REASIGNACION';
     public const EVENTO_MODIFICACION = 'MODIFICACION';
 
+    /** Subida de una copia digital (RF-17, HU-017). */
+    public const EVENTO_DIGITALIZACION = 'DIGITALIZACION';
+
     protected $table = 'historial_documentos';
 
     protected $fillable = [

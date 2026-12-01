@@ -165,3 +165,17 @@ Convenciones: `CP-HHH-NN` corresponde al escenario `BDD-HHH-NN` (HHH = número d
 | MEDIA | 17 |
 | Sin prioridad (pendiente) | 3 |
 | **Total** | **137** |
+
+## Anexo v0.9 — HU-017 Digitalizar documentos
+
+| Caso | Escenario | Datos | Resultado esperado |
+|---|---|---|---|
+| CP-017-01 | BDD-017-01 | Ana (SEG responsable) sube `poliza-firmada.pdf` a DOC-0001 | 201; copia con tamaño, usuario y SHA-256 correcto |
+| CP-017-02 | BDD-017-02 | Igual que CP-017-01 | Historial con evento DIGITALIZACION y el nombre del archivo |
+| CP-017-03 | BDD-017-03 | `poliza.pdf`, `escaneo.jpg`, `foto-firmada.png` | 201 en los tres |
+| CP-017-04 | BDD-017-04 | `contrato.docx` (20 KB); `grande.pdf` (10 241 KB) | 422 con error en `archivo`; ninguna copia guardada |
+| CP-017-05 | BDD-017-05 | El mismo contenido subido como `copia.pdf` | 422 `ARCHIVO_DUPLICADO`; 1 copia |
+| CP-017-06 | BDD-017-06 | Ana, Marta (ADM), Luis (SEG no responsable), Carla (SUPER) | 201, 201, 403, 403 |
+| CP-017-07 | BDD-017-07 | Carla descarga; Luis intenta descargar | Carla recibe el archivo; Luis 403 |
+| CP-017-08 | BDD-017-08 | El ADM intenta `DELETE /api/archivos/{id}` | 404 (no existe la operación); la copia se conserva |
+

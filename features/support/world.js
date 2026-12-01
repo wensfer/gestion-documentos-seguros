@@ -21,7 +21,9 @@ if (BASE === 'backend') {
   throw new Error('BDD_DB no puede ser la base de desarrollo "backend": los escenarios la reinician.');
 }
 
-const ENTORNO = { ...process.env, DB_CONNECTION: 'pgsql', DB_DATABASE: BASE, APP_ENV: 'testing' };
+// Copias digitales de los escenarios en una carpeta propia, que se vacía al reiniciar.
+const DOCUMENTOS_RUTA = path.join(BACKEND, 'storage', 'app', 'bdd-documentos');
+const ENTORNO = { ...process.env, DB_CONNECTION: 'pgsql', DB_DATABASE: BASE, APP_ENV: 'testing', DOCUMENTOS_RUTA };
 
 let servidor;
 
@@ -57,12 +59,23 @@ class MundoSeguros extends World {
   }
 
   fixture(accion, datos) {
-    execFileSync('php', [path.join(__dirname, 'fixture.php'), accion], {
+    return execFileSync('php', [path.join(__dirname, 'fixture.php'), accion], {
       cwd: RAIZ,
       env: ENTORNO,
       input: JSON.stringify(datos ?? null),
       stdio: ['pipe', 'pipe', 'pipe'],
-    });
+      encoding: 'utf8',
+    }).trim();
+  }
+
+  /** Envía un FormData (subida de archivos) o hace una descarga binaria. */
+  async solicitudCruda(metodo, ruta, { formulario, token } = {}) {
+    const headers = { Accept: 'application/json' };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    this.respuesta = await fetch(`${API}${ruta}`, { method: metodo, headers, body: formulario });
+    const tipo = this.respuesta.headers.get('content-type') || '';
+    this.cuerpo = tipo.includes('application/json') ? await this.respuesta.json().catch(() => null) : null;
+    return this.respuesta;
   }
 
   prepararBase() {

@@ -107,3 +107,17 @@ Las referencias en **negrita** apuntan a un escenario de otra HU: el comportamie
 | Respaldados por una regla o validación de la HU o del PRD (sin CA específico) | 001-04, 002-05, 003-04, 003-07, 004-04, 005-05, 005-09, 005-10, 009-04, 009-08, 010-07, 011-07, 012-04, 013-03, 014-01, 014-03, 015-05, 015-08, 015-12, 016-03, 016-05, 016-10 | Aprobables: regla documentada (015-12 deriva de RN-04 v0.6 y del índice único parcial) |
 | Basados en una inferencia o en un "Por confirmar" | — | Ninguno: 009-06, 011-09 y 016-12 pasan a vigentes con SOL-07, SOL-14 y SOL-06 |
 | Sin fuente identificable | — | Ninguno |
+
+## Anexo v0.9 — HU-017 Digitalizar documentos (RF-17, SOL-16)
+
+| Escenario | Criterio | Regla | Caso de prueba | Prueba automatizada |
+|---|---|---|---|---|
+| BDD-017-01 Subir una copia en PDF | CA-01 | RN-04 | CP-017-01 | `DigitalizacionApiTest::test_el_responsable_sube_un_pdf_que_queda_guardado_y_en_el_historial` · Cucumber |
+| BDD-017-02 La digitalización queda en el historial | CA-02 | — | CP-017-02 | ídem · Cucumber |
+| BDD-017-03 Formatos aceptados | CA-03 | RN-01 | CP-017-03 | `test_acepta_imagenes_jpg_y_png` · Cucumber |
+| BDD-017-04 Rechazar formato o tamaño no permitido | CA-04 | RN-01 | CP-017-04 | `test_rechaza_formatos_no_permitidos_y_archivos_de_mas_de_10_mb` · Cucumber |
+| BDD-017-05 Rechazar el mismo archivo dos veces | CA-05 | RN-04 | CP-017-05 | `test_no_se_sube_dos_veces_el_mismo_archivo_al_mismo_documento` · Cucumber |
+| BDD-017-06 Quién puede subir copias | CA-06 | RN-02 | CP-017-06 | `test_permisos_para_subir` · Cucumber |
+| BDD-017-07 Consultar y descargar según el rol | CA-07 | RN-02, RN-05 | CP-017-07 | `test_consultar_y_descargar_segun_el_rol` · Cucumber |
+| BDD-017-08 Las copias no se eliminan | CA-08 | RN-03 | CP-017-08 | `test_los_archivos_no_se_pueden_eliminar` · Cucumber |
+
