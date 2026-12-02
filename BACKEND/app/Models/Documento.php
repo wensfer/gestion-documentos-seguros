@@ -19,7 +19,7 @@ class Documento extends Model
     /**
      * estado, responsable_id y registrado_por_id no son asignables desde
      * formularios: el estado se calcula (RN-02), el responsable solo cambia
-     * por reasignación (FR-013) y el registrador no se modifica (HU-015 RN-02).
+     * por reasignación (RF-13) y el registrador no se modifica (HU-015 RN-02).
      */
     protected $fillable = [
         'codigo',

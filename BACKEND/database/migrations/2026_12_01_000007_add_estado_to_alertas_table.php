@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * alertas: PRD v0.6 (BDD/solucion.md SOL-02, SOL-03, SOL-04).
+     * alertas: PRD v0.6 (docs/bdd/solucion.md SOL-02, SOL-03, SOL-04).
      *
      * - estado ACTIVA / INVALIDADA: una corrección efectiva de la fecha de
      *   vencimiento invalida las alertas pendientes, que se conservan como

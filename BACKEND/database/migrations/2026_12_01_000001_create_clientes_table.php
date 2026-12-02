@@ -9,7 +9,7 @@ return new class extends Migration
 {
     /**
      * clientes: personas naturales o jurídicas dueñas de los documentos
-     * (FR-002, FR-016, PRD 6.4.2). Sin credenciales ni acceso (RN-08).
+     * (RF-02, RF-16, PRD 6.4.2). Sin credenciales ni acceso (RN-08).
      */
     public function up(): void
     {

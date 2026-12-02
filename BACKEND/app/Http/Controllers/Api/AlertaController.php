@@ -12,7 +12,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Validation\Rule;
 
 /**
- * Panel de alertas (HU-008; PRD FR-008, RN-05, matriz 3.2).
+ * Panel de alertas (HU-008; PRD RF-08, RN-05, matriz 3.2).
  * - ADM y SUPER ven todas las alertas.
  * - El SEG ve las propias de los documentos que tiene asignados actualmente; tras
  *   una reasignación deja de ver las del documento (SOL-12, N-04).

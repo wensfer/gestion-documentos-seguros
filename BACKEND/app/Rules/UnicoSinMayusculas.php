@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Unicidad sin distinguir mayúsculas (H-11), coherente con los índices
- * uq_users_email_lower y uq_tipos_documento_nombre_lower de database.sql.
+ * uq_users_email_lower y uq_tipos_documento_nombre_lower de database/schema.sql.
  */
 class UnicoSinMayusculas implements ValidationRule
 {

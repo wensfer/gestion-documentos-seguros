@@ -8,13 +8,13 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * tipos_documento: catálogo administrable por el ADM (FR-014, PRD 6.4.3).
+     * tipos_documento: catálogo administrable por el ADM (RF-14, PRD 6.4.3).
      * Incluye los 4 tipos iniciales exigidos por HU-014 RN-01 (R-TIP-05).
      */
     public function up(): void
     {
         Schema::create('tipos_documento', function (Blueprint $table) {
-            $table->comment('Catálogo de tipos de documento (FR-014). Un tipo INACTIVO no aparece para nuevos registros.');
+            $table->comment('Catálogo de tipos de documento (RF-14). Un tipo INACTIVO no aparece para nuevos registros.');
 
             $table->id();
             $table->string('nombre', 100);

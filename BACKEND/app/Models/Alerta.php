@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Alerta de vencimiento (RN-03). No se elimina.
  *
- * PRD v0.6 (BDD/solucion.md):
+ * PRD v0.6 (docs/bdd/solucion.md):
  * - Una alerta ACTIVA por documento, umbral y ciclo (RN-04), garantizada por el
  *   índice único parcial uq_alertas_documento_umbral_ciclo. La revisión diaria
  *   inserta con Alerta::insertOrIgnore([...]) y es idempotente (RN-06, SOL-04).

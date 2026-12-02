@@ -4,7 +4,7 @@ namespace Tests\Feature\Api;
 
 use App\Models\User;
 
-/** HU-012 · PRD FR-012, RN-11 · SOL-05 (política de contraseñas y sesión). */
+/** HU-012 · PRD RF-12, RN-11 · SOL-05 (política de contraseñas y sesión). */
 class AutenticacionApiTest extends ApiTestCase
 {
     public function test_un_usuario_activo_inicia_sesion_y_recibe_un_token(): void

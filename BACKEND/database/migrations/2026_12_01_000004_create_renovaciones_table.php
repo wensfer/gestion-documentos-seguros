@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * renovaciones: FR-009, PRD 6.4.5. Inmutable: sin updated_at (R-GEN-08, R-REN-01).
+     * renovaciones: RF-09, PRD 6.4.5. Inmutable: sin updated_at (R-GEN-08, R-REN-01).
      */
     public function up(): void
     {

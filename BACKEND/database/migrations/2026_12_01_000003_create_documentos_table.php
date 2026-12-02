@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * documentos: FR-003, FR-004, FR-006, FR-013, FR-015, PRD 6.4.4.
+     * documentos: RF-03, RF-04, RF-06, RF-13, RF-15, PRD 6.4.4.
      * Todas las FK: ON DELETE RESTRICT (R-GEN-03, R-REL-01).
      */
     public function up(): void

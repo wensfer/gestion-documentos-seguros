@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * RBAC en la API (PRD 3.2, NFR-002): rol:ADM,SUPER deja pasar solo a esos roles,
+ * RBAC en la API (PRD 3.2, RNF-02): rol:ADM,SUPER deja pasar solo a esos roles,
  * aunque la operación se invoque directamente sin pasar por la interfaz.
  */
 class EnsureRol

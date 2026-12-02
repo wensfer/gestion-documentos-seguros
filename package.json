@@ -1,0 +1,16 @@
+{
+  "name": "gestion-documentos-seguros-bdd",
+  "private": true,
+  "description": "Ejecución de los escenarios BDD (Gherkin en español) con Cucumber.js contra la API Laravel",
+  "scripts": {
+    "bdd": "cucumber-js",
+    "bdd:login": "cucumber-js --name \"BDD-012-0[1-4] \"",
+    "bdd:verificar": "cucumber-js --dry-run"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "^13.3.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

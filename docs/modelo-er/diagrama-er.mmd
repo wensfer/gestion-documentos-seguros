@@ -1,0 +1,108 @@
+%% Diagrama entidad-relación — Gestión y seguimiento de documentos en empresas aseguradoras
+%% Notación: Crow's Foot (Mermaid erDiagram). Fuente física: database/schema.sql
+%% Ver en https://mermaid.live o en GitHub/GitLab (renderizan Mermaid en Markdown).
+%% PK = clave primaria, FK = clave foránea, UK = única.
+erDiagram
+    users {
+        bigint id PK
+        varchar(100) nombres
+        varchar(100) apellidos
+        varchar(20) ci UK
+        varchar(255) email UK "único sin mayúsculas"
+        varchar(255) password "hash bcrypt"
+        varchar(5) rol "ADM | SEG | SUPER"
+        varchar(20) telefono "nulo"
+        varchar(100) remember_token "nulo"
+        varchar(8) estado "ACTIVO | INACTIVO"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    clientes {
+        bigint id PK
+        varchar(8) tipo_cliente "NATURAL | JURIDICO"
+        varchar(200) nombre_razon_social
+        varchar(20) ci_nit UK
+        varchar(255) email "nulo"
+        varchar(20) telefono "nulo"
+        varchar(255) direccion "nulo"
+        varchar(8) estado "ACTIVO | INACTIVO"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    tipos_documento {
+        bigint id PK
+        varchar(100) nombre UK "único sin mayúsculas"
+        boolean requiere_numero_poliza
+        varchar(8) estado "ACTIVO | INACTIVO"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    documentos {
+        bigint id PK
+        varchar(50) codigo UK
+        varchar(200) nombre
+        bigint tipo_documento_id FK
+        bigint cliente_id FK
+        varchar(50) numero_poliza "nulo; obligatorio si el tipo lo exige"
+        date fecha_vigencia
+        date fecha_vencimiento "mayor que fecha_vigencia"
+        text observaciones "nulo"
+        varchar(16) estado "VIGENTE | PROXIMO_A_VENCER | VENCIDO (calculado)"
+        bigint responsable_id FK "SEG activo"
+        bigint registrado_por_id FK
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    renovaciones {
+        bigint id PK
+        bigint documento_id FK
+        date fecha_vigencia_anterior
+        date fecha_vencimiento_anterior
+        date fecha_vigencia_nueva
+        date fecha_vencimiento_nueva "mayor que fecha_vigencia_nueva"
+        text observaciones "nulo"
+        bigint usuario_id FK
+        timestamp created_at
+    }
+
+    alertas {
+        bigint id PK
+        bigint documento_id FK
+        smallint umbral "30 | 15 | 7"
+        date fecha_vencimiento_ciclo
+        varchar(10) estado "ACTIVA | INVALIDADA"
+        bigint destinatario_id FK
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    historial_documentos {
+        bigint id PK
+        bigint documento_id FK
+        varchar(15) evento "REGISTRO | CAMBIO_ESTADO | RENOVACION | REASIGNACION | MODIFICACION"
+        varchar(16) estado_anterior "nulo"
+        varchar(16) estado_nuevo "nulo"
+        bigint renovacion_id FK "nulo"
+        bigint responsable_anterior_id FK "nulo"
+        bigint responsable_nuevo_id FK "nulo"
+        jsonb detalle "nulo"
+        bigint usuario_id FK "nulo = Sistema"
+        timestamp created_at
+    }
+
+    clientes             ||--o{ documentos           : "posee"
+    tipos_documento      ||--o{ documentos           : "clasifica"
+    users                ||--o{ documentos           : "es responsable de"
+    users                ||--o{ documentos           : "registra"
+    documentos           ||--o{ renovaciones         : "se renueva en"
+    users                ||--o{ renovaciones         : "realiza"
+    documentos           ||--o{ alertas              : "genera"
+    users                ||--o{ alertas              : "recibe"
+    documentos           ||--|{ historial_documentos : "registra eventos en"
+    renovaciones         |o--o| historial_documentos : "se registra en"
+    users                |o--o{ historial_documentos : "produce"
+    users                |o--o{ historial_documentos : "responsable anterior / nuevo"

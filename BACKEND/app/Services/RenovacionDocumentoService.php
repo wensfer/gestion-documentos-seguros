@@ -13,7 +13,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Renovación de documentos (HU-009; PRD FR-009, RN-04, RN-09, RN-10, RN-12).
+ * Renovación de documentos (HU-009; PRD RF-09, RN-04, RN-09, RN-10, RN-12).
  *
  * - Renuevan el ADM (cualquier documento) y el SEG responsable; el SUPER no.
  * - La nueva fecha de vencimiento debe ser posterior a la nueva vigencia (RN-09)

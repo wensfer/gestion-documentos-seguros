@@ -8,12 +8,12 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * historial_documentos: FR-010, PRD 6.4.7. Inmutable: sin updated_at (R-HIS-03).
+     * historial_documentos: RF-10, PRD 6.4.7. Inmutable: sin updated_at (R-HIS-03).
      */
     public function up(): void
     {
         Schema::create('historial_documentos', function (Blueprint $table) {
-            $table->comment('Historial inmutable de eventos del documento (FR-010, RN-10).');
+            $table->comment('Historial inmutable de eventos del documento (RF-10, RN-10).');
 
             $table->id();
             $table->foreignId('documento_id')

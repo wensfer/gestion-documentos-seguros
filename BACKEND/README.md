@@ -1,6 +1,6 @@
 # Backend — API REST (Laravel 12)
 
-API interna del sistema de gestión y seguimiento de documentos de seguros (PRD v0.7). La consume el frontend Quasar de `../FRONTEND`.
+API interna del sistema de gestión y seguimiento de documentos de seguros (PRD v0.8). La consume el frontend Quasar de `../FRONTEND`.
 
 ## Puesta en marcha
 
@@ -51,4 +51,4 @@ Formato de errores: `422` con `errors` por campo (validación) o con `codigo` (r
 - `app/Services`: reglas de negocio (registro, modificación, renovación, reasignación, estados, revisión diaria).
 - `app/Http/Controllers/Api`, `app/Http/Requests`, `app/Http/Resources`: capa HTTP.
 - `app/Policies/DocumentoPolicy.php` y el middleware `rol`: matriz RBAC (PRD 3.2).
-- `tests/Feature`: pruebas de servicios y de API vinculadas a los escenarios BDD (`../04_BDD`).
+- `tests/Feature`: pruebas de servicios y de API vinculadas a los escenarios BDD (`../features`).

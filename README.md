@@ -1,0 +1,93 @@
+# Gestión y seguimiento de documentos en empresas aseguradoras
+
+Sistema web que centraliza los documentos de seguros (pólizas, certificados, documentos del cliente y para renovación), asigna un responsable a cada uno, calcula su estado (**Vigente**, **Próximo a vencer**, **Vencido**), genera alertas a los **30, 15 y 7 días** antes del vencimiento y conserva el historial de renovaciones, reasignaciones y modificaciones.
+
+**Problema que resuelve:** en la aseguradora los documentos y sus fechas se controlan a mano y en lugares distintos; los vencimientos se detectan tarde, no se sabe quién es responsable de cada documento ni qué cambios tuvo. Detalle en `docs/PRD.md`.
+
+**Universidad Boliviana de Informática — Taller de Sistemas III — Segundo Parcial**
+**Integrante(s):** [COMPLETAR]
+
+## Contenido del repositorio
+
+```
+/
+├── README.md                    ← este archivo
+├── docs/
+│   ├── PRD.md                   ← requisitos (RF-01…RF-16, RNF-01…RNF-08), objetivos y métricas, alcance, riesgos
+│   ├── historias-usuario.md     ← HU-001…HU-016 con MoSCoW, puntos, INVEST y criterios de aceptación
+│   ├── trazabilidad.md          ← requisito ↔ historia ↔ entidades ↔ escenario BDD
+│   ├── bitacora-ia.md           ← herramientas, prompts, errores de la IA y decisiones
+│   ├── modelo-er/
+│   │   ├── diagrama-er.png      ← diagrama ER (imagen)
+│   │   ├── diagrama-er.mmd      ← fuente Mermaid (notación Crow's Foot)
+│   │   ├── diagrama-er.svg
+│   │   └── diccionario-datos.md ← campos, tipos, nulabilidad, restricciones, normalización e índices
+│   ├── bdd/                     ← matriz detallada, casos de prueba, hallazgos y decisiones SOL-01…SOL-15
+│   └── agentes/                 ← levantamiento inicial y agentes de IA usados en cada etapa
+├── database/
+│   ├── schema.sql               ← DDL completo (PostgreSQL 18)
+│   └── seed.sql                 ← datos de prueba realistas
+├── features/                    ← 16 archivos .feature (145 escenarios en español) + pasos de Cucumber.js
+├── package.json · cucumber.js   ← ejecución de los escenarios BDD
+├── BACKEND/                     ← API REST (Laravel 12, PHP 8.2)
+└── FRONTEND/                    ← interfaz web (Vue 3 + Quasar 2)
+```
+
+## Tecnologías
+
+| Capa | Tecnología |
+|---|---|
+| Base de datos | **PostgreSQL 18** (probado en 18.6; requiere 12 o superior) |
+| Backend | Laravel 12, PHP 8.2, autenticación por token con Sanctum |
+| Frontend | Vue 3, Quasar 2 (Vite) |
+| BDD | Gherkin en español, Cucumber.js 13 (Node.js 20 o superior) |
+
+## Cómo ejecutar
+
+### 1. Solo la base de datos (scripts del entregable)
+
+```bash
+createdb gestion_documentos
+psql -d gestion_documentos -f database/schema.sql
+psql -d gestion_documentos -f database/seed.sql
+```
+
+El seed crea 5 usuarios (contraseña `Clave2026` para todos; por ejemplo `carla.mendoza@aseguradora.local`, Administrador), 8 clientes, 15 documentos en los tres estados, 2 renovaciones, 19 alertas y 32 eventos de historial. Las fechas son relativas al día en que se ejecuta.
+
+### 2. Sistema completo
+
+```bash
+# Backend (http://localhost:8000)
+cd BACKEND
+composer install
+cp .env.example .env          # configurar DB_* de PostgreSQL
+php artisan key:generate
+php artisan migrate
+php artisan sistema:crear-administrador
+php artisan serve
+
+# Frontend (http://localhost:9000), en otra consola
+cd FRONTEND
+npm install
+npx quasar dev
+```
+
+La revisión diaria de vencimientos se ejecuta con `php artisan schedule:work` (desarrollo) o a mano con `php artisan documentos:revisar-vencimientos`. Más detalle en `BACKEND/README.md` y `FRONTEND/README.md`.
+
+### 3. Escenarios BDD
+
+Necesita una base PostgreSQL **de pruebas** (`backend_test` por defecto), porque se reinicia en cada escenario.
+
+```bash
+npm install
+npm run bdd:verificar   # analiza los 145 escenarios con el parser de Gherkin (dry-run)
+npm run bdd:login       # escenarios de inicio de sesión de HU-012 contra la API real
+npm run bdd             # todos; los pasos sin definición se informan como "undefined"
+```
+
+### 4. Pruebas del backend
+
+```bash
+cd BACKEND
+php artisan test        # 78 pruebas (SQLite en memoria)
+```

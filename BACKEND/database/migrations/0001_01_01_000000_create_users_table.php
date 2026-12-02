@@ -24,7 +24,7 @@ return new class extends Migration
             $table->string('ci', 20)->unique('uq_users_ci');
             $table->string('email', 255);
             $table->string('password', 255)
-                ->comment('Hash de la contraseña (cast hashed). Nunca texto plano (NFR-004).');
+                ->comment('Hash de la contraseña (cast hashed). Nunca texto plano (RNF-04).');
             $table->string('rol', 5);
             $table->string('telefono', 20)->nullable();
             $table->rememberToken();

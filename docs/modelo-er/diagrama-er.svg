@@ -1,0 +1,436 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1580" height="1264" viewBox="0 0 1580 1264" font-family="Segoe UI, Arial, sans-serif">
+<style>
+ .th{font-size:16px;font-weight:700;fill:#fff}
+ .cn{font-size:12.5px;fill:#1b1b1b}
+ .pk{font-weight:700;text-decoration:underline}
+ .ct{font-size:11.5px;fill:#555;font-family:Consolas,monospace}
+ .kb{font-size:9.5px;font-weight:700;fill:#fff}
+ .ft{font-size:11px;fill:#444;font-family:Consolas,monospace}
+ .rl{font-size:11.5px;fill:#333;font-style:italic;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+ .rels polyline,.rels line,.rels circle{stroke:#37474F;stroke-width:1.6}
+ .title{font-size:22px;font-weight:700;fill:#1b1b1b}
+ .sub{font-size:13px;fill:#555}
+ .lg{font-size:12px;fill:#333}
+</style>
+<rect width="1580" height="1264" fill="#ffffff"/>
+<text class="title" x="40" y="44">Modelo entidad-relación — Gestión y seguimiento de documentos en aseguradoras</text>
+<text class="sub" x="40" y="68">PostgreSQL · convenciones Laravel · fuente: PRD v0.6, HU-001 a HU-016, database/schema.sql · todas las FK: ON DELETE RESTRICT</text>
+<g class="rels">
+<polyline points="420.0,257.0 560.0,257.0" fill="none"/>
+<line x1="428.0" y1="264.0" x2="428.0" y2="250.0"/>
+<line x1="434.0" y1="264.0" x2="434.0" y2="250.0"/>
+<line x1="548.0" y1="257.0" x2="560.0" y2="249.0"/>
+<line x1="548.0" y1="257.0" x2="560.0" y2="257.0"/>
+<line x1="548.0" y1="257.0" x2="560.0" y2="265.0"/>
+<circle cx="541.0" cy="257.0" r="5" fill="#fff"/>
+<text class="rl" x="490.0" y="250.0" text-anchor="middle">cliente_id</text>
+<polyline points="420.0,569.0 490.0,569.0 490.0,345.0 560.0,345.0" fill="none"/>
+<line x1="428.0" y1="576.0" x2="428.0" y2="562.0"/>
+<line x1="434.0" y1="576.0" x2="434.0" y2="562.0"/>
+<line x1="548.0" y1="345.0" x2="560.0" y2="337.0"/>
+<line x1="548.0" y1="345.0" x2="560.0" y2="345.0"/>
+<line x1="548.0" y1="345.0" x2="560.0" y2="353.0"/>
+<circle cx="541.0" cy="345.0" r="5" fill="#fff"/>
+<text class="rl" x="483.0" y="457.0" text-anchor="middle" transform="rotate(-90 483.0 457.0)">tipo_documento_id</text>
+<polyline points="1080.0,433.0 940.0,433.0" fill="none"/>
+<line x1="1072.0" y1="426.0" x2="1072.0" y2="440.0"/>
+<line x1="1066.0" y1="426.0" x2="1066.0" y2="440.0"/>
+<line x1="952.0" y1="433.0" x2="940.0" y2="441.0"/>
+<line x1="952.0" y1="433.0" x2="940.0" y2="433.0"/>
+<line x1="952.0" y1="433.0" x2="940.0" y2="425.0"/>
+<circle cx="959.0" cy="433.0" r="5" fill="#fff"/>
+<text class="rl" x="1010.0" y="426.0" text-anchor="middle">responsable</text>
+<polyline points="1080.0,455.0 940.0,455.0" fill="none"/>
+<line x1="1072.0" y1="448.0" x2="1072.0" y2="462.0"/>
+<line x1="1066.0" y1="448.0" x2="1066.0" y2="462.0"/>
+<line x1="952.0" y1="455.0" x2="940.0" y2="463.0"/>
+<line x1="952.0" y1="455.0" x2="940.0" y2="455.0"/>
+<line x1="952.0" y1="455.0" x2="940.0" y2="447.0"/>
+<circle cx="959.0" cy="455.0" r="5" fill="#fff"/>
+<text class="rl" x="1010.0" y="448.0" text-anchor="middle">registró</text>
+<polyline points="620.0,548.0 620.0,669.0 440.0,669.0 440.0,790.0" fill="none"/>
+<line x1="613.0" y1="556.0" x2="627.0" y2="556.0"/>
+<line x1="613.0" y1="562.0" x2="627.0" y2="562.0"/>
+<line x1="440.0" y1="778.0" x2="448.0" y2="790.0"/>
+<line x1="440.0" y1="778.0" x2="440.0" y2="790.0"/>
+<line x1="440.0" y1="778.0" x2="432.0" y2="790.0"/>
+<circle cx="440.0" cy="771.0" r="5" fill="#fff"/>
+<text class="rl" x="448" y="687.0" text-anchor="start">documento_id</text>
+<polyline points="750.0,548.0 750.0,790.0" fill="none"/>
+<line x1="743.0" y1="556.0" x2="757.0" y2="556.0"/>
+<line x1="743.0" y1="562.0" x2="757.0" y2="562.0"/>
+<line x1="750.0" y1="778.0" x2="758.0" y2="790.0"/>
+<line x1="750.0" y1="778.0" x2="750.0" y2="790.0"/>
+<line x1="750.0" y1="778.0" x2="742.0" y2="790.0"/>
+<circle cx="750.0" cy="771.0" r="5" fill="#fff"/>
+<text class="rl" x="758.0" y="687.0" text-anchor="start">documento_id  (máx. 3 por ciclo)</text>
+<polyline points="880.0,548.0 880.0,669.0 1130.0,669.0 1130.0,790.0" fill="none"/>
+<line x1="873.0" y1="556.0" x2="887.0" y2="556.0"/>
+<line x1="873.0" y1="562.0" x2="887.0" y2="562.0"/>
+<line x1="1130.0" y1="778.0" x2="1138.0" y2="790.0"/>
+<line x1="1130.0" y1="778.0" x2="1130.0" y2="790.0"/>
+<line x1="1130.0" y1="778.0" x2="1122.0" y2="790.0"/>
+<line x1="1137.0" y1="773.0" x2="1123.0" y2="773.0"/>
+<text class="rl" x="1138" y="687.0" text-anchor="start">documento_id</text>
+<polyline points="1230.0,468.0 1230.0,790.0" fill="none"/>
+<line x1="1223.0" y1="476.0" x2="1237.0" y2="476.0"/>
+<circle cx="1230.0" cy="487.0" r="5" fill="#fff"/>
+<line x1="1230.0" y1="778.0" x2="1238.0" y2="790.0"/>
+<line x1="1230.0" y1="778.0" x2="1230.0" y2="790.0"/>
+<line x1="1230.0" y1="778.0" x2="1222.0" y2="790.0"/>
+<circle cx="1230.0" cy="771.0" r="5" fill="#fff"/>
+<text class="rl" x="1236" y="508" text-anchor="start">usuario_id</text>
+<polyline points="1310.0,468.0 1310.0,790.0" fill="none"/>
+<line x1="1303.0" y1="476.0" x2="1317.0" y2="476.0"/>
+<circle cx="1310.0" cy="487.0" r="5" fill="#fff"/>
+<line x1="1310.0" y1="778.0" x2="1318.0" y2="790.0"/>
+<line x1="1310.0" y1="778.0" x2="1310.0" y2="790.0"/>
+<line x1="1310.0" y1="778.0" x2="1302.0" y2="790.0"/>
+<circle cx="1310.0" cy="771.0" r="5" fill="#fff"/>
+<text class="rl" x="1316" y="538" text-anchor="start">resp_anterior</text>
+<polyline points="1390.0,468.0 1390.0,790.0" fill="none"/>
+<line x1="1383.0" y1="476.0" x2="1397.0" y2="476.0"/>
+<circle cx="1390.0" cy="487.0" r="5" fill="#fff"/>
+<line x1="1390.0" y1="778.0" x2="1398.0" y2="790.0"/>
+<line x1="1390.0" y1="778.0" x2="1390.0" y2="790.0"/>
+<line x1="1390.0" y1="778.0" x2="1382.0" y2="790.0"/>
+<circle cx="1390.0" cy="771.0" r="5" fill="#fff"/>
+<text class="rl" x="1396" y="568" text-anchor="start">resp_nuevo</text>
+<polyline points="1460.0,257.0 1500.0,257.0 1500.0,1174.0 880.0,1174.0 880.0,1066.0" fill="none"/>
+<line x1="1468.0" y1="264.0" x2="1468.0" y2="250.0"/>
+<line x1="1474.0" y1="264.0" x2="1474.0" y2="250.0"/>
+<line x1="880.0" y1="1078.0" x2="872.0" y2="1066.0"/>
+<line x1="880.0" y1="1078.0" x2="880.0" y2="1066.0"/>
+<line x1="880.0" y1="1078.0" x2="888.0" y2="1066.0"/>
+<circle cx="880.0" cy="1085.0" r="5" fill="#fff"/>
+<text class="rl" x="888" y="1166" text-anchor="start">destinatario_id</text>
+<polyline points="1460.0,301.0 1530.0,301.0 1530.0,1204.0 380.0,1204.0 380.0,1054.0" fill="none"/>
+<line x1="1468.0" y1="308.0" x2="1468.0" y2="294.0"/>
+<line x1="1474.0" y1="308.0" x2="1474.0" y2="294.0"/>
+<line x1="380.0" y1="1066.0" x2="372.0" y2="1054.0"/>
+<line x1="380.0" y1="1066.0" x2="380.0" y2="1054.0"/>
+<line x1="380.0" y1="1066.0" x2="388.0" y2="1054.0"/>
+<circle cx="380.0" cy="1073.0" r="5" fill="#fff"/>
+<text class="rl" x="388" y="1196" text-anchor="start">usuario_id (renovó)</text>
+<polyline points="460.0,1046.0 500.0,1046.0 500.0,1112.0 1080.0,1112.0" fill="none" stroke="#fff" stroke-width="7"/>
+<polyline points="460.0,1046.0 500.0,1046.0 500.0,1112.0 1080.0,1112.0" fill="none"/>
+<line x1="468.0" y1="1053.0" x2="468.0" y2="1039.0"/>
+<line x1="474.0" y1="1053.0" x2="474.0" y2="1039.0"/>
+<line x1="1072.0" y1="1105.0" x2="1072.0" y2="1119.0"/>
+<circle cx="1061.0" cy="1112.0" r="5" fill="#fff"/>
+<text class="rl" x="1000.0" y="1105" text-anchor="middle">renovacion_id</text>
+</g>
+<g class="tbl">
+<rect x="40" y="120" width="380" height="304" rx="6" fill="#EAF1F8" stroke="#1F4E79" stroke-width="1.6"/>
+<path d="M40,158 V126 a6,6 0 0 1 6,-6 H414 a6,6 0 0 1 6,6 V158 Z" fill="#1F4E79"/>
+<text class="th" x="230.0" y="145" text-anchor="middle">clientes</text>
+<rect x="48" y="162" width="26" height="14" rx="3" fill="#B71C1C"/>
+<text class="kb" x="61" y="172.5" text-anchor="middle">PK</text>
+<text class="cn pk" x="82" y="173.5">id</text>
+<text class="ct" x="410" y="173.5" text-anchor="end">BIGINT</text>
+<rect x="41" y="180" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<text class="cn" x="82" y="195.5">tipo_cliente</text>
+<text class="ct" x="410" y="195.5" text-anchor="end">VARCHAR(8)</text>
+<text class="cn" x="82" y="217.5">nombre_razon_social</text>
+<text class="ct" x="410" y="217.5" text-anchor="end">VARCHAR(200)</text>
+<rect x="41" y="224" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<rect x="48" y="228" width="26" height="14" rx="3" fill="#6A1B9A"/>
+<text class="kb" x="61" y="238.5" text-anchor="middle">UQ</text>
+<text class="cn" x="82" y="239.5">ci_nit</text>
+<text class="ct" x="410" y="239.5" text-anchor="end">VARCHAR(20)</text>
+<text class="cn" x="82" y="261.5">email</text>
+<text class="ct" x="410" y="261.5" text-anchor="end">VARCHAR(255)  NULL</text>
+<rect x="41" y="268" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<text class="cn" x="82" y="283.5">telefono</text>
+<text class="ct" x="410" y="283.5" text-anchor="end">VARCHAR(20)  NULL</text>
+<text class="cn" x="82" y="305.5">direccion</text>
+<text class="ct" x="410" y="305.5" text-anchor="end">VARCHAR(255)  NULL</text>
+<rect x="41" y="312" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<text class="cn" x="82" y="327.5">created_at</text>
+<text class="ct" x="410" y="327.5" text-anchor="end">TIMESTAMP(0)  NULL</text>
+<text class="cn" x="82" y="349.5">updated_at</text>
+<text class="ct" x="410" y="349.5" text-anchor="end">TIMESTAMP(0)  NULL</text>
+<rect x="41" y="356" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<text class="cn" x="82" y="371.5">estado</text>
+<text class="ct" x="410" y="371.5" text-anchor="end">VARCHAR(8)</text>
+<line x1="40" y1="378" x2="420" y2="378" stroke="#1F4E79" stroke-width="1" stroke-dasharray="3 3"/>
+<text class="ft" x="50" y="394" xml:space="preserve">tipo_cliente ∈ {NATURAL, JURIDICO}</text>
+<text class="ft" x="50" y="412" xml:space="preserve">estado ∈ {ACTIVO, INACTIVO}</text>
+</g>
+<g class="tbl">
+<rect x="40" y="520" width="380" height="198" rx="6" fill="#EDF6EE" stroke="#2E7D32" stroke-width="1.6"/>
+<path d="M40,558 V526 a6,6 0 0 1 6,-6 H414 a6,6 0 0 1 6,6 V558 Z" fill="#2E7D32"/>
+<text class="th" x="230.0" y="545" text-anchor="middle">tipos_documento</text>
+<rect x="48" y="562" width="26" height="14" rx="3" fill="#B71C1C"/>
+<text class="kb" x="61" y="572.5" text-anchor="middle">PK</text>
+<text class="cn pk" x="82" y="573.5">id</text>
+<text class="ct" x="410" y="573.5" text-anchor="end">BIGINT</text>
+<rect x="41" y="580" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<rect x="48" y="584" width="26" height="14" rx="3" fill="#6A1B9A"/>
+<text class="kb" x="61" y="594.5" text-anchor="middle">UQ</text>
+<text class="cn" x="82" y="595.5">nombre</text>
+<text class="ct" x="410" y="595.5" text-anchor="end">VARCHAR(100)</text>
+<text class="cn" x="82" y="617.5">requiere_numero_poliza</text>
+<text class="ct" x="410" y="617.5" text-anchor="end">BOOLEAN</text>
+<rect x="41" y="624" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<text class="cn" x="82" y="639.5">created_at</text>
+<text class="ct" x="410" y="639.5" text-anchor="end">TIMESTAMP(0)  NULL</text>
+<text class="cn" x="82" y="661.5">updated_at</text>
+<text class="ct" x="410" y="661.5" text-anchor="end">TIMESTAMP(0)  NULL</text>
+<rect x="41" y="668" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<text class="cn" x="82" y="683.5">estado</text>
+<text class="ct" x="410" y="683.5" text-anchor="end">VARCHAR(8)</text>
+<line x1="40" y1="690" x2="420" y2="690" stroke="#2E7D32" stroke-width="1" stroke-dasharray="3 3"/>
+<text class="ft" x="50" y="706" xml:space="preserve">UQ LOWER(nombre) · estado ∈ {ACTIVO, INACTIVO}</text>
+</g>
+<g class="tbl">
+<rect x="560" y="120" width="380" height="428" rx="6" fill="#EAF1F8" stroke="#1F4E79" stroke-width="1.6"/>
+<path d="M560,158 V126 a6,6 0 0 1 6,-6 H934 a6,6 0 0 1 6,6 V158 Z" fill="#1F4E79"/>
+<text class="th" x="750.0" y="145" text-anchor="middle">documentos</text>
+<rect x="568" y="162" width="26" height="14" rx="3" fill="#B71C1C"/>
+<text class="kb" x="581" y="172.5" text-anchor="middle">PK</text>
+<text class="cn pk" x="602" y="173.5">id</text>
+<text class="ct" x="930" y="173.5" text-anchor="end">BIGINT</text>
+<rect x="561" y="180" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<rect x="568" y="184" width="26" height="14" rx="3" fill="#6A1B9A"/>
+<text class="kb" x="581" y="194.5" text-anchor="middle">UQ</text>
+<text class="cn" x="602" y="195.5">codigo</text>
+<text class="ct" x="930" y="195.5" text-anchor="end">VARCHAR(50)</text>
+<text class="cn" x="602" y="217.5">nombre</text>
+<text class="ct" x="930" y="217.5" text-anchor="end">VARCHAR(200)</text>
+<rect x="561" y="224" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<rect x="568" y="228" width="26" height="14" rx="3" fill="#1565C0"/>
+<text class="kb" x="581" y="238.5" text-anchor="middle">FK</text>
+<text class="cn" x="602" y="239.5">tipo_documento_id</text>
+<text class="ct" x="930" y="239.5" text-anchor="end">BIGINT</text>
+<rect x="568" y="250" width="26" height="14" rx="3" fill="#1565C0"/>
+<text class="kb" x="581" y="260.5" text-anchor="middle">FK</text>
+<text class="cn" x="602" y="261.5">cliente_id</text>
+<text class="ct" x="930" y="261.5" text-anchor="end">BIGINT</text>
+<rect x="561" y="268" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<text class="cn" x="602" y="283.5">numero_poliza</text>
+<text class="ct" x="930" y="283.5" text-anchor="end">VARCHAR(50)  NULL</text>
+<text class="cn" x="602" y="305.5">fecha_vigencia</text>
+<text class="ct" x="930" y="305.5" text-anchor="end">DATE</text>
+<rect x="561" y="312" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<text class="cn" x="602" y="327.5">fecha_vencimiento</text>
+<text class="ct" x="930" y="327.5" text-anchor="end">DATE</text>
+<text class="cn" x="602" y="349.5">observaciones</text>
+<text class="ct" x="930" y="349.5" text-anchor="end">TEXT  NULL</text>
+<rect x="561" y="356" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<text class="cn" x="602" y="371.5">created_at</text>
+<text class="ct" x="930" y="371.5" text-anchor="end">TIMESTAMP(0)  NULL</text>
+<text class="cn" x="602" y="393.5">updated_at</text>
+<text class="ct" x="930" y="393.5" text-anchor="end">TIMESTAMP(0)  NULL</text>
+<rect x="561" y="400" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<text class="cn" x="602" y="415.5">estado</text>
+<text class="ct" x="930" y="415.5" text-anchor="end">VARCHAR(16)</text>
+<rect x="568" y="426" width="26" height="14" rx="3" fill="#1565C0"/>
+<text class="kb" x="581" y="436.5" text-anchor="middle">FK</text>
+<text class="cn" x="602" y="437.5">responsable_id</text>
+<text class="ct" x="930" y="437.5" text-anchor="end">BIGINT</text>
+<rect x="561" y="444" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<rect x="568" y="448" width="26" height="14" rx="3" fill="#1565C0"/>
+<text class="kb" x="581" y="458.5" text-anchor="middle">FK</text>
+<text class="cn" x="602" y="459.5">registrado_por_id</text>
+<text class="ct" x="930" y="459.5" text-anchor="end">BIGINT</text>
+<line x1="560" y1="466" x2="940" y2="466" stroke="#1F4E79" stroke-width="1" stroke-dasharray="3 3"/>
+<text class="ft" x="570" y="482" xml:space="preserve">estado ∈ {VIGENTE, PROXIMO_A_VENCER, VENCIDO} (calculado)</text>
+<text class="ft" x="570" y="500" xml:space="preserve">UQ (tipo_documento_id, cliente_id,</text>
+<text class="ft" x="570" y="518" xml:space="preserve">      fecha_vigencia, fecha_vencimiento)</text>
+<text class="ft" x="570" y="536" xml:space="preserve">CHECK fecha_vencimiento &gt; fecha_vigencia</text>
+</g>
+<g class="tbl">
+<rect x="1080" y="120" width="380" height="348" rx="6" fill="#EAF1F8" stroke="#1F4E79" stroke-width="1.6"/>
+<path d="M1080,158 V126 a6,6 0 0 1 6,-6 H1454 a6,6 0 0 1 6,6 V158 Z" fill="#1F4E79"/>
+<text class="th" x="1270.0" y="145" text-anchor="middle">users</text>
+<rect x="1088" y="162" width="26" height="14" rx="3" fill="#B71C1C"/>
+<text class="kb" x="1101" y="172.5" text-anchor="middle">PK</text>
+<text class="cn pk" x="1122" y="173.5">id</text>
+<text class="ct" x="1450" y="173.5" text-anchor="end">BIGINT</text>
+<rect x="1081" y="180" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<text class="cn" x="1122" y="195.5">nombres</text>
+<text class="ct" x="1450" y="195.5" text-anchor="end">VARCHAR(100)</text>
+<text class="cn" x="1122" y="217.5">apellidos</text>
+<text class="ct" x="1450" y="217.5" text-anchor="end">VARCHAR(100)</text>
+<rect x="1081" y="224" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<rect x="1088" y="228" width="26" height="14" rx="3" fill="#6A1B9A"/>
+<text class="kb" x="1101" y="238.5" text-anchor="middle">UQ</text>
+<text class="cn" x="1122" y="239.5">ci</text>
+<text class="ct" x="1450" y="239.5" text-anchor="end">VARCHAR(20)</text>
+<rect x="1088" y="250" width="26" height="14" rx="3" fill="#6A1B9A"/>
+<text class="kb" x="1101" y="260.5" text-anchor="middle">UQ</text>
+<text class="cn" x="1122" y="261.5">email</text>
+<text class="ct" x="1450" y="261.5" text-anchor="end">VARCHAR(255)</text>
+<rect x="1081" y="268" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<text class="cn" x="1122" y="283.5">password</text>
+<text class="ct" x="1450" y="283.5" text-anchor="end">VARCHAR(255)</text>
+<text class="cn" x="1122" y="305.5">rol</text>
+<text class="ct" x="1450" y="305.5" text-anchor="end">VARCHAR(5)</text>
+<rect x="1081" y="312" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<text class="cn" x="1122" y="327.5">telefono</text>
+<text class="ct" x="1450" y="327.5" text-anchor="end">VARCHAR(20)  NULL</text>
+<text class="cn" x="1122" y="349.5">remember_token</text>
+<text class="ct" x="1450" y="349.5" text-anchor="end">VARCHAR(100)  NULL</text>
+<rect x="1081" y="356" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<text class="cn" x="1122" y="371.5">created_at</text>
+<text class="ct" x="1450" y="371.5" text-anchor="end">TIMESTAMP(0)  NULL</text>
+<text class="cn" x="1122" y="393.5">updated_at</text>
+<text class="ct" x="1450" y="393.5" text-anchor="end">TIMESTAMP(0)  NULL</text>
+<rect x="1081" y="400" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<text class="cn" x="1122" y="415.5">estado</text>
+<text class="ct" x="1450" y="415.5" text-anchor="end">VARCHAR(8)</text>
+<line x1="1080" y1="422" x2="1460" y2="422" stroke="#1F4E79" stroke-width="1" stroke-dasharray="3 3"/>
+<text class="ft" x="1090" y="438" xml:space="preserve">rol ∈ {ADM, SEG, SUPER}</text>
+<text class="ft" x="1090" y="456" xml:space="preserve">estado ∈ {ACTIVO, INACTIVO}</text>
+</g>
+<g class="tbl">
+<rect x="80" y="790" width="380" height="264" rx="6" fill="#FBF3E4" stroke="#8A5A00" stroke-width="1.6"/>
+<path d="M80,828 V796 a6,6 0 0 1 6,-6 H454 a6,6 0 0 1 6,6 V828 Z" fill="#8A5A00"/>
+<text class="th" x="270.0" y="815" text-anchor="middle">renovaciones</text>
+<rect x="88" y="832" width="26" height="14" rx="3" fill="#B71C1C"/>
+<text class="kb" x="101" y="842.5" text-anchor="middle">PK</text>
+<text class="cn pk" x="122" y="843.5">id</text>
+<text class="ct" x="450" y="843.5" text-anchor="end">BIGINT</text>
+<rect x="81" y="850" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<rect x="88" y="854" width="26" height="14" rx="3" fill="#1565C0"/>
+<text class="kb" x="101" y="864.5" text-anchor="middle">FK</text>
+<text class="cn" x="122" y="865.5">documento_id</text>
+<text class="ct" x="450" y="865.5" text-anchor="end">BIGINT</text>
+<text class="cn" x="122" y="887.5">fecha_vigencia_anterior</text>
+<text class="ct" x="450" y="887.5" text-anchor="end">DATE</text>
+<rect x="81" y="894" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<text class="cn" x="122" y="909.5">fecha_vencimiento_anterior</text>
+<text class="ct" x="450" y="909.5" text-anchor="end">DATE</text>
+<text class="cn" x="122" y="931.5">fecha_vigencia_nueva</text>
+<text class="ct" x="450" y="931.5" text-anchor="end">DATE</text>
+<rect x="81" y="938" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<text class="cn" x="122" y="953.5">fecha_vencimiento_nueva</text>
+<text class="ct" x="450" y="953.5" text-anchor="end">DATE</text>
+<text class="cn" x="122" y="975.5">observaciones</text>
+<text class="ct" x="450" y="975.5" text-anchor="end">TEXT  NULL</text>
+<rect x="81" y="982" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<text class="cn" x="122" y="997.5">created_at</text>
+<text class="ct" x="450" y="997.5" text-anchor="end">TIMESTAMP(0)</text>
+<rect x="88" y="1008" width="26" height="14" rx="3" fill="#1565C0"/>
+<text class="kb" x="101" y="1018.5" text-anchor="middle">FK</text>
+<text class="cn" x="122" y="1019.5">usuario_id</text>
+<text class="ct" x="450" y="1019.5" text-anchor="end">BIGINT</text>
+<line x1="80" y1="1026" x2="460" y2="1026" stroke="#8A5A00" stroke-width="1" stroke-dasharray="3 3"/>
+<text class="ft" x="90" y="1042" xml:space="preserve">CHECK fecha_vencimiento_nueva &gt; fecha_vigencia_nueva</text>
+</g>
+<g class="tbl">
+<rect x="560" y="790" width="380" height="276" rx="6" fill="#FBF3E4" stroke="#8A5A00" stroke-width="1.6"/>
+<path d="M560,828 V796 a6,6 0 0 1 6,-6 H934 a6,6 0 0 1 6,6 V828 Z" fill="#8A5A00"/>
+<text class="th" x="750.0" y="815" text-anchor="middle">alertas</text>
+<rect x="568" y="832" width="26" height="14" rx="3" fill="#B71C1C"/>
+<text class="kb" x="581" y="842.5" text-anchor="middle">PK</text>
+<text class="cn pk" x="602" y="843.5">id</text>
+<text class="ct" x="930" y="843.5" text-anchor="end">BIGINT</text>
+<rect x="561" y="850" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<rect x="568" y="854" width="26" height="14" rx="3" fill="#1565C0"/>
+<text class="kb" x="581" y="864.5" text-anchor="middle">FK</text>
+<text class="cn" x="602" y="865.5">documento_id</text>
+<text class="ct" x="930" y="865.5" text-anchor="end">BIGINT</text>
+<text class="cn" x="602" y="887.5">umbral</text>
+<text class="ct" x="930" y="887.5" text-anchor="end">SMALLINT</text>
+<rect x="561" y="894" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<text class="cn" x="602" y="909.5">fecha_vencimiento_ciclo</text>
+<text class="ct" x="930" y="909.5" text-anchor="end">DATE</text>
+<text class="cn" x="602" y="931.5">created_at</text>
+<text class="ct" x="930" y="931.5" text-anchor="end">TIMESTAMP(0)</text>
+<rect x="561" y="938" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<text class="cn" x="602" y="953.5">updated_at</text>
+<text class="ct" x="930" y="953.5" text-anchor="end">TIMESTAMP(0) NULL</text>
+<text class="cn" x="602" y="975.5">estado</text>
+<text class="ct" x="930" y="975.5" text-anchor="end">VARCHAR(10)</text>
+<rect x="561" y="982" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<rect x="568" y="986" width="26" height="14" rx="3" fill="#1565C0"/>
+<text class="kb" x="581" y="996.5" text-anchor="middle">FK</text>
+<text class="cn" x="602" y="997.5">destinatario_id</text>
+<text class="ct" x="930" y="997.5" text-anchor="end">BIGINT</text>
+<line x1="560" y1="1004" x2="940" y2="1004" stroke="#8A5A00" stroke-width="1" stroke-dasharray="3 3"/>
+<text class="ft" x="570" y="1020" xml:space="preserve">umbral ∈ {30, 15, 7} · estado ∈ {ACTIVA, INVALIDADA}</text>
+<text class="ft" x="570" y="1038" xml:space="preserve">UQ (documento_id, umbral, fecha_vencimiento_ciclo)</text>
+<text class="ft" x="570" y="1056" xml:space="preserve">   WHERE estado = 'ACTIVA'</text>
+</g>
+<g class="tbl">
+<rect x="1080" y="790" width="380" height="344" rx="6" fill="#FBF3E4" stroke="#8A5A00" stroke-width="1.6"/>
+<path d="M1080,828 V796 a6,6 0 0 1 6,-6 H1454 a6,6 0 0 1 6,6 V828 Z" fill="#8A5A00"/>
+<text class="th" x="1270.0" y="815" text-anchor="middle">historial_documentos</text>
+<rect x="1088" y="832" width="26" height="14" rx="3" fill="#B71C1C"/>
+<text class="kb" x="1101" y="842.5" text-anchor="middle">PK</text>
+<text class="cn pk" x="1122" y="843.5">id</text>
+<text class="ct" x="1450" y="843.5" text-anchor="end">BIGINT</text>
+<rect x="1081" y="850" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<rect x="1088" y="854" width="26" height="14" rx="3" fill="#1565C0"/>
+<text class="kb" x="1101" y="864.5" text-anchor="middle">FK</text>
+<text class="cn" x="1122" y="865.5">documento_id</text>
+<text class="ct" x="1450" y="865.5" text-anchor="end">BIGINT</text>
+<text class="cn" x="1122" y="887.5">evento</text>
+<text class="ct" x="1450" y="887.5" text-anchor="end">VARCHAR(15)</text>
+<rect x="1081" y="894" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<text class="cn" x="1122" y="909.5">estado_anterior</text>
+<text class="ct" x="1450" y="909.5" text-anchor="end">VARCHAR(16)  NULL</text>
+<text class="cn" x="1122" y="931.5">estado_nuevo</text>
+<text class="ct" x="1450" y="931.5" text-anchor="end">VARCHAR(16)  NULL</text>
+<rect x="1081" y="938" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<rect x="1088" y="942" width="26" height="14" rx="3" fill="#1565C0"/>
+<text class="kb" x="1101" y="952.5" text-anchor="middle">FK</text>
+<text class="cn" x="1122" y="953.5">renovacion_id</text>
+<text class="ct" x="1450" y="953.5" text-anchor="end">BIGINT  NULL</text>
+<rect x="1088" y="964" width="26" height="14" rx="3" fill="#1565C0"/>
+<text class="kb" x="1101" y="974.5" text-anchor="middle">FK</text>
+<text class="cn" x="1122" y="975.5">responsable_anterior_id</text>
+<text class="ct" x="1450" y="975.5" text-anchor="end">BIGINT  NULL</text>
+<rect x="1081" y="982" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<rect x="1088" y="986" width="26" height="14" rx="3" fill="#1565C0"/>
+<text class="kb" x="1101" y="996.5" text-anchor="middle">FK</text>
+<text class="cn" x="1122" y="997.5">responsable_nuevo_id</text>
+<text class="ct" x="1450" y="997.5" text-anchor="end">BIGINT  NULL</text>
+<text class="cn" x="1122" y="1019.5">detalle</text>
+<text class="ct" x="1450" y="1019.5" text-anchor="end">JSONB  NULL</text>
+<rect x="1081" y="1026" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<text class="cn" x="1122" y="1041.5">created_at</text>
+<text class="ct" x="1450" y="1041.5" text-anchor="end">TIMESTAMP(0)</text>
+<rect x="1088" y="1052" width="26" height="14" rx="3" fill="#1565C0"/>
+<text class="kb" x="1101" y="1062.5" text-anchor="middle">FK</text>
+<text class="cn" x="1122" y="1063.5">usuario_id</text>
+<text class="ct" x="1450" y="1063.5" text-anchor="end">BIGINT  NULL</text>
+<line x1="1080" y1="1070" x2="1460" y2="1070" stroke="#8A5A00" stroke-width="1" stroke-dasharray="3 3"/>
+<text class="ft" x="1090" y="1086" xml:space="preserve">evento ∈ {REGISTRO, CAMBIO_ESTADO, RENOVACION,</text>
+<text class="ft" x="1090" y="1104" xml:space="preserve">          REASIGNACION, MODIFICACION}</text>
+<text class="ft" x="1090" y="1122" xml:space="preserve">usuario_id NULL = &quot;Sistema&quot;</text>
+</g>
+<g transform="translate(940,22)">
+<rect x="0" y="0" width="16" height="14" rx="2" fill="#EAF1F8" stroke="#1F4E79" stroke-width="2"/>
+<text class="lg" x="22" y="12">Tabla principal</text>
+<rect x="129.0" y="0" width="16" height="14" rx="2" fill="#EDF6EE" stroke="#2E7D32" stroke-width="2"/>
+<text class="lg" x="151.0" y="12">Catálogo</text>
+<rect x="211.8" y="0" width="16" height="14" rx="2" fill="#FBF3E4" stroke="#8A5A00" stroke-width="2"/>
+<text class="lg" x="233.8" y="12">Registro histórico (no se elimina)</text>
+<g class="rels">
+<line x1="0" y1="36" x2="40" y2="36"/>
+<line x1="32.0" y1="29.0" x2="32.0" y2="43.0"/>
+<line x1="26.0" y1="29.0" x2="26.0" y2="43.0"/>
+<text class="lg" x="48" y="40" stroke="none">uno (obligatorio)</text>
+<line x1="168.8" y1="36" x2="208.8" y2="36"/>
+<line x1="200.8" y1="29.0" x2="200.8" y2="43.0"/>
+<circle cx="189.8" cy="36.0" r="5" fill="#fff"/>
+<text class="lg" x="216.8" y="40" stroke="none">cero o uno</text>
+<line x1="292.8" y1="36" x2="332.8" y2="36"/>
+<line x1="320.8" y1="36.0" x2="332.8" y2="28.0"/>
+<line x1="320.8" y1="36.0" x2="332.8" y2="36.0"/>
+<line x1="320.8" y1="36.0" x2="332.8" y2="44.0"/>
+<circle cx="313.8" cy="36.0" r="5" fill="#fff"/>
+<text class="lg" x="340.8" y="40" stroke="none">cero o muchos</text>
+<line x1="436.0" y1="36" x2="476.0" y2="36"/>
+<line x1="464.0" y1="36.0" x2="476.0" y2="28.0"/>
+<line x1="464.0" y1="36.0" x2="476.0" y2="36.0"/>
+<line x1="464.0" y1="36.0" x2="476.0" y2="44.0"/>
+<line x1="459.0" y1="29.0" x2="459.0" y2="43.0"/>
+<text class="lg" x="484.0" y="40" stroke="none">uno o muchos</text>
+</g>
+<text class="lg" x="0" y="62">PK clave primaria · FK clave foránea · UQ única · NULL = columna opcional</text>
+</g>
+</svg>

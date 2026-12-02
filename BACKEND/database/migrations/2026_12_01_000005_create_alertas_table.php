@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * alertas: FR-007, FR-008, PRD 6.4.6. Inmutable: sin updated_at (R-ALE-04).
+     * alertas: RF-07, RF-08, PRD 6.4.6. Inmutable: sin updated_at (R-ALE-04).
      * Una alerta por documento, umbral y ciclo (RN-04): la revisión diaria
      * debe usar insertOrIgnore / ON CONFLICT DO NOTHING.
      */

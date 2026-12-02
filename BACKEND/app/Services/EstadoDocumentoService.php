@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Recalcula el estado de los documentos al consultarlos (HU-006; PRD RN-02,
- * FR-006). Cuando el estado guardado ya no corresponde a la fecha actual, lo
+ * RF-06). Cuando el estado guardado ya no corresponde a la fecha actual, lo
  * actualiza y registra CAMBIO_ESTADO con autor "Sistema" (usuario_id NULL),
  * igual que la revisión diaria (SOL-08, H-05): el cambio lo produce el paso del
  * tiempo, no el usuario que consulta.

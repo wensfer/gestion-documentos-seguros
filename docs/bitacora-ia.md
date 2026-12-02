@@ -1,0 +1,58 @@
+# Bitácora de uso de IA
+
+> **BORRADOR — revisar y completar antes de entregar.** Lo marcado con **[COMPLETAR]** o **[CONFIRMAR]** solo lo puede responder el estudiante. La bitácora debe reflejar lo que realmente ocurrió: no dejes nada que no puedas explicar en la defensa.
+
+**Proyecto:** Gestión y seguimiento de documentos en empresas aseguradoras
+**Integrante(s):** [COMPLETAR]
+**Período:** [COMPLETAR] – 2026-12-02
+
+## 1. Herramientas de IA usadas
+
+| Herramienta | Versión / modelo | Uso |
+|---|---|---|
+| Claude Code (CLI de Anthropic) | Claude Opus 5.5 (`claude-opus-5-5`) | Aplicación de los agentes, cierre de hallazgos, implementación del backend y del frontend, adecuación del repositorio al Segundo Parcial (2026-12-02) |
+| [COMPLETAR: herramienta usada para generar el PRD v0.4 y las primeras versiones, si fue otra] | [COMPLETAR] | [COMPLETAR] |
+| Cucumber.js | 13.3 (no es IA) | Ejecución de los escenarios Gherkin |
+
+## 2. Prompts y agentes por entregable
+
+Los agentes son instrucciones de sistema reutilizables escritas para el proyecto. Están completos en `docs/agentes/`.
+
+| Entregable | Agente / prompt principal | Entrada | Salida |
+|---|---|---|---|
+| PRD (`docs/PRD.md`) | `docs/agentes/01 AGENT_PRD.md` — agente de ingeniería de requisitos (SRS/PRD) | `docs/agentes/00 LEVANTAMIENTO INICIAL DE INFORMACIÓN.md` | PRD v0.4; luego v0.5 con las correcciones de `02 arreglo.md` |
+| Historias de usuario (`docs/historias-usuario.md`) | `docs/agentes/02 agente_historia_usuario.md` — rol de analista funcional, Product Owner y QA | PRD aprobado | HU-001 a HU-016 con criterios de aceptación, estimación y Gherkin inicial |
+| Modelo ER y base de datos (`docs/modelo-er/`, `database/schema.sql`) | `docs/agentes/03 agente_modelo_ER_BD.md` + reglas específicas `03 reglas_agente_ER_BD.md` | PRD y HU | Diagrama, diccionario de datos y DDL para PostgreSQL |
+| BDD (`features/`, `docs/bdd/`) | `docs/agentes/04 agente_BDD.md` (v2.0) + material `04 Cucumber.pdf` | PRD, HU y modelo de datos | 16 `.feature`, matriz, casos de prueba y **hallazgos** (`HALLAZGOS_BDD.md`) |
+| Cierre de hallazgos | Prompts en Claude Code: "tienes todo lo necesario para realizar los módulos", "soluciona lo faltante" | Hallazgos H-xx y N-xx | Decisiones SOL-01 a SOL-15 (`docs/bdd/solucion.md`, `solucion_2.md`), PRD v0.7 |
+| Adecuación al Segundo Parcial | Prompt: "revisa la documentación 05A segundo parcial.pdf" → "avanza con todo" | Enunciado del parcial | Estructura `docs/` `database/` `features/`, RF/RNF, MoSCoW, INVEST, `seed.sql`, `diagrama-er.mmd`, Cucumber.js, trazabilidad, esta bitácora |
+
+## 3. Errores y deficiencias de la IA, y cómo se corrigieron
+
+| # | Error o deficiencia | Cómo se detectó | Corrección |
+|---|---|---|---|
+| 1 | **El PRD generado tenía reglas incompletas o contradictorias.** Por ejemplo, el estado del documento se asignaba siempre como "Vigente" al registrar, y las alertas de 30/15/7 días se mezclaban con los estados. | Revisión del PRD v0.4 por el estudiante [CONFIRMAR] | Correcciones en `docs/agentes/02 arreglo.md`: tres estados calculados y alertas separadas (RN-01 a RN-03, PRD v0.5). |
+| 2 | **Las historias dejaron decisiones sin resolver** ("Por confirmar", "Pendiente de definición") y escenarios BDD marcados `@pendiente`: política de contraseñas, renovación con vencimiento anterior, qué pasa con las alertas al renovar o reasignar, entre otros. | El agente BDD los listó en `docs/bdd/HALLAZGOS_BDD.md` (H-01 a H-15, N-01 a N-07). | El estudiante decidió cada punto (SOL-01 a SOL-15) y se actualizaron PRD, HU, modelo y escenarios. |
+| 3 | **Duplicación de fuentes:** quedaron copias del PRD y de las HU dentro de `03_ER BD/`, que podían divergir del original. | Hallazgo N-07. | Copias eliminadas; una sola fuente por artefacto. |
+| 4 | **Código generado que no compilaba:** el frontend importaba con alias (`stores/`, `boot/`, `components/`) que Quasar app-vite 3 no define. | Falló `npx quasar build`. | Se cambiaron todas las importaciones al alias `@/`. |
+| 5 | **Una prueba pasaba en SQLite y fallaba en PostgreSQL:** comparaba con `assertSame` un JSON guardado en `JSONB`, y PostgreSQL reordena las claves. | Ejecutar las pruebas también contra PostgreSQL (`backend_test`), el motor real. | `assertEquals`, que no depende del orden de las claves. |
+| 6 | **Entorno de Cucumber mal configurado:** la primera versión levantaba el servidor PHP desde la carpeta equivocada; todas las respuestas eran páginas de error con código 200 y los escenarios fallaban con mensajes engañosos. | Al ejecutar los escenarios de inicio de sesión y probar la API a mano con `curl`. | El servidor se inicia desde `BACKEND/public`, y el entorno se niega a usar la base de desarrollo. |
+| 7 | **Entregables que no seguían el formato del parcial:** requisitos `FR-001`/`NFR-002` en vez de `RF-01`/`RNF-01`; prioridad CRÍTICA/ALTA/BAJA en vez de MoSCoW; sin RNF de rendimiento ni de disponibilidad; el `.svg` del ER era una exportación, no un archivo fuente; sin `seed.sql`. | Revisión contra el enunciado `05A Segundo Parcial.pdf`. | PRD v0.8, MoSCoW e INVEST en las HU, `diagrama-er.mmd`, `seed.sql` probado en PostgreSQL. |
+
+## 4. Decisiones tomadas en contra de lo que sugirió la IA
+
+> **[COMPLETAR]** Esta sección es la que más pesa en la defensa: registra solo decisiones reales. En la sesión del 2026-12-02 el estudiante aceptó las opciones recomendadas por la IA (SOL-05 a SOL-15), así que esas **no** cuentan como decisiones en contra. Candidatos a revisar:
+
+| # | Lo que sugirió la IA | Lo que decidió el estudiante | Justificación |
+|---|---|---|---|
+| 1 | [CONFIRMAR] Motor MySQL en las primeras versiones del PRD | PostgreSQL (decidido el 2026-12-01 al definir el modelo de datos) | [COMPLETAR: p. ej. índices parciales para "una alerta activa por ciclo", JSONB para el historial] |
+| 2 | [CONFIRMAR] Varios tipos de documento con número de póliza obligatorio | Solo "Póliza" exige número de póliza (confirmado el 2026-12-01, P-03) | [COMPLETAR] |
+| 3 | [CONFIRMAR] Propuestas del PRD v0.4 corregidas en `arreglo.md` (estados, responsable por documento) | Ver `docs/agentes/02 arreglo.md` | [COMPLETAR] |
+| 4 | [COMPLETAR] | | |
+
+## 5. Cómo se controló lo que produjo la IA
+
+- Cada versión del PRD quedó **en estado "propuesta"** hasta que el estudiante la aprobó (control de cambios en `docs/PRD.md` §12).
+- El agente BDD trabajó como **revisor** de los artefactos anteriores: sus hallazgos se resolvieron con decisiones explícitas (SOL-xx), no con supuestos de la IA.
+- La implementación se verificó con **78 pruebas PHPUnit** en SQLite y PostgreSQL, y los escenarios de inicio de sesión con **Cucumber contra la API real**.
+- Los scripts `schema.sql` y `seed.sql` se ejecutaron sobre una base PostgreSQL 18.6 nueva antes de entregarlos.

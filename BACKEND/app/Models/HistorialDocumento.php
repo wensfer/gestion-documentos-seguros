@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Historial inmutable del documento (FR-010, RN-10). usuario_id NULL = "Sistema". */
+/** Historial inmutable del documento (RF-10, RN-10). usuario_id NULL = "Sistema". */
 class HistorialDocumento extends Model
 {
     public const UPDATED_AT = null;

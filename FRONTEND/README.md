@@ -1,6 +1,6 @@
 # Frontend — SPA (Vue 3 + Quasar)
 
-Interfaz del sistema de gestión y seguimiento de documentos de seguros (PRD v0.7). Consume la API REST de `../BACKEND`.
+Interfaz del sistema de gestión y seguimiento de documentos de seguros (PRD v0.8). Consume la API REST de `../BACKEND`.
 
 ## Puesta en marcha
 
@@ -27,7 +27,7 @@ Con `vueRouterMode: 'history'`, el servidor web (Apache) debe redirigir a `index
 | `/usuarios`, `/clientes`, `/tipos-documento` | Administración y reasignación masiva | ADM |
 | `/perfil` | Cambio de contraseña | todos |
 
-El menú y los botones dependen del rol, pero los permisos los valida siempre la API (NFR-002).
+El menú y los botones dependen del rol, pero los permisos los valida siempre la API (RNF-02).
 
 ## Estructura
 

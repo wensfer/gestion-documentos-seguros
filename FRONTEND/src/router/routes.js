@@ -1,6 +1,6 @@
 /*
  * Rutas de la SPA. meta.roles aplica la matriz RBAC 3.2 en la interfaz; la API
- * vuelve a validarla en cada operación (NFR-002).
+ * vuelve a validarla en cada operación (RNF-02).
  */
 const TODOS = ['ADM', 'SEG', 'SUPER']
 

@@ -5,7 +5,7 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** La contraseña nunca se devuelve (HU-001 RN-04, NFR-004). */
+/** La contraseña nunca se devuelve (HU-001 RN-04, RNF-04). */
 class UsuarioResource extends JsonResource
 {
     /**

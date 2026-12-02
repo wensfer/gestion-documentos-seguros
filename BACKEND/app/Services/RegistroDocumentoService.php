@@ -13,7 +13,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Registro de documentos (HU-003, HU-004; PRD FR-003, FR-004, RN-02, RN-07, RN-09).
+ * Registro de documentos (HU-003, HU-004; PRD RF-03, RF-04, RN-02, RN-07, RN-09).
  *
  * - Registran el ADM y el SEG (activos). Si registra un SEG, él es el
  *   responsable; si registra un ADM, debe elegir un SEG activo.

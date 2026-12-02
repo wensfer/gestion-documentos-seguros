@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\PersonalAccessToken;
 
 /**
- * Inicio y cierre de sesión (HU-012; PRD FR-012, RN-11; SOL-05).
+ * Inicio y cierre de sesión (HU-012; PRD RF-12, RN-11; SOL-05).
  *
  * - Solo usuarios ACTIVOS inician sesión. El mensaje de error no revela qué
  *   dato es incorrecto ni si el usuario está inactivo.

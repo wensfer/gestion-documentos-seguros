@@ -13,7 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
 
 /**
- * Reportes en pantalla (HU-011; PRD FR-011, 6.5). Solo ADM y SUPER.
+ * Reportes en pantalla (HU-011; PRD RF-11, 6.5). Solo ADM y SUPER.
  * Los estados se recalculan antes de generar el reporte (HU-011 RN-03).
  * Exportación a Excel/PDF: fuera de la primera versión (SOL-14).
  */

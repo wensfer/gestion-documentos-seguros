@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
 
 /**
  * Listas de selección para formularios y filtros, y resumen del panel de inicio.
- * Devuelve solo los datos mínimos (NFR-004): el SEG recibe los clientes activos
+ * Devuelve solo los datos mínimos (RNF-04): el SEG recibe los clientes activos
  * que necesita para registrar documentos y no recibe la lista de usuarios.
  */
 class CatalogoController extends Controller

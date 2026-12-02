@@ -3,7 +3,7 @@ import { api, guardarToken, obtenerToken } from '@/boot/api'
 
 /*
  * Sesión del usuario (HU-012). Los permisos de la interfaz solo ocultan
- * opciones: la API vuelve a validarlos siempre (NFR-002).
+ * opciones: la API vuelve a validarlos siempre (RNF-02).
  */
 export const useAuthStore = defineStore('auth', {
   state: () => ({

@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Route;
 /*
 | API REST interna (PRD 2.1, 5.3). Prefijo /api, JSON, token Sanctum (Bearer).
 | Los permisos siguen la matriz RBAC 3.2 y se validan aquí aunque la interfaz
-| oculte las opciones (NFR-002). Los permisos por documento (SEG: solo los
+| oculte las opciones (RNF-02). Los permisos por documento (SEG: solo los
 | asignados) los aplica App\Policies\DocumentoPolicy.
 */
 
