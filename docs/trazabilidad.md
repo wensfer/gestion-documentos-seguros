@@ -1,6 +1,6 @@
 # Trazabilidad entre artefactos
 
-Conecta los requisitos del PRD (`docs/PRD.md`, v0.8), las historias de usuario (`docs/historias-usuario.md`), las entidades del modelo ER (`docs/modelo-er/`, `database/schema.sql`) y los escenarios BDD (`features/`).
+Conecta los requisitos del PRD (`docs/PRD.md`, v0.9), las historias de usuario (`docs/historias-usuario.md`), las entidades del modelo ER (`docs/modelo-er/`, `database/schema.sql`) y los escenarios BDD (`features/`).
 
 La matriz detallada a nivel de criterio de aceptación y regla de negocio (CA ↔ RN ↔ escenario ↔ caso de prueba) está en `docs/bdd/MATRIZ_TRAZABILIDAD_BDD.md`.
 
@@ -24,6 +24,7 @@ La matriz detallada a nivel de criterio de aceptación y regla de negocio (CA �
 | **RF-14** Gestión de tipos de documento | HU-014 | `tipos_documento` | `configuracion/HU-014-gestionar-tipos-documento.feature`: "BDD-014-02 Crear un tipo de documento" |
 | **RF-15** Modificación de documentos | HU-015 | `documentos`, `historial_documentos`, `alertas` | `documentos/HU-015-modificar-documento.feature`: "BDD-015-01 Corregir el número de póliza", "BDD-015-10 Corregir el vencimiento invalida las alertas pendientes y reinicia la programación" |
 | **RF-16** Edición y desactivación de usuarios y clientes | HU-016 | `users`, `clientes` | `usuarios/HU-016-editar-desactivar-usuarios-clientes.feature`: "BDD-016-06 Desactivar un usuario" |
+| **RF-17** Digitalización de documentos (copias de respaldo) | HU-017 | `archivos_documento`, `documentos`, `historial_documentos`, `users` | `documentos/HU-017-digitalizar-documentos.feature`: "BDD-017-01 Subir una copia en PDF" *(ejecutado con Cucumber)*, "BDD-017-05 Rechazar el mismo archivo dos veces" |
 
 ## 2. Requisitos no funcionales
 
@@ -32,7 +33,7 @@ La matriz detallada a nivel de criterio de aceptación y regla de negocio (CA �
 | **RNF-01** Rendimiento (< 2 s con 10 000 documentos; revisión diaria < 5 min) | HU-005, HU-007 | `documentos` (índices de fecha, estado, responsable y cliente) | `consultas/HU-005-consultar-documentos.feature`: "BDD-005-01 Filtrar por estado" con medición de tiempo; prueba de carga con datos generados |
 | **RNF-02** RBAC en interfaz y API | HU-012, HU-005, HU-009, HU-015 | `users` | `seguridad/HU-012-controlar-acceso-tipo-usuario.feature`: "BDD-012-06 La API rechaza una operación no permitida invocada directamente"; `consultas/HU-005-consultar-documentos.feature`: "BDD-005-08 El Personal de seguros solo ve sus documentos asignados" |
 | **RNF-03** Disponibilidad y revisión diaria aunque nadie inicie sesión | HU-007, HU-008 | `documentos`, `alertas` | `control-vigencia/HU-007-identificar-documentos-proximos-vencer.feature`: "BDD-007-05 Recuperar un umbral omitido una sola vez" (una ejecución fallida no pierde alertas) |
-| **RNF-04** Privacidad y protección de datos | HU-001, HU-002, HU-012, HU-016 | `users`, `clientes` | `usuarios/HU-001-registrar-usuario.feature`: "BDD-001-07 La contraseña no se muestra en el listado ni en el detalle"; `clientes/HU-002-registrar-cliente.feature`: "BDD-002-07 Registrar un cliente no crea un usuario" |
+| **RNF-04** Privacidad y protección de datos | HU-001, HU-002, HU-012, HU-016, HU-017 | `users`, `clientes`, `archivos_documento` | `usuarios/HU-001-registrar-usuario.feature`: "BDD-001-07 La contraseña no se muestra en el listado ni en el detalle"; `clientes/HU-002-registrar-cliente.feature`: "BDD-002-07 Registrar un cliente no crea un usuario"; `documentos/HU-017-digitalizar-documentos.feature`: "BDD-017-07 Consultar y descargar según el rol" |
 | **RNF-05** Usabilidad | HU-012, HU-003 | `users` | `seguridad/HU-012-controlar-acceso-tipo-usuario.feature`: "BDD-012-05 Menú según el rol"; mensajes de validación en español en los escenarios negativos (p. ej. "BDD-003-06 Rechazar una póliza sin número de póliza") |
 | **RNF-06** Datos de vigencia consistentes y sin duplicados | HU-003, HU-004, HU-009, HU-015 | `documentos`, `renovaciones` | `documentos/HU-003-registrar-documento.feature`: "BDD-003-09 Rechazar un documento del mismo tipo, cliente y fechas"; `documentos/HU-004-registrar-fechas-vigencia-vencimiento.feature`: "BDD-004-02 Rechazar fechas incoherentes" |
 | **RNF-07** Compatibilidad con navegadores | HU-005, HU-012 | — (requisito de la interfaz) | Verificación por demostración: los escenarios de interfaz ("BDD-012-05 Menú según el rol", "BDD-011-09 El reporte se consulta en pantalla y se imprime desde el navegador") se recorren en Chrome, Edge y Firefox |
@@ -44,13 +45,14 @@ La matriz detallada a nivel de criterio de aceptación y regla de negocio (CA �
 
 | Entidad | Requisitos que la justifican |
 |---|---|
-| `users` | RF-01, RF-03 (responsable), RF-08 (destinatario), RF-12, RF-13, RF-16, RNF-08 |
+| `users` | RF-01, RF-03 (responsable), RF-08 (destinatario), RF-12, RF-13, RF-16, RF-17 (quién subió), RNF-08 |
 | `clientes` | RF-02, RF-03, RF-05, RF-11, RF-16 |
 | `tipos_documento` | RF-03, RF-14 |
 | `documentos` | RF-03 a RF-07, RF-09, RF-11, RF-13, RF-15 |
 | `renovaciones` | RF-09, RF-10, RF-11 |
 | `alertas` | RF-07, RF-08, RF-09, RF-13, RF-15 |
-| `historial_documentos` | RF-06, RF-10, RF-13, RF-15 |
+| `historial_documentos` | RF-06, RF-10, RF-13, RF-15, RF-17 |
+| `archivos_documento` | RF-17 |
 
 ### 3.2 Cada historia tiene escenarios
 
@@ -72,10 +74,11 @@ La matriz detallada a nivel de criterio de aceptación y regla de negocio (CA �
 | HU-014 | Should | `configuracion/HU-014-gestionar-tipos-documento.feature` | 8 |
 | HU-015 | Should | `documentos/HU-015-modificar-documento.feature` | 12 |
 | HU-016 | Should | `usuarios/HU-016-editar-desactivar-usuarios-clientes.feature` | 14 |
-| **Total** | | 16 archivos | **145** |
+| HU-017 | Must | `documentos/HU-017-digitalizar-documentos.feature` | 8 |
+| **Total** | | 17 archivos | **153** |
 
 ### 3.3 Resultado
 
-- **Requisitos sin historia:** ninguno (RF-01 a RF-16 y RNF-01 a RNF-08).
-- **Historias sin escenario:** ninguna. Las 8 historias *Must* y las 8 restantes tienen escenarios de caso feliz y de error o borde.
+- **Requisitos sin historia:** ninguno (RF-01 a RF-17 y RNF-01 a RNF-08).
+- **Historias sin escenario:** ninguna. Las 9 historias *Must* y las 8 restantes tienen escenarios de caso feliz y de error o borde.
 - **Entidades sin requisito:** ninguna. Las tablas técnicas de Laravel (`sessions`, `cache`, `jobs`, `personal_access_tokens`…) no son entidades del negocio y no forman parte del modelo ER (ver `docs/modelo-er/diccionario-datos.md`).

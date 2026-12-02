@@ -83,7 +83,7 @@ erDiagram
     historial_documentos {
         bigint id PK
         bigint documento_id FK
-        varchar(15) evento "REGISTRO | CAMBIO_ESTADO | RENOVACION | REASIGNACION | MODIFICACION"
+        varchar(15) evento "REGISTRO | CAMBIO_ESTADO | RENOVACION | REASIGNACION | MODIFICACION | DIGITALIZACION"
         varchar(16) estado_anterior "nulo"
         varchar(16) estado_nuevo "nulo"
         bigint renovacion_id FK "nulo"
@@ -91,6 +91,19 @@ erDiagram
         bigint responsable_nuevo_id FK "nulo"
         jsonb detalle "nulo"
         bigint usuario_id FK "nulo = Sistema"
+        timestamp created_at
+    }
+
+    archivos_documento {
+        bigint id PK
+        bigint documento_id FK
+        varchar(255) nombre_original
+        varchar(500) ruta UK "disco privado"
+        varchar(100) tipo_mime "PDF | JPEG | PNG"
+        bigint tamano_bytes "máx. 10 MB"
+        char(64) hash_sha256 "UK con documento_id"
+        varchar(255) descripcion "nulo"
+        bigint usuario_id FK
         timestamp created_at
     }
 
@@ -106,3 +119,5 @@ erDiagram
     renovaciones         |o--o| historial_documentos : "se registra en"
     users                |o--o{ historial_documentos : "produce"
     users                |o--o{ historial_documentos : "responsable anterior / nuevo"
+    documentos           ||--o{ archivos_documento   : "se respalda en"
+    users                ||--o{ archivos_documento   : "digitaliza"

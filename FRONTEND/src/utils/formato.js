@@ -37,7 +37,15 @@ export const EVENTOS_HISTORIAL = {
   CAMBIO_ESTADO: 'Cambio de estado',
   RENOVACION: 'Renovación',
   REASIGNACION: 'Reasignación',
-  MODIFICACION: 'Modificación'
+  MODIFICACION: 'Modificación',
+  DIGITALIZACION: 'Digitalización'
+}
+
+/** Tamaño legible: 2,4 MB · 350 KB. */
+export function tamanoArchivo (bytes) {
+  if (bytes == null) return ''
+  if (bytes >= 1048576) return `${(bytes / 1048576).toLocaleString('es', { maximumFractionDigits: 1 })} MB`
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`
 }
 
 export const CAMPOS_DOCUMENTO = {

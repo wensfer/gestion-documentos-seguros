@@ -1,4 +1,4 @@
-# Decisiones funcionales SOL-05 a SOL-15
+# Decisiones funcionales SOL-05 a SOL-16
 
 **Fecha:** 2026-12-02
 **Origen:** preguntas abiertas de `HALLAZGOS_BDD.md` (sección 4). El estudiante aprobó los valores propuestos en bloque.
@@ -17,6 +17,7 @@
 | **SOL-13** | N-05 | Se incorpora la **reasignación masiva**: el Administrador pasa todos los documentos de un SEG a otro SEG activo en una sola operación, que se completa entera o no se aplica. Cada documento registra su propio evento REASIGNACION y transfiere sus alertas pendientes. |
 | **SOL-14** | H-04, H-15 | El **archivo adjunto PDF**, la **exportación a Excel/PDF** y la marca de **alerta leída** quedan **fuera de la primera versión**. Los reportes se ven en pantalla y se pueden imprimir desde el navegador. |
 | **SOL-15** | H-12 | Mensajes en **español**. La API intercambia fechas en ISO (`AAAA-MM-DD`) y la interfaz las muestra como `DD/MM/AAAA`. Los errores de la API llevan un mensaje legible y un `codigo` estable (por ejemplo, `DOCUMENTOS_ASIGNADOS`). |
+| **SOL-16** | Pedido del docente (2026-12-02) | **Digitalización de documentos** (RF-17, RN-14, HU-017). Deja sin efecto la parte de SOL-14 que excluía el archivo adjunto. Cada documento puede tener varias copias digitales **PDF, JPG o PNG de hasta 10 MB**. Suben el ADM y el SEG responsable; consultan y descargan quienes ven el documento (SUPER incluido). Las copias **no se eliminan ni se reemplazan**; cada subida registra el evento "Digitalización" en el historial. Se guarda la huella **SHA-256**: verifica la integridad y rechaza el mismo archivo dos veces en un documento (`ARCHIVO_DUPLICADO`). Los archivos quedan en el disco privado del servidor y solo se descargan con sesión iniciada. La exportación de reportes y las alertas leídas siguen fuera de la v1. |
 
 ## Hallazgos que se cierran sin decisión nueva
 

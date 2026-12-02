@@ -155,6 +155,10 @@ INSERT INTO historial_documentos (documento_id, evento, detalle, created_at, usu
     (4, 'MODIFICACION', jsonb_build_object('observaciones', jsonb_build_object('anterior', NULL, 'nuevo', 'Pendiente de firma del representante legal.')),
         CURRENT_TIMESTAMP - INTERVAL '6 days', 4);
 
+-- 6.6 Las copias digitales (archivos_documento, RF-17) no se cargan aquí: cada
+--     fila exige su archivo en el disco del servidor. Se crean desde la
+--     aplicación (detalle del documento → "Documentos digitalizados").
+
 -- -----------------------------------------------------------------------------
 -- 7. Ajustar las secuencias de identidad tras insertar id explícitos.
 -- -----------------------------------------------------------------------------

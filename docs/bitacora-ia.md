@@ -23,6 +23,7 @@ Los agentes son instrucciones de sistema reutilizables escritas para el proyecto
 | Modelo ER y base de datos (`docs/modelo-er/`, `database/schema.sql`) | `docs/agentes/03 agente_modelo_ER_BD.md` + reglas específicas `03 reglas_agente_ER_BD.md` | PRD y HU | Diagrama, diccionario de datos y DDL para PostgreSQL |
 | BDD (`features/`, `docs/bdd/`) | `docs/agentes/04 agente_BDD.md` (v2.0) + material `04 Cucumber.pdf` | PRD, HU y modelo de datos | 16 `.feature`, matriz, casos de prueba y **hallazgos** (`HALLAZGOS_BDD.md`) |
 | Cierre de hallazgos | Prompts en Claude Code: "tienes todo lo necesario para realizar los módulos", "soluciona lo faltante" | Hallazgos H-xx y N-xx | Decisiones SOL-01 a SOL-15 (`docs/bdd/solucion.md`, `solucion_2.md`), PRD v0.7 |
+| Digitalización de documentos (pedido del docente) | Prompt: "el docente me pidió que implemente la subida de documentos… digitalizar los documentos y tenerlo como respaldo" | Pedido del docente | RF-17, RN-14, HU-017, SOL-16, tabla `archivos_documento`, API, pantalla, 7 pruebas PHPUnit y 8 escenarios BDD ejecutables |
 | Adecuación al Segundo Parcial | Prompt: "revisa la documentación 05A segundo parcial.pdf" → "avanza con todo" | Enunciado del parcial | Estructura `docs/` `database/` `features/`, RF/RNF, MoSCoW, INVEST, `seed.sql`, `diagrama-er.mmd`, Cucumber.js, trazabilidad, esta bitácora |
 
 ## 3. Errores y deficiencias de la IA, y cómo se corrigieron
@@ -36,6 +37,7 @@ Los agentes son instrucciones de sistema reutilizables escritas para el proyecto
 | 5 | **Una prueba pasaba en SQLite y fallaba en PostgreSQL:** comparaba con `assertSame` un JSON guardado en `JSONB`, y PostgreSQL reordena las claves. | Ejecutar las pruebas también contra PostgreSQL (`backend_test`), el motor real. | `assertEquals`, que no depende del orden de las claves. |
 | 6 | **Entorno de Cucumber mal configurado:** la primera versión levantaba el servidor PHP desde la carpeta equivocada; todas las respuestas eran páginas de error con código 200 y los escenarios fallaban con mensajes engañosos. | Al ejecutar los escenarios de inicio de sesión y probar la API a mano con `curl`. | El servidor se inicia desde `BACKEND/public`, y el entorno se niega a usar la base de desarrollo. |
 | 7 | **Entregables que no seguían el formato del parcial:** requisitos `FR-001`/`NFR-002` en vez de `RF-01`/`RNF-01`; prioridad CRÍTICA/ALTA/BAJA en vez de MoSCoW; sin RNF de rendimiento ni de disponibilidad; el `.svg` del ER era una exportación, no un archivo fuente; sin `seed.sql`. | Revisión contra el enunciado `05A Segundo Parcial.pdf`. | PRD v0.8, MoSCoW e INVEST en las HU, `diagrama-er.mmd`, `seed.sql` probado en PostgreSQL. |
+| 8 | **La IA recomendó dejar fuera de la v1 el archivo adjunto del documento** (SOL-14), y se aceptó esa recomendación. El sistema quedaba sin respaldo del documento físico, que era una necesidad real. | Revisión del docente (2026-12-02). | Se incorporó la digitalización: RF-17, RN-14, HU-017 y decisión SOL-16, que deja sin efecto esa parte de SOL-14. |
 
 ## 4. Decisiones tomadas en contra de lo que sugirió la IA
 

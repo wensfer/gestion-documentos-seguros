@@ -33,6 +33,12 @@ class DocumentoPolicy
         return $this->update($usuario, $documento);
     }
 
+    /** HU-017: digitalizar (subir copias) — ADM o SEG responsable, como modificar. */
+    public function digitalizar(User $usuario, Documento $documento): bool
+    {
+        return $this->update($usuario, $documento);
+    }
+
     public function reasignar(User $usuario, Documento $documento): bool
     {
         return $usuario->rol === User::ROL_ADM;

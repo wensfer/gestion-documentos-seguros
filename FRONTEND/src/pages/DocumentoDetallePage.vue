@@ -30,6 +30,8 @@
               {{ doc.observaciones }}
             </q-card-section>
           </q-card>
+
+          <ArchivosDocumento :documento-id="doc.id" :puede-subir="puedeGestionar" class="q-mt-md" @subido="cargarHistorial" />
         </div>
 
         <div class="col-12 col-md-7">
@@ -65,6 +67,9 @@
                   </ul>
                   <div v-if="ev.detalle?.alertas_invalidadas?.length" class="text-caption text-grey-7">
                     Alertas invalidadas: {{ ev.detalle.alertas_invalidadas.length }}
+                  </div>
+                  <div v-if="ev.evento === 'DIGITALIZACION'" class="text-body2">
+                    Archivo: {{ ev.detalle?.nombre }}
                   </div>
                   <div v-if="ev.detalle?.alertas_transferidas?.length" class="text-caption text-grey-7">
                     Alertas pendientes transferidas: {{ ev.detalle.alertas_transferidas.length }}
@@ -135,6 +140,7 @@ import { error, exito } from '@/utils/notificar'
 import { CAMPOS_DOCUMENTO, EVENTOS_HISTORIAL, etiquetaEstado, fecha, fechaHora, textoDias } from '@/utils/formato'
 import { useCatalogos } from '@/utils/catalogos'
 import EstadoChip from '@/components/EstadoChip.vue'
+import ArchivosDocumento from '@/components/ArchivosDocumento.vue'
 
 const auth = useAuthStore()
 const route = useRoute()
@@ -171,7 +177,7 @@ const opcionesResponsables = computed(() => catalogos.responsables
   .map(r => ({ value: r.id, label: r.nombre_completo })))
 
 function iconoEvento (evento) {
-  return { REGISTRO: 'add_circle', CAMBIO_ESTADO: 'sync', RENOVACION: 'autorenew', REASIGNACION: 'swap_horiz', MODIFICACION: 'edit' }[evento]
+  return { REGISTRO: 'add_circle', CAMBIO_ESTADO: 'sync', RENOVACION: 'autorenew', REASIGNACION: 'swap_horiz', MODIFICACION: 'edit', DIGITALIZACION: 'cloud_upload' }[evento]
 }
 
 function valorCampo (campo, valor) {
@@ -197,6 +203,11 @@ async function cargar () {
     router.replace({ name: 'documentos' })
   }
   finally { cargando.value = false }
+}
+
+async function cargarHistorial () {
+  try { historial.value = (await api.get(`/documentos/${doc.value.id}/historial`)).data }
+  catch (e) { error(e) }
 }
 
 function abrirRenovacion () {

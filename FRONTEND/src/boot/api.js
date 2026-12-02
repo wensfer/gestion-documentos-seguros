@@ -42,10 +42,12 @@ function limpiarParametros (params = {}) {
   return new URLSearchParams(limpios).toString()
 }
 
-async function solicitar (metodo, ruta, { datos, params } = {}) {
+async function solicitar (metodo, ruta, { datos, params, binario = false } = {}) {
   const consulta = limpiarParametros(params)
   const url = `${BASE}${ruta}${consulta ? `?${consulta}` : ''}`
   const token = obtenerToken()
+  // FormData (subida de archivos): el navegador pone el Content-Type con el boundary.
+  const esFormulario = datos instanceof FormData
 
   let respuesta
   try {
@@ -53,15 +55,17 @@ async function solicitar (metodo, ruta, { datos, params } = {}) {
       method: metodo,
       headers: {
         Accept: 'application/json',
-        ...(datos !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(datos !== undefined && !esFormulario ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {})
       },
-      body: datos !== undefined ? JSON.stringify(datos) : undefined
+      body: datos === undefined ? undefined : (esFormulario ? datos : JSON.stringify(datos))
     })
   }
   catch {
     throw new ApiError(0, { message: 'No se pudo conectar con el servidor.' })
   }
+
+  if (respuesta.ok && binario) return respuesta.blob()
 
   const cuerpo = respuesta.status === 204 ? null : await respuesta.json().catch(() => null)
 
@@ -69,6 +73,9 @@ async function solicitar (metodo, ruta, { datos, params } = {}) {
     if (respuesta.status === 401 && ruta !== '/login') {
       guardarToken(null)
       alExpirarSesion()
+    }
+    if (respuesta.status === 413) {
+      throw new ApiError(413, { message: 'El archivo es demasiado grande para el servidor.' })
     }
     throw new ApiError(respuesta.status, cuerpo)
   }
@@ -80,7 +87,11 @@ export const api = {
   get: (ruta, params) => solicitar('GET', ruta, { params }),
   post: (ruta, datos = {}) => solicitar('POST', ruta, { datos }),
   put: (ruta, datos = {}) => solicitar('PUT', ruta, { datos }),
-  patch: (ruta, datos = {}) => solicitar('PATCH', ruta, { datos })
+  patch: (ruta, datos = {}) => solicitar('PATCH', ruta, { datos }),
+  /** Envía un FormData (archivos). */
+  subir: (ruta, formulario) => solicitar('POST', ruta, { datos: formulario }),
+  /** Descarga autenticada: devuelve un Blob. */
+  blob: (ruta) => solicitar('GET', ruta, { binario: true })
 }
 
 export default defineBoot(({ router }) => {
