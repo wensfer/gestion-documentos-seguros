@@ -11,7 +11,7 @@
 | Herramienta | Versión / modelo | Uso |
 |---|---|---|
 | Claude Code (CLI de Anthropic) | Claude Opus 5.5 (`claude-opus-5-5`) | Aplicación de los agentes, cierre de hallazgos, implementación del backend y del frontend, adecuación del repositorio al Segundo Parcial (2026-12-02) |
-| [COMPLETAR: herramienta usada para generar el PRD v0.4 y las primeras versiones, si fue otra] | [COMPLETAR] | [COMPLETAR] |
+| OpenCode (agente de programación de código abierto) | [COMPLETAR: modelo usado] | Primeras versiones: PRD hasta la v0.4 con `01 AGENT_PRD.md` |
 | Cucumber.js | 13.3 (no es IA) | Ejecución de los escenarios Gherkin |
 
 ## 2. Prompts y agentes por entregable
@@ -31,7 +31,7 @@ Los agentes son instrucciones de sistema reutilizables escritas para el proyecto
 
 | # | Error o deficiencia | Cómo se detectó | Corrección |
 |---|---|---|---|
-| 1 | **El PRD generado tenía reglas incompletas o contradictorias.** Por ejemplo, el estado del documento se asignaba siempre como "Vigente" al registrar, y las alertas de 30/15/7 días se mezclaban con los estados. | Revisión del PRD v0.4 por el estudiante [CONFIRMAR] | Correcciones en `docs/agentes/02 arreglo.md`: tres estados calculados y alertas separadas (RN-01 a RN-03, PRD v0.5). |
+| 1 | **El PRD generado tenía reglas incompletas o contradictorias.** Por ejemplo, el estado del documento se asignaba siempre como "Vigente" al registrar, y las alertas de 30/15/7 días se mezclaban con los estados. | Revisión del PRD v0.4 por el estudiante | Correcciones en `docs/agentes/02 arreglo.md`: tres estados calculados y alertas separadas (RN-01 a RN-03, PRD v0.5). |
 | 2 | **Las historias dejaron decisiones sin resolver** ("Por confirmar", "Pendiente de definición") y escenarios BDD marcados `@pendiente`: política de contraseñas, renovación con vencimiento anterior, qué pasa con las alertas al renovar o reasignar, entre otros. | El agente BDD los listó en `docs/bdd/HALLAZGOS_BDD.md` (H-01 a H-15, N-01 a N-07). | El estudiante decidió cada punto (SOL-01 a SOL-15) y se actualizaron PRD, HU, modelo y escenarios. |
 | 3 | **Duplicación de fuentes:** quedaron copias del PRD y de las HU dentro de `03_ER BD/`, que podían divergir del original. | Hallazgo N-07. | Copias eliminadas; una sola fuente por artefacto. |
 | 4 | **Código generado que no compilaba:** el frontend importaba con alias (`stores/`, `boot/`, `components/`) que Quasar app-vite 3 no define. | Falló `npx quasar build`. | Se cambiaron todas las importaciones al alias `@/`. |
@@ -41,14 +41,13 @@ Los agentes son instrucciones de sistema reutilizables escritas para el proyecto
 
 ## 4. Decisiones tomadas en contra de lo que sugirió la IA
 
-> **[COMPLETAR]** Esta sección es la que más pesa en la defensa: registra solo decisiones reales. En la sesión del 2026-12-02 el estudiante aceptó las opciones recomendadas por la IA (SOL-05 a SOL-15), así que esas **no** cuentan como decisiones en contra. Candidatos a revisar:
+> Solo se registran decisiones reales, confirmadas por el estudiante. Las opciones SOL-05 a SOL-15 de la sesión del 2026-12-02 coincidieron con lo recomendado por la IA, así que no se cuentan aquí.
 
 | # | Lo que sugirió la IA | Lo que decidió el estudiante | Justificación |
 |---|---|---|---|
 | 1 | Motor MySQL en las primeras versiones del PRD (v0.4) | **PostgreSQL** (decidido el 2026-12-01 al definir el modelo de datos; confirmado por el estudiante) | PostgreSQL permite un índice único **parcial** (`WHERE estado = 'ACTIVA'`) que garantiza en la base una sola alerta activa por documento, umbral y ciclo, sin impedir conservar las invalidadas (RN-04); además ofrece `JSONB` para el detalle del historial, `CHECK` con condiciones entre columnas y `INSERT … ON CONFLICT` para que la revisión diaria sea idempotente. |
 | 2 | El número de póliza quedaba como obligatorio "cuando corresponda", sin una regla que el sistema pudiera aplicar | Cada tipo de documento indica si exige número de póliza (`requiere_numero_poliza`); de los 4 tipos iniciales, **solo "Póliza"** lo exige (confirmado el 2026-12-01, P-03) | "Cuando corresponda" no se puede validar ni probar. Un indicador por tipo convierte la regla en algo verificable (BDD-003-06, BDD-003-07), y el Administrador puede ajustarlo si se agregan tipos nuevos (RF-14) sin cambiar el código. |
 | 3 | El PRD v0.4 generado por la IA asignaba el estado "Vigente" al registrar, mezclaba las alertas de 30/15/7 días con los estados, no definía un responsable por documento y dejaba los permisos del Administrador ambiguos | Correcciones de `docs/agentes/02 arreglo.md`, incorporadas en el PRD v0.5: tres estados **calculados** (Vigente > 30 días, Próximo a vencer 0–30, Vencido), alertas separadas de los estados y sin duplicados por ciclo, un responsable SEG por documento que solo el Administrador reasigna, y permisos por rol (matriz RBAC) | Un estado asignado a mano queda desactualizado con el paso del tiempo; calcularlo desde la fecha de vencimiento lo mantiene siempre correcto. Separar las alertas evita estados intermedios ("30 días", "15 días"…) que complicaban las reglas. Sin un responsable, nadie recibiría las alertas. |
-| 4 | [COMPLETAR] | | |
 
 ## 5. Cómo se controló lo que produjo la IA
 
