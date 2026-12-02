@@ -1,1 +1,19 @@
 /* app global css */
+
+.q-table tbody tr {
+  cursor: default;
+}
+
+/* Impresión de reportes (HU-011): solo el contenido de la página. */
+@media print {
+  .q-header,
+  .q-drawer,
+  .q-btn,
+  .q-tabs {
+    display: none !important;
+  }
+
+  .q-page-container {
+    padding: 0 !important;
+  }
+}

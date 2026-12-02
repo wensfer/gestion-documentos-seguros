@@ -1,0 +1,62 @@
+<?php
+
+use App\Http\Controllers\Api\AlertaController;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CatalogoController;
+use App\Http\Controllers\Api\ClienteController;
+use App\Http\Controllers\Api\DocumentoController;
+use App\Http\Controllers\Api\ReporteController;
+use App\Http\Controllers\Api\TipoDocumentoController;
+use App\Http\Controllers\Api\UsuarioController;
+use Illuminate\Support\Facades\Route;
+
+/*
+| API REST interna (PRD 2.1, 5.3). Prefijo /api, JSON, token Sanctum (Bearer).
+| Los permisos siguen la matriz RBAC 3.2 y se validan aquí aunque la interfaz
+| oculte las opciones (NFR-002). Los permisos por documento (SEG: solo los
+| asignados) los aplica App\Policies\DocumentoPolicy.
+*/
+
+Route::post('/login', [AuthController::class, 'login'])->name('login');
+
+Route::middleware(['auth:sanctum', 'activo'])->group(function () {
+    Route::get('/me', [AuthController::class, 'me']);
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::put('/me/password', [AuthController::class, 'cambiarContrasena']);
+
+    Route::get('/catalogos', [CatalogoController::class, 'index']);
+    Route::get('/resumen', [CatalogoController::class, 'resumen']);
+
+    // Gestión de usuarios, clientes y configuración: solo ADM.
+    Route::middleware('rol:ADM')->group(function () {
+        Route::apiResource('usuarios', UsuarioController::class)->except('destroy');
+        Route::patch('usuarios/{usuario}/activar', [UsuarioController::class, 'activar']);
+        Route::patch('usuarios/{usuario}/desactivar', [UsuarioController::class, 'desactivar']);
+
+        Route::apiResource('clientes', ClienteController::class)->except('destroy');
+        Route::patch('clientes/{cliente}/activar', [ClienteController::class, 'activar']);
+        Route::patch('clientes/{cliente}/desactivar', [ClienteController::class, 'desactivar']);
+
+        Route::apiResource('tipos-documento', TipoDocumentoController::class)
+            ->only(['index', 'store', 'update'])
+            ->parameters(['tipos-documento' => 'tipo']);
+        Route::patch('tipos-documento/{tipo}/activar', [TipoDocumentoController::class, 'activar']);
+        Route::patch('tipos-documento/{tipo}/desactivar', [TipoDocumentoController::class, 'desactivar']);
+
+        Route::post('documentos/reasignacion-masiva', [DocumentoController::class, 'reasignarTodos']);
+    });
+
+    // Documentos: el detalle de permisos lo decide DocumentoPolicy.
+    Route::get('documentos', [DocumentoController::class, 'index']);
+    Route::post('documentos', [DocumentoController::class, 'store']);
+    Route::get('documentos/{documento}', [DocumentoController::class, 'show']);
+    Route::put('documentos/{documento}', [DocumentoController::class, 'update']);
+    Route::get('documentos/{documento}/historial', [DocumentoController::class, 'historial']);
+    Route::get('documentos/{documento}/renovaciones', [DocumentoController::class, 'renovaciones']);
+    Route::post('documentos/{documento}/renovaciones', [DocumentoController::class, 'renovar']);
+    Route::patch('documentos/{documento}/responsable', [DocumentoController::class, 'reasignar']);
+
+    Route::get('alertas', [AlertaController::class, 'index']);
+
+    Route::get('reportes/{tipo}', [ReporteController::class, 'show'])->middleware('rol:ADM,SUPER');
+});

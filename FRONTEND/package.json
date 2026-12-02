@@ -1,9 +1,9 @@
 {
-  "name": "Quasar Admin",
+  "name": "gestion-documentos-seguros",
   "version": "0.0.1",
-  "description": "Quasar Admin",
-  "productName": "Quasar Admin",
-  "author": "pratikpatelpp802@gmail.com",
+  "description": "Gestión y seguimiento de documentos en empresas aseguradoras",
+  "productName": "Gestión de documentos de seguros",
+  "author": "",
   "type": "module",
   "private": true,
   "scripts": {

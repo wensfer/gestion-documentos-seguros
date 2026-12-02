@@ -77,7 +77,7 @@ export default defineConfig((ctx) => {
      * what Lighthouse's "Reduce unused JavaScript" was reporting.
      */
     boot: [
-      'qhierarchy'
+      'api'
     ],
 
     // https://quasar.dev/quasar-cli-vite/quasar-config-file#css
@@ -94,7 +94,6 @@ export default defineConfig((ctx) => {
       // 'line-awesome',
       // 'roboto-font-latin-ext', // this or either 'roboto-font', NEVER both!
 
-      'fontawesome-v7',
       'roboto-font', // optional, you are not bound to it
       'material-icons', // optional, you are not bound to it
     ],
@@ -110,6 +109,12 @@ export default defineConfig((ctx) => {
       // filenameBasedRouting: true,
 
       vueRouterMode: 'history', // available values: 'hash', 'history'
+
+      // URL de la API REST interna de Laravel (PRD 5.3). Se puede cambiar con
+      // la variable de entorno API_URL al ejecutar quasar dev / quasar build.
+      env: {
+        API_URL: process.env.API_URL || 'http://localhost:8000/api'
+      },
       // vueRouterBase,
       // vueDevtools,
 
@@ -163,7 +168,7 @@ export default defineConfig((ctx) => {
       config: {},
 
       // iconSet: 'material-icons', // Quasar icon set
-      // lang: 'en-US', // Quasar language pack
+      lang: 'es', // Quasar language pack (SOL-15: interfaz en español)
 
       // For special cases outside of where the auto-import strategy can have an impact
       // (like functional components as one of the examples),
@@ -174,7 +179,9 @@ export default defineConfig((ctx) => {
 
       // Quasar plugins
       plugins: [
-        'AppFullscreen'
+        'Notify',
+        'Dialog',
+        'Loading'
       ]
     },
 

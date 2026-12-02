@@ -1,119 +1,139 @@
-# HU-010 --- Consultar historial de documentos
+# HU-010 — Consultar Historial del Documento
+
+> **Actualizada 2026-12-01 (PRD v0.6):** aplica SOL-01 de `BDD/solucion.md`.
 
 ## Identificación
 
-  -----------------------------------------------------------------------
-  Campo                               Valor
-  ----------------------------------- -----------------------------------
-  ID                                  HU-010
-
-  Título                              Consultar historial de documentos
-
-  Módulo                              Historial
-
-  Actor principal                     Personal de seguros /
-                                      Responsable-Supervisor
-
-  Prioridad                           ALTA
-
-  Estimación                          Pendiente de refinamiento
-
-  Dependencias                        HU-003 Registrar documento --- debe
-                                      existir el documento. HU-009
-                                      Actualizar renovación --- las
-                                      renovaciones forman parte del
-                                      historial.
-
-  Estado                              Pendiente
-  -----------------------------------------------------------------------
+| Campo | Valor |
+|---|---|
+| ID | HU-010 |
+| Título | Consultar Historial del Documento |
+| Módulo | Consultas |
+| Actor principal | Personal de seguros (SEG, asignados), Supervisor (SUPER), Administrador (ADM) |
+| Prioridad | ALTA |
+| Estimación | 3 SP |
+| Dependencias | HU-003, HU-006, HU-009 |
+| Estado | Pendiente |
+| Requisito origen | FR-010 |
 
 ## Historia de usuario
 
-> Como Personal de seguros o Responsable/Supervisor, quiero consultar el
-> historial completo de documentos y estados, para revisar su evolución
-> durante el seguimiento.
+> **Como** Supervisor o Personal de seguros,
+> **quiero** ver el historial completo de un documento,
+> **para** conocer sus cambios de estado, renovaciones y responsables, y respaldar el seguimiento realizado.
+
+## Estimación
+
+**3 SP** — Vista de solo lectura, ordenada cronológicamente, sobre eventos que generan otras HU.
 
 ## Dependencias
 
-HU-003 Registrar documento --- debe existir el documento. HU-009
-Actualizar renovación --- las renovaciones forman parte del historial.
+- **HU-003 Registrar Documento:** evento "Registro".
+- **HU-006 Calcular Estado:** eventos "Cambio de estado".
+- **HU-009 Registrar Renovación:** eventos "Renovación".
+- Eventos adicionales de HU-013 (reasignación) y HU-015 (modificación).
 
 ## Precondiciones
 
--   El usuario debe estar autorizado.
--   El documento debe estar registrado.
+- El usuario ha iniciado sesión con permiso sobre el documento.
 
 ## Reglas de negocio
 
-### RN-01 --- Archivado
+### RN-01 — Eventos registrados
+El historial incluye: registro, cambio de estado, renovación, reasignación y modificación. *(PRD 6.4.7)*
 
-El sistema conserva historial de estados y renovaciones.
+### RN-02 — Visibilidad
+ADM y SUPER ven el historial de todos los documentos; SEG, el de sus documentos asignados actualmente. Tras una reasignación, el nuevo responsable ve el historial **completo** del documento (incluidos los eventos anteriores) y el responsable anterior deja de verlo. *(PRD 3.2, SOL-01)*
 
-### RN-02 --- Estados históricos
-
-El historial contempla Vigente, Próximo a vencer y Vencido.
+### RN-03 — Historial inmutable
+El historial no se puede modificar ni eliminar. *(PRD RN-10)*
 
 ## Descripción funcional
 
-El usuario autorizado consulta el historial disponible de un documento,
-incluyendo sus estados y renovaciones registradas. Otros datos
-específicos que integren el historial quedan como **Pendiente de
-definición**.
+1. **Qué hace:** muestra los eventos de un documento en orden cronológico.
+2. **Datos de cada evento:** fecha y hora, tipo de evento, estado anterior y nuevo, usuario (o "Sistema") y detalle (fechas anteriores/nuevas, responsable anterior/nuevo, campos modificados).
+3. **Validaciones:** documento existente y usuario con permiso.
+4. **Resultado exitoso:** lista cronológica de eventos.
+5. **Resultado ante error:** acceso denegado o "documento no encontrado".
+6. **Información que se actualiza:** ninguna.
 
 ## Criterios de aceptación
 
-### CA-01 --- Consulta de historial
+### CA-01 — Historial completo
+**Dado que** un documento fue registrado, pasó a "Próximo a vencer" y fue renovado
+**Cuando** el Supervisor consulta su historial
+**Entonces** ve los tres eventos en orden cronológico.
 
-**Dado que** existe un documento con información histórica.
+### CA-02 — Cambio de estado automático
+**Dado que** la revisión diaria cambió un documento a "Vencido"
+**Cuando** se consulta su historial
+**Entonces** el evento muestra estado anterior, estado nuevo, fecha y autor "Sistema".
 
-**Cuando** el usuario autorizado consulta el historial.
+### CA-03 — Renovación
+**Dado que** un documento fue renovado
+**Cuando** se consulta su historial
+**Entonces** el evento muestra las fechas anteriores y las nuevas, y el usuario que renovó.
 
-**Entonces** el sistema muestra los estados y renovaciones disponibles.
+### CA-04 — Reasignación
+**Dado que** un documento fue reasignado de Ana a Luis
+**Cuando** se consulta su historial
+**Entonces** el evento muestra el responsable anterior, el nuevo y el Administrador que lo reasignó.
 
-### CA-02 --- Solo lectura
+### CA-05 — Solo lectura
+**Dado que** un usuario consulta un historial
+**Cuando** visualiza los eventos
+**Entonces** no tiene opción de editarlos ni eliminarlos.
 
-**Dado que** el historial es consultado.
+### CA-06 — Documento ajeno
+**Dado que** un documento está asignado a Luis
+**Cuando** Ana (SEG) intenta ver su historial
+**Entonces** el sistema deniega el acceso (SOL-01).
 
-**Cuando** el usuario visualiza la información.
-
-**Entonces** los datos históricos no son modificados por la consulta.
+### CA-07 — Historial completo para el nuevo responsable
+**Dado que** un documento con eventos de registro y renovación fue reasignado de Ana a Luis
+**Cuando** Luis consulta su historial
+**Entonces** ve todos los eventos del documento, incluidos los anteriores a la reasignación, y Ana ya no puede consultarlo.
 
 ## Caso exitoso
 
-Entrada: documento seleccionado → Validación: autorización y existencia
-→ Procesamiento: recuperación del historial → Resultado: historial
-presentado.
+**Entrada:** Supervisor abre el historial de DOC-0001
+→ **Validación:** documento existente, rol con visibilidad total
+→ **Procesamiento:** obtención de eventos ordenados por fecha
+→ **Resultado:** historial completo visible.
 
 ## Casos de error
 
-### Error 1
+### Error 1 — Documento inexistente
+- **Condición:** el documento no existe.
+- **Acción:** consultar historial.
+- **Resultado:** "documento no encontrado".
+- **Datos que NO deben modificarse:** ninguno.
 
--   **Condición:** Documento inexistente
--   **Acción:** Intentar consultar
--   **Resultado:** No presentar un historial ajeno o inexistente
--   **Datos que NO deben modificarse:** No modificar información.
-
-### Error 2
-
--   **Condición:** Usuario no autorizado
--   **Acción:** Intentar consultar
--   **Resultado:** Bloquear acceso
--   **Datos que NO deben modificarse:** No modificar el historial.
+### Error 2 — Sin permiso
+- **Condición:** SEG consulta un documento no asignado.
+- **Acción:** consultar historial.
+- **Resultado:** acceso denegado.
+- **Datos que NO deben modificarse:** ninguno.
 
 ## Integridad / no modificación
 
-La consulta del historial es de lectura y no debe modificar registros
-históricos ni el documento.
+La consulta es de solo lectura; el historial no se altera.
+
+## Información pendiente
+
+- ~~Si el Personal de seguros puede consultar el historial de documentos de otros responsables~~: **Resuelto** (SOL-01) — no; solo el de sus documentos asignados.
 
 ## Gherkin / BDD
 
-``` gherkin
-Feature: Consulta del historial de documentos
+```gherkin
+Feature: Historial del documento
 
-  Scenario: Consultar historial
-    Given existe un documento con historial
-    And el usuario está autorizado
-    When consulta el historial del documento
-    Then el sistema muestra los estados y renovaciones disponibles
-    And no modifica la información
+  Scenario: Consultar historial completo
+    Given un documento fue registrado, pasó a "Próximo a vencer" y fue renovado
+    When el Supervisor consulta su historial
+    Then ve los eventos "Registro", "Cambio de estado" y "Renovación" en orden cronológico
+
+  Scenario: Historial no editable
+    Given el usuario consulta el historial de un documento
+    Then no tiene opción de editar ni eliminar eventos
 ```

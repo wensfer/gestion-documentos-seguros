@@ -1,116 +1,139 @@
-# HU-004 --- Registrar fechas de vigencia y vencimiento
+# HU-004 — Registrar Fechas de Vigencia y Vencimiento
 
 ## Identificación
 
-  -----------------------------------------------------------------------
-  Campo                               Valor
-  ----------------------------------- -----------------------------------
-  ID                                  HU-004
-
-  Título                              Registrar fechas de vigencia y
-                                      vencimiento
-
-  Módulo                              Gestión documental
-
-  Actor principal                     Personal de seguros
-
-  Prioridad                           CRÍTICA
-
-  Estimación                          Pendiente de refinamiento
-
-  Dependencias                        HU-003 Registrar documento --- las
-                                      fechas deben asociarse a un
-                                      documento existente.
-
-  Estado                              Pendiente
-  -----------------------------------------------------------------------
+| Campo | Valor |
+|---|---|
+| ID | HU-004 |
+| Título | Registrar Fechas de Vigencia y Vencimiento |
+| Módulo | Gestión de documentos |
+| Actor principal | Personal de seguros (SEG); también Administrador (ADM) |
+| Prioridad | CRÍTICA |
+| Estimación | 3 SP |
+| Dependencias | HU-003 |
+| Estado | Pendiente |
+| Requisito origen | FR-004 · NFR-006 |
 
 ## Historia de usuario
 
-> Como Personal de seguros, quiero registrar las fechas de vigencia y
-> vencimiento de cada documento, para controlar su período de validez y
-> permitir su seguimiento.
+> **Como** Personal de seguros,
+> **quiero** registrar la fecha de inicio de vigencia y la fecha de vencimiento de cada documento,
+> **para** saber hasta cuándo es válido y que el sistema me avise antes de que venza.
+
+## Estimación
+
+**3 SP** — Dos fechas obligatorias con validación de formato y coherencia, reutilizadas en el registro (HU-003), la modificación (HU-015) y la renovación (HU-009).
 
 ## Dependencias
 
-HU-003 Registrar documento --- las fechas deben asociarse a un documento
-existente.
+- **HU-003 Registrar Documento:** las fechas forman parte del registro del documento.
 
 ## Precondiciones
 
--   El documento debe estar registrado.
--   El Personal de seguros debe tener acceso autorizado.
+- El usuario ha iniciado sesión con rol SEG o ADM.
+- Se está registrando un documento.
 
 ## Reglas de negocio
 
-### RN-01 --- Fechas por documento
+### RN-01 — Fechas obligatorias
+Todo documento tiene fecha de inicio de vigencia y fecha de vencimiento. *(PRD FR-004, 6.4.4)*
 
-Cada documento sujeto a seguimiento registra fecha de vigencia y fecha
-de vencimiento.
+### RN-02 — Fechas ingresadas por el usuario
+El sistema no calcula las fechas; las ingresa el usuario. *(PRD 2.4 Supuestos)*
 
-### RN-02 --- Integridad de datos
+### RN-03 — Coherencia
+La fecha de vencimiento debe ser **posterior** a la de vigencia (no puede ser igual ni anterior). *(PRD RN-09, 7.2 FR-004)*
 
-Las fechas deben validarse y mantenerse consistentes.
-
-### RN-03 --- Sin duplicidades
-
-Los datos de vigencia y vencimiento deben mantenerse sin duplicidades
-según las reglas de datos del PRD.
+### RN-04 — Base del estado y las alertas
+La fecha de vencimiento determina el estado (HU-006) y las alertas (HU-007, HU-008). *(PRD RN-01, RN-03)*
 
 ## Descripción funcional
 
-El Personal de seguros registra las fechas de vigencia y vencimiento del
-documento. El sistema valida los campos obligatorios y almacena las
-fechas asociadas al documento. La relación exacta permitida entre ambas
-fechas no está detallada en el PRD y queda como **Pendiente de
-definición**.
+1. **Qué hace:** registra el periodo de validez (ciclo de vigencia) de un documento.
+2. **Datos que introduce:** fecha de inicio de vigencia y fecha de vencimiento.
+3. **Validaciones:** ambas obligatorias, formato de fecha válido, vencimiento posterior a vigencia.
+4. **Resultado exitoso:** las fechas quedan en el documento y el estado se calcula con ellas.
+5. **Resultado ante error:** mensaje con la fecha incorrecta; no se guarda el documento.
+6. **Información que se actualiza:** fechas y estado del documento.
 
 ## Criterios de aceptación
 
-### CA-01 --- Registro de fechas
+### CA-01 — Fechas válidas
+**Dado que** el usuario está registrando un documento
+**Cuando** ingresa vigencia 01/12/2026 y vencimiento 30/11/2027
+**Entonces** el sistema guarda ambas fechas.
 
-**Dado que** existe un documento registrado.
+### CA-02 — Vigencia obligatoria
+**Dado que** el usuario está registrando un documento
+**Cuando** deja vacía la fecha de vigencia
+**Entonces** el sistema indica que es obligatoria y no guarda.
 
-**Cuando** el Personal de seguros registra las fechas requeridas.
+### CA-03 — Vencimiento obligatorio
+**Dado que** el usuario está registrando un documento
+**Cuando** deja vacía la fecha de vencimiento
+**Entonces** el sistema indica que es obligatoria y no guarda.
 
-**Entonces** el sistema almacena las fechas asociadas al documento.
+### CA-04 — Vencimiento anterior a vigencia
+**Dado que** el usuario está registrando un documento
+**Cuando** ingresa vigencia 30/11/2027 y vencimiento 01/12/2026
+**Entonces** el sistema rechaza el registro.
 
-### CA-02 --- Campos obligatorios
+### CA-05 — Vencimiento igual a vigencia
+**Dado que** el usuario está registrando un documento
+**Cuando** ingresa la misma fecha como vigencia y vencimiento
+**Entonces** el sistema rechaza el registro.
 
-**Dado que** se registran las fechas del documento.
-
-**Cuando** falta una fecha requerida.
-
-**Entonces** el sistema no completa la operación.
+### CA-06 — Documento ya vencido
+**Dado que** el usuario registra un documento cuya fecha de vencimiento ya pasó
+**Cuando** guarda con fechas coherentes
+**Entonces** el documento se registra con estado "Vencido" (HU-006).
 
 ## Caso exitoso
 
-Entrada: fechas de vigencia y vencimiento → Validación: campos
-obligatorios y consistencia → Procesamiento: asociación al documento →
-Resultado: fechas registradas.
+**Entrada:** vigencia 01/12/2026, vencimiento 30/11/2027
+→ **Validación:** ambas presentes, formato válido, vencimiento > vigencia
+→ **Procesamiento:** se guardan las fechas y se calcula el estado
+→ **Resultado:** documento con ciclo de vigencia registrado.
 
 ## Casos de error
 
-### Error 1
+### Error 1 — Fecha faltante o inválida
+- **Condición:** fecha vacía o con formato inválido.
+- **Acción:** guardar.
+- **Resultado:** rechazo con mensaje.
+- **Datos que NO deben modificarse:** no se crea el documento.
 
--   **Condición:** Fecha obligatoria ausente
--   **Acción:** Intentar guardar
--   **Resultado:** Rechazar la operación
--   **Datos que NO deben modificarse:** No modificar fechas válidas
-    existentes.
+### Error 2 — Fechas incoherentes
+- **Condición:** vencimiento igual o anterior a vigencia.
+- **Acción:** guardar.
+- **Resultado:** rechazo con mensaje.
+- **Datos que NO deben modificarse:** no se crea el documento.
 
 ## Integridad / no modificación
 
-Si la operación falla, no deben modificarse parcialmente las fechas ni
-el estado del documento.
+Si las fechas no son válidas, no se guarda el documento ni se calcula estado, se generan alertas o se crea historial.
+
+## Información pendiente
+
+Ninguna.
 
 ## Gherkin / BDD
 
-``` gherkin
-Feature: Registro de fechas de vigencia y vencimiento
+```gherkin
+Feature: Fechas de vigencia y vencimiento
 
-  Scenario: Registrar fechas correctamente
-    Given existe un documento registrado
-    When el Personal de seguros registra las fechas requeridas
-    Then el sistema almacena las fechas asociadas al documento
+  Scenario: Fechas válidas
+    Given el usuario está registrando un documento
+    When ingresa vigencia "01/12/2026" y vencimiento "30/11/2027"
+    Then el sistema guarda ambas fechas
+
+  Scenario Outline: Fechas incoherentes
+    Given el usuario está registrando un documento
+    When ingresa vigencia "<vigencia>" y vencimiento "<vencimiento>"
+    Then el sistema rechaza el registro
+
+    Examples:
+      | vigencia   | vencimiento |
+      | 30/11/2027 | 01/12/2026  |
+      | 01/12/2026 | 01/12/2026  |
 ```

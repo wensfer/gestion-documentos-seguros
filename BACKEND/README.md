@@ -1,59 +1,54 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Backend — API REST (Laravel 12)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API interna del sistema de gestión y seguimiento de documentos de seguros (PRD v0.7). La consume el frontend Quasar de `../FRONTEND`.
 
-## About Laravel
+## Puesta en marcha
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+```bash
+composer install
+cp .env.example .env          # configurar DB_* (PostgreSQL)
+php artisan key:generate
+php artisan migrate           # crea las tablas y los 4 tipos de documento iniciales
+php artisan sistema:crear-administrador   # primer usuario ADM (pide los datos)
+php artisan serve             # http://localhost:8000
+```
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Revisión diaria de vencimientos (PRD RN-06): `php artisan schedule:work` en desarrollo, o en el servidor una entrada de cron `* * * * * php artisan schedule:run`. Para ejecutarla a mano: `php artisan documentos:revisar-vencimientos [--fecha=AAAA-MM-DD]`.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Pruebas
 
-## Learning Laravel
+```bash
+php artisan test                                              # SQLite en memoria
+DB_CONNECTION=pgsql DB_DATABASE=backend_test php artisan test # PostgreSQL (base de pruebas aparte)
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+`RefreshDatabase` borra la base que usa: nunca ejecute las pruebas contra la base de desarrollo.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## API
 
-## Laravel Sponsors
+Todas las rutas llevan el prefijo `/api` y usan JSON. La autenticación es por token Sanctum (`Authorization: Bearer <token>`). El token expira a las 8 horas, y 5 intentos fallidos de inicio de sesión bloquean el acceso durante 15 minutos (SOL-05).
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+| Método y ruta | Roles | HU |
+|---|---|---|
+| `POST /login` · `POST /logout` · `GET /me` · `PUT /me/password` | todos | HU-012 |
+| `GET /catalogos` · `GET /resumen` | todos | listas de selección y panel de inicio |
+| `GET/POST /usuarios` · `GET/PUT /usuarios/{id}` · `PATCH /usuarios/{id}/activar\|desactivar` | ADM | HU-001, HU-016 |
+| `GET/POST /clientes` · `GET/PUT /clientes/{id}` · `PATCH /clientes/{id}/activar\|desactivar` | ADM | HU-002, HU-016 |
+| `GET/POST /tipos-documento` · `PUT /tipos-documento/{id}` · `PATCH …/activar\|desactivar` | ADM | HU-014 |
+| `GET /documentos` (filtros: `tipo_documento_id`, `estado`, `cliente_id`, `responsable_id`, `desde`, `hasta`, `buscar`) | todos (SEG: asignados) | HU-005 |
+| `POST /documentos` | ADM, SEG | HU-003, HU-004 |
+| `GET /documentos/{id}` · `GET /documentos/{id}/historial` · `GET /documentos/{id}/renovaciones` | todos (SEG: asignados) | HU-006, HU-010 |
+| `PUT /documentos/{id}` | ADM, SEG responsable | HU-015 |
+| `POST /documentos/{id}/renovaciones` | ADM, SEG responsable | HU-009 |
+| `PATCH /documentos/{id}/responsable` · `POST /documentos/reasignacion-masiva` | ADM | HU-013 |
+| `GET /alertas` (`umbral`, `solo_pendientes`, `responsable_id`) | todos (SEG: propias) | HU-008 |
+| `GET /reportes/{general\|vigentes\|proximos\|vencidos\|renovaciones\|por_responsable\|por_cliente}` | ADM, SUPER | HU-011 |
 
-### Premium Partners
+Formato de errores: `422` con `errors` por campo (validación) o con `codigo` (regla de negocio, por ejemplo `DOCUMENTOS_ASIGNADOS`, `ULTIMO_ADMINISTRADOR`, `VENCIMIENTO_NO_POSTERIOR`); `403` con `codigo: SIN_PERMISO`; `401` con `codigo: NO_AUTENTICADO`.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Estructura
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- `app/Services`: reglas de negocio (registro, modificación, renovación, reasignación, estados, revisión diaria).
+- `app/Http/Controllers/Api`, `app/Http/Requests`, `app/Http/Resources`: capa HTTP.
+- `app/Policies/DocumentoPolicy.php` y el middleware `rol`: matriz RBAC (PRD 3.2).
+- `tests/Feature`: pruebas de servicios y de API vinculadas a los escenarios BDD (`../04_BDD`).

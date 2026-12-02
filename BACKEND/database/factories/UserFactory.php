@@ -25,21 +25,30 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
+            'nombres' => fake()->firstName(),
+            'apellidos' => fake()->lastName(),
+            'ci' => (string) fake()->unique()->numberBetween(1000000, 99999999),
             'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
+            'rol' => User::ROL_SEG,
+            'telefono' => null,
             'remember_token' => Str::random(10),
+            'estado' => User::ESTADO_ACTIVO,
         ];
     }
 
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
-    public function unverified(): static
+    public function administrador(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
-        ]);
+        return $this->state(fn () => ['rol' => User::ROL_ADM]);
+    }
+
+    public function supervisor(): static
+    {
+        return $this->state(fn () => ['rol' => User::ROL_SUPER]);
+    }
+
+    public function inactivo(): static
+    {
+        return $this->state(fn () => ['estado' => User::ESTADO_INACTIVO]);
     }
 }

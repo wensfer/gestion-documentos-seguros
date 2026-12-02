@@ -1,99 +1,154 @@
-# HU-002 --- Registrar cliente
+# HU-002 — Registrar Cliente
 
 ## Identificación
 
-  Campo             Valor
-  ----------------- ---------------------------
-  ID                HU-002
-  Título            Registrar cliente
-  Módulo            Gestión de clientes
-  Actor principal   Administrador
-  Prioridad         CRÍTICA
-  Estimación        Pendiente de refinamiento
-  Dependencias      Pendiente de definición.
-  Estado            Pendiente
+| Campo | Valor |
+|---|---|
+| ID | HU-002 |
+| Título | Registrar Cliente |
+| Módulo | Gestión de clientes |
+| Actor principal | Administrador (ADM) |
+| Prioridad | CRÍTICA |
+| Estimación | 3 SP |
+| Dependencias | HU-001, HU-012 |
+| Estado | Pendiente |
+| Requisito origen | FR-002 · NFR-004 |
 
 ## Historia de usuario
 
-> Como Administrador, quiero registrar clientes asociados a documentos,
-> para disponer de su información durante la gestión y seguimiento
-> documental.
+> **Como** Administrador,
+> **quiero** registrar a los clientes de la aseguradora, sean personas naturales o jurídicas,
+> **para** asociarles sus documentos de seguros y encontrarlos después en consultas y reportes.
+
+## Estimación
+
+**3 SP** — Formulario con tipo de cliente que condiciona el nombre y el documento de identificación (CI o NIT), y validación de unicidad.
 
 ## Dependencias
 
-Pendiente de definición.
+- **HU-001 Registrar Usuario:** debe existir un Administrador.
+- **HU-012 Controlar Acceso por Rol:** solo el ADM puede registrar clientes.
 
 ## Precondiciones
 
--   El Administrador debe tener acceso al módulo de registro.
--   Los datos requeridos del cliente deben estar disponibles; los campos
-    específicos están Pendientes de definición.
+- El Administrador ha iniciado sesión.
 
 ## Reglas de negocio
 
-### RN-01 --- Cliente sin acceso directo
+### RN-01 — Tipo de cliente
+Un cliente es **natural** (persona) o **jurídico** (empresa). *(PRD 6.4.2)*
 
-El cliente no utiliza el sistema directamente.
+### RN-02 — Identificación según tipo
+El cliente natural se identifica con nombre completo y CI; el jurídico, con razón social y NIT. *(PRD 6.4.2)*
 
-### RN-02 --- Gestión autorizada
+### RN-03 — CI/NIT único
+No puede haber dos clientes con el mismo CI o NIT. *(PRD RN-09)*
 
-Los datos y documentos del cliente son gestionados por personal
-autorizado.
+### RN-04 — Cliente sin acceso
+Registrar un cliente no le crea credenciales; el cliente no usa el sistema. *(PRD RN-08)*
+
+### RN-05 — Estado inicial
+Todo cliente nuevo queda en estado **Activo**. *(PRD 6.4.2)*
 
 ## Descripción funcional
 
-El Administrador registra la información del cliente para que quede
-disponible en búsquedas, reportes y asociación con documentos. Los
-campos específicos del cliente están **Pendientes de definición**. Un
-error no debe producir un cliente parcialmente registrado.
+1. **Qué hace:** el Administrador da de alta a un cliente.
+2. **Datos que introduce:**
+
+   | Campo | Tipo |
+   |---|---|
+   | Tipo de cliente (natural / jurídico) | Obligatorio |
+   | Nombre completo o razón social | Obligatorio |
+   | CI o NIT | Obligatorio, único |
+   | Correo electrónico | Opcional |
+   | Teléfono | Opcional |
+   | Dirección | Opcional |
+   | Estado | Automático: Activo |
+   | ID y fecha de registro | Automáticos |
+
+3. **Validaciones:** obligatorios completos, CI/NIT no repetido, formato de correo válido si se ingresa.
+4. **Resultado exitoso:** el cliente queda Activo y disponible para asociarle documentos (HU-003), consultas (HU-005) y reportes (HU-011).
+5. **Resultado ante error:** mensaje con el campo inválido; no se guarda nada.
+6. **Información que se actualiza:** listado de clientes.
 
 ## Criterios de aceptación
 
-### CA-01 --- Registro exitoso
+### CA-01 — Registro de cliente natural
+**Dado que** el Administrador ha iniciado sesión
+**Cuando** registra un cliente natural con nombre completo y CI
+**Entonces** el cliente se guarda como Activo y aparece en las búsquedas.
 
-**Dado que** el Administrador accede al módulo de registro.
+### CA-02 — Registro de cliente jurídico
+**Dado que** el Administrador ha iniciado sesión
+**Cuando** registra un cliente jurídico con razón social y NIT
+**Entonces** el cliente se guarda como Activo.
 
-**Cuando** ingresa los datos requeridos y guarda.
+### CA-03 — CI/NIT duplicado
+**Dado que** existe un cliente con NIT 102030
+**Cuando** el Administrador registra otro cliente con NIT 102030
+**Entonces** el sistema rechaza el registro e indica la duplicidad.
 
-**Entonces** el cliente queda registrado y disponible para búsquedas y
-reportes.
+### CA-04 — Campos obligatorios
+**Dado que** el Administrador está registrando un cliente
+**Cuando** no selecciona el tipo de cliente
+**Entonces** el sistema indica que es obligatorio y no guarda.
 
-### CA-02 --- Sin acceso directo
+### CA-05 — Campos opcionales
+**Dado que** el Administrador registra un cliente sin correo, teléfono ni dirección
+**Cuando** guarda
+**Entonces** el cliente se registra correctamente.
 
-**Dado que** el cliente ha sido registrado.
+### CA-06 — Sin acceso al sistema
+**Dado que** se registró un cliente
+**Cuando** se revisa el listado de usuarios
+**Entonces** el cliente no figura como usuario.
 
-**Cuando** se gestiona su información.
-
-**Entonces** el sistema no le concede acceso directo.
+### CA-07 — Solo el Administrador registra clientes
+**Dado que** un usuario SEG ha iniciado sesión
+**Cuando** intenta registrar un cliente
+**Entonces** el sistema deniega la operación.
 
 ## Caso exitoso
 
-Entrada: datos requeridos del cliente → Validación: campos obligatorios
-→ Procesamiento: registro → Resultado: cliente disponible para
-asociación, búsquedas y reportes.
+**Entrada:** jurídico, "Transportes Andes S.R.L.", NIT 102030
+→ **Validación:** obligatorios completos, NIT no repetido
+→ **Procesamiento:** se guarda el cliente como Activo
+→ **Resultado:** el cliente puede seleccionarse al registrar documentos.
 
 ## Casos de error
 
-### Error 1
+### Error 1 — CI/NIT duplicado
+- **Condición:** el CI o NIT ya existe.
+- **Acción:** guardar.
+- **Resultado:** registro rechazado.
+- **Datos que NO deben modificarse:** el cliente existente.
 
--   **Condición:** Datos obligatorios incompletos
--   **Acción:** Intentar guardar el cliente
--   **Resultado:** No completar el registro
--   **Datos que NO deben modificarse:** No almacenar un cliente parcial.
+### Error 2 — Campo obligatorio vacío
+- **Condición:** falta tipo, nombre o CI/NIT.
+- **Acción:** guardar.
+- **Resultado:** se indica el campo faltante.
+- **Datos que NO deben modificarse:** no se crea el cliente.
 
 ## Integridad / no modificación
 
-Si el registro falla, no debe almacenarse parcialmente el cliente ni
-alterarse información de otros registros.
+Si el registro falla, no se guarda ningún dato parcial del cliente ni se crea ningún usuario.
+
+## Información pendiente
+
+Ninguna.
 
 ## Gherkin / BDD
 
-``` gherkin
+```gherkin
 Feature: Registro de clientes
 
-  Scenario: Registrar cliente
-    Given el Administrador accede al registro de clientes
-    When ingresa los datos requeridos y guarda
-    Then el cliente queda disponible para búsquedas y reportes
-    And no obtiene acceso directo al sistema
+  Scenario: Registrar cliente jurídico
+    Given el Administrador ha iniciado sesión
+    When registra un cliente "jurídico" con razón social "Transportes Andes S.R.L." y NIT "102030"
+    Then el cliente queda registrado con estado "Activo"
+
+  Scenario: Registrar cliente con NIT duplicado
+    Given existe un cliente con NIT "102030"
+    When el Administrador registra otro cliente con NIT "102030"
+    Then el sistema rechaza el registro
 ```

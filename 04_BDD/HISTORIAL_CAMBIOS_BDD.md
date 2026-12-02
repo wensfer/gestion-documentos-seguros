@@ -1,0 +1,131 @@
+# HISTORIAL DE CAMBIOS BDD
+
+## 2026-12-01 — Aplicación de `BDD/solucion.md` (SOL-01 a SOL-04)
+
+### Fuentes modificadas (autorizado por `solucion.md`)
+
+| Archivo | Cambio |
+|---|---|
+| `02_HU/PRD.md` | v0.5 → v0.6: 1.4, 1.5 (alerta pendiente, corrección), 3.2 (sin *), RN-04, RN-05, RN-06, RN-11 (+ propuesta de bloqueo), RN-12 (nueva), 6.4.6, 7.2 (FR-007/013/015/016), Apéndice B, R-03, sección 10, sección 12.1 |
+| `02_HU/HU-005, 007, 008, 010, 012, 013, 015, 016` | Reglas y criterios actualizados; CA nuevos: HU-007 CA-09…11, HU-008 CA-09/10, HU-010 CA-07, HU-013 CA-08, HU-015 CA-08/09, HU-016 CA-09. Identificadores existentes conservados |
+| `ER BD/database.sql` | `alertas`: `+updated_at`, `+estado` (`ACTIVA`/`INVALIDADA`, `CHECK`), unicidad como índice único parcial, `+idx_alertas_documento_id_ciclo`; comentarios y pendientes P-04…P-07, P-11 |
+| `ER BD/04 reglas_agente_ER_BD.md` | R-GEN-08, §3.6 (R-ALE-01…04), §5, R-DIA-02, §9 (P-04…P-07, P-09, P-11), §10 (puntos 6 y 8) |
+| `ER BD/modelo_entidad_relacion.svg` / `.png` | Entidad `alertas` con `updated_at`, `estado` y UQ parcial; línea `renovacion_id` redirigida; fuente PRD v0.6. PNG regenerado con Chrome sin interfaz a 3160×2528 |
+| `ER BD/diccionario_datos.md` | **Creado** (no existía) |
+| `ER BD/PRD.md`, `ER BD/02_HU/*` | Copias sincronizadas con `02_HU/` |
+
+No se modificó código fuente (`BACKEND/`, `FRONTEND/`). Ver N-06 en `HALLAZGOS_BDD.md`.
+
+### Escenarios
+
+- **Modificados:** BDD-005-09 y BDD-010-06 (sin `@sujeto-a-confirmacion`); BDD-007-02 (precondición de alerta existente); BDD-016-07 (aviso → bloqueo de la desactivación).
+- **Aprobados (antes `@propuesta @pendiente`):** BDD-007-05 (recuperación); BDD-013-06 (**resultado invertido**: las alertas pendientes se transfieren); BDD-015-10 (invalidación y reinicio).
+- **Añadidos:** BDD-007-06, BDD-007-07, BDD-008-08, BDD-008-09, BDD-010-08, BDD-015-11, BDD-015-12, BDD-016-13.
+- **Obsoletos:** ninguno.
+- Totales: 129 → **137** escenarios; `@pendiente`: 6 → **3** (BDD-009-06, BDD-011-09, BDD-016-12). Criterios de aceptación: 117 → **127**, todos cubiertos.
+
+### Validaciones realizadas
+
+| Validación | Herramienta | Resultado |
+|---|---|---|
+| Reemplazos en las fuentes (cada texto exactamente una vez; todo o nada) | Script Python auxiliar | 12 archivos, 92 cambios, 0 fallos |
+| Estructura Gherkin e IDs | Script Python auxiliar | 16 archivos · 137 escenarios · 137 IDs únicos · 0 errores |
+| Consistencia PRD ↔ HU ↔ SQL ↔ diagrama ↔ diccionario ↔ escenarios | Búsqueda de "Por confirmar" resueltos, `@sujeto-a-confirmacion`, columnas de `alertas` y referencias PRD v0.6 | Sin restos de las definiciones anteriores (los únicos restos son textos explicativos de los propios cambios) |
+| Ejecución de `database.sql` en PostgreSQL | — | NO EJECUTADO |
+| Sintaxis con el parser oficial de Gherkin / ejecución con Cucumber | — | PENDIENTE / NO EJECUTADO |
+
+### Pendientes relevantes
+
+Nuevas inconsistencias N-01 a N-07 en `HALLAZGOS_BDD.md`, en especial N-01 (bloqueo excepcional sin definir) y N-06 (el código del backend no refleja el modelo v0.6).
+
+---
+
+
+## 2026-12-01 — Generación inicial (agente `04 agente_BDD.md` v2.0)
+
+### Inventario de fuentes (fase 0)
+
+| Documento | Ruta | Estado conocido | Observación |
+|---|---|---|---|
+| PRD v0.5 | `02_HU/PRD.md` | APROBADO 2026-12-01 | Versión usada |
+| PRD (copia) | `ER BD/PRD.md` | No se usó como fuente principal | Se priorizó `02_HU/PRD.md` (versión aprobada que citan las HU y el modelo de datos). `01_PRD/` contiene el agente PRD y el levantamiento inicial |
+| HU-001 … HU-016 | `02_HU/` | Cada HU declara "Pendiente" | HU-013 … HU-016 no están versionadas en git |
+| Lista de HU | `02_HU/LISTA_HISTORIAS_USUARIO.md` | Eliminada del área de trabajo (git) | Existe una copia en `ER BD/`; no se usó porque los archivos HU individuales son más completos |
+| Modelo ER | `ER BD/modelo_entidad_relacion.png` | Referencia PRD v0.5 y HU-001…016 | |
+| Script BD | `ER BD/database.sql` | Sin indicación de ejecución | Se usó solo para restricciones y valores límite |
+| Observaciones | `02_HU/arreglo.md` | Incorporadas al PRD v0.5 | |
+| Artefactos BDD previos | `BDD/` | Ninguno vigente | Los borradores generados antes en esta misma sesión (formato `.feature.md`, siguiendo `03 agente_modelo_ER_BD`) se retiraron de la carpeta al reemplazarse ese agente por `04 agente_BDD.md` |
+| Pruebas automatizadas | `BACKEND/tests/` (Feature, Unit) | Plantillas de Laravel | No hay configuración de Cucumber ni Behat |
+
+### Artefactos generados
+
+| Artefacto | Estado |
+|---|---|
+| `features/**/*.feature` (16 archivos, 129 escenarios, 75 filas de ejemplo) | GENERADO |
+| `README.md`, `BDD_GHERKIN.md`, `MATRIZ_TRAZABILIDAD_BDD.md`, `HALLAZGOS_BDD.md`, `HISTORIAL_CAMBIOS_BDD.md` | GENERADO |
+| `CASOS_PRUEBA_BDD.md` (129 casos) | GENERADO automáticamente desde los `.feature` |
+
+### Escenarios
+
+- Añadidos: BDD-001-01 a BDD-016-12 (129). Ninguno modificado ni obsoleto (primera versión).
+- Pendientes de validación (`@propuesta @pendiente`): BDD-007-05, BDD-009-06, BDD-011-09, BDD-013-06, BDD-015-10, BDD-016-12.
+- Sujetos a confirmación de una regla vigente: BDD-005-09, BDD-010-06.
+
+### Validaciones realizadas
+
+| Validación | Herramienta | Resultado |
+|---|---|---|
+| Estructura Gherkin (idioma, palabras clave, Cuando/Entonces, Ejemplos, columnas, marcadores) | Script Python auxiliar (fuera del repositorio) | 16 archivos · 129 escenarios · 0 errores |
+| Unicidad y correspondencia de IDs (etiqueta = nombre) | Mismo script | 129 IDs únicos |
+| Cobertura de criterios de aceptación | Revisión manual contra las 16 HU | 117 / 117 |
+| Sintaxis con el parser oficial de Gherkin | — | PENDIENTE (paquete no instalado; no se instalaron dependencias) |
+| Definiciones de pasos | — | PENDIENTE (no existen) |
+| Ejecución con Cucumber | — | NO EJECUTADO |
+
+### Fuentes modificadas
+
+Ninguna. Las fuentes se trataron como de solo lectura.
+
+### Pendientes relevantes
+
+1. Respuestas a las preguntas de `HALLAZGOS_BDD.md` (en especial H-01 y H-03).
+2. Elegir la herramienta de automatización compatible con Laravel (por ejemplo, Behat, o Cucumber sobre la API REST) e implementar las definiciones de pasos.
+3. Validar la sintaxis con el parser oficial (`--dry-run`).
+
+---
+
+## 2026-12-02 — Decisiones SOL-05 a SOL-15 e implementación
+
+**Origen:** `solucion_2.md`. El estudiante aprobó en bloque las propuestas para las preguntas abiertas de `HALLAZGOS_BDD.md`.
+
+### Escenarios
+
+| Cambio | Escenarios |
+|---|---|
+| Pasan de `@propuesta @pendiente` a vigentes | BDD-009-06 (SOL-07), BDD-011-09 (SOL-14, reformulado: sin exportación), BDD-016-12 (SOL-06, ahora es un esquema con 2 ejemplos) |
+| Modificados | BDD-005-11 (autor "Sistema", SOL-08), BDD-008-04 (la alerta del ciclo anterior queda "Invalidada", SOL-11) |
+| Añadidos | BDD-009-10, BDD-012-09, BDD-012-10, BDD-012-11, BDD-013-07, BDD-013-08, BDD-013-09, BDD-016-14 |
+| `@pendiente` restantes | Ninguno |
+
+Total: 145 escenarios y 145 casos de prueba (`CASOS_PRUEBA_BDD.md`).
+
+### Otros artefactos
+
+- `HALLAZGOS_BDD.md`: todos los hallazgos quedan resueltos y la validación de consistencia no detecta inconsistencias nuevas.
+- `MATRIZ_TRAZABILIDAD_BDD.md`: base PRD v0.7; NFR-002 pasa a CUBIERTO; se añaden SOL-05 a SOL-15.
+- PRD v0.7, HU afectadas, `03_ER BD/database.sql` y `diccionario_datos.md` (comentario de `alertas.estado`).
+- Se eliminaron las copias `03_ER BD/PRD.md`, `03_ER BD/LISTA_HISTORIAS_USUARIO.md` y `03_ER BD/02_HU/` (N-07).
+
+### Verificación automática (PHPUnit, `BACKEND/tests/Feature`)
+
+Las pruebas se ejecutan con `php artisan test` en SQLite en memoria y también se ejecutaron en PostgreSQL (base `backend_test`): **78 pruebas, todas pasan**.
+
+| Archivo | Qué verifica |
+|---|---|
+| `Api/AutenticacionApiTest` | BDD-012-01, 02, 07, 08, 09, 10, 11 · token de un usuario desactivado |
+| `Api/UsuariosClientesTiposApiTest` | BDD-001-01, 001-06, 001-08, 002-01, 002-08, 014-04, 014-08, 016-07, 016-09, 016-12, 016-14 |
+| `Api/DocumentosApiTest` | BDD-003-01…06, 003-09, 003-12, 005-03, 005-04, 005-07, 005-08, 005-09, 005-11, 009-01, 009-06, 009-07, 009-09, 009-10, 010-08, 012-06, 013-01, 013-06, 013-07, 013-08, 013-09, 015-01, 015-09 |
+| `Api/AlertasReportesApiTest` | BDD-008-06, 008-07, 011-01, 011-05, 011-06, 011-08 |
+| Pruebas de servicio (`RevisionVencimientos`, `ModificacionDocumento`, `ReasignacionResponsable`, `EstadoUsuario`, `AlertaModelo`) | HU-006, 007, 008, 013, 015 y 016 (vinculadas a los escenarios en cada prueba) |
+
+Siguen pendientes: definiciones de pasos de Cucumber y validación con el parser oficial de Gherkin.
