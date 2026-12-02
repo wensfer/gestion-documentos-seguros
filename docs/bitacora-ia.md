@@ -45,7 +45,7 @@ Los agentes son instrucciones de sistema reutilizables escritas para el proyecto
 
 | # | Lo que sugirió la IA | Lo que decidió el estudiante | Justificación |
 |---|---|---|---|
-| 1 | [CONFIRMAR] Motor MySQL en las primeras versiones del PRD | PostgreSQL (decidido el 2026-12-01 al definir el modelo de datos) | [COMPLETAR: p. ej. índices parciales para "una alerta activa por ciclo", JSONB para el historial] |
+| 1 | Motor MySQL en las primeras versiones del PRD (v0.4) | **PostgreSQL** (decidido el 2026-12-01 al definir el modelo de datos; confirmado por el estudiante) | PostgreSQL permite un índice único **parcial** (`WHERE estado = 'ACTIVA'`) que garantiza en la base una sola alerta activa por documento, umbral y ciclo, sin impedir conservar las invalidadas (RN-04); además ofrece `JSONB` para el detalle del historial, `CHECK` con condiciones entre columnas y `INSERT … ON CONFLICT` para que la revisión diaria sea idempotente. |
 | 2 | [CONFIRMAR] Varios tipos de documento con número de póliza obligatorio | Solo "Póliza" exige número de póliza (confirmado el 2026-12-01, P-03) | [COMPLETAR] |
 | 3 | [CONFIRMAR] Propuestas del PRD v0.4 corregidas en `arreglo.md` (estados, responsable por documento) | Ver `docs/agentes/02 arreglo.md` | [COMPLETAR] |
 | 4 | [COMPLETAR] | | |
