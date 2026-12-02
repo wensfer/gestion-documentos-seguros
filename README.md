@@ -5,7 +5,7 @@ Sistema web que centraliza los documentos de seguros (pólizas, certificados, do
 **Problema que resuelve:** en la aseguradora los documentos y sus fechas se controlan a mano y en lugares distintos; los vencimientos se detectan tarde, no se sabe quién es responsable de cada documento ni qué cambios tuvo. Detalle en `docs/PRD.md`.
 
 **Universidad Boliviana de Informática — Taller de Sistemas III — Segundo Parcial**
-**Integrante(s):** [COMPLETAR]
+**Integrante:** Wendy Fernandez
 
 ## Contenido del repositorio
 

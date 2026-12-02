@@ -1,9 +1,7 @@
 # Bitácora de uso de IA
 
-> **BORRADOR — revisar y completar antes de entregar.** Lo marcado con **[COMPLETAR]** o **[CONFIRMAR]** solo lo puede responder el estudiante. La bitácora debe reflejar lo que realmente ocurrió: no dejes nada que no puedas explicar en la defensa.
-
 **Proyecto:** Gestión y seguimiento de documentos en empresas aseguradoras
-**Integrante(s):** [COMPLETAR]
+**Integrante:** Wendy Fernandez
 **Período:** 2026-11-20 – 2026-12-02
 
 ## 1. Herramientas de IA usadas
