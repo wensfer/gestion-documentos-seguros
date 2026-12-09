@@ -23,22 +23,35 @@
     <div v-if="cargando" class="flex flex-center q-pa-xl"><q-spinner size="40px" color="primary" /></div>
 
     <template v-else-if="reporte">
-      <div class="row items-center q-mb-sm q-gutter-sm">
-        <div class="text-h6">{{ reporte.titulo }}</div>
-        <q-badge color="primary" class="text-body2">{{ reporte.total }} registros</q-badge>
-        <template v-if="reporte.por_estado">
-          <q-badge v-for="(n, est) in reporte.por_estado" :key="est" :color="ESTADOS_DOCUMENTO[est].color" class="text-body2">
-            {{ ESTADOS_DOCUMENTO[est].etiqueta }}: {{ n }}
-          </q-badge>
-        </template>
+      <div class="row items-center q-mb-md">
+        <q-icon name="assessment" color="primary" size="26px" class="q-mr-sm" />
+        <div class="text-h6 text-weight-bold">{{ reporte.titulo }}</div>
         <q-space />
-        <span class="text-caption text-grey-7">Generado: {{ fechaHora(reporte.generado_en) }}</span>
-        <q-btn flat dense icon="print" label="Imprimir" no-caps @click="imprimir" />
+        <span class="text-caption text-grey-7 q-mr-md">Generado: {{ fechaHora(reporte.generado_en) }}</span>
+        <q-btn outline no-caps color="primary" icon="print" label="Imprimir" @click="imprimir" />
       </div>
 
-      <div v-if="reporte.total === 0" class="text-grey-7 q-pa-lg text-center bg-grey-1 rounded-borders">
-        No hay documentos para los criterios seleccionados.
+      <div class="row q-col-gutter-md q-mb-md">
+        <div class="col-6 col-md-3">
+          <div class="resumen-tile resumen-tile--primary">
+            <div class="resumen-etiqueta">Registros</div>
+            <div class="resumen-valor">{{ reporte.total }}</div>
+          </div>
+        </div>
+        <template v-if="reporte.por_estado">
+          <div v-for="(n, est) in reporte.por_estado" :key="est" class="col-6 col-md-3">
+            <div class="resumen-tile" :class="`resumen-tile--${ESTADOS_DOCUMENTO[est].color}`">
+              <div class="resumen-etiqueta">{{ ESTADOS_DOCUMENTO[est].etiqueta }}</div>
+              <div class="resumen-valor">{{ n }}</div>
+            </div>
+          </div>
+        </template>
       </div>
+
+      <q-card v-if="reporte.total === 0" flat bordered class="column flex-center q-pa-xl text-center">
+        <q-icon name="search_off" size="44px" color="grey-5" />
+        <div class="text-grey-7 q-mt-sm">No hay documentos para los criterios seleccionados.</div>
+      </q-card>
 
       <q-table
         v-else-if="reporte.renovaciones"
@@ -56,7 +69,8 @@
 
       <template v-else>
         <q-card v-for="g in reporte.grupos" :key="g.id" flat bordered class="q-mb-md">
-          <q-card-section class="row items-center q-gutter-sm">
+          <q-card-section class="row items-center q-gutter-sm grupo-cabecera">
+            <q-icon name="folder_open" color="primary" size="20px" />
             <div class="text-subtitle1 text-weight-medium">{{ g.nombre }}</div>
             <q-badge color="primary">{{ g.total }}</q-badge>
             <q-badge v-for="(n, est) in g.por_estado" :key="est" outline :color="ESTADOS_DOCUMENTO[est].color">
@@ -147,3 +161,38 @@ onMounted(async () => {
   cargar()
 })
 </script>
+
+<style scoped>
+.resumen-tile {
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-left: 4px solid var(--tile-color);
+  box-shadow: var(--app-shadow-sm);
+}
+
+.resumen-tile--primary { --tile-color: #1e40af; }
+.resumen-tile--positive { --tile-color: #16a34a; }
+.resumen-tile--warning { --tile-color: #d97706; }
+.resumen-tile--negative { --tile-color: #dc2626; }
+
+.resumen-etiqueta {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--app-muted);
+}
+
+.resumen-valor {
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--tile-color);
+}
+
+.grupo-cabecera {
+  background: #f8fafc;
+}
+</style>

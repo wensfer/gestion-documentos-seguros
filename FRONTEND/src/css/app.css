@@ -1,7 +1,190 @@
-/* app global css */
+/* ==========================================================================
+   Tema global del sistema de gestión de documentos de seguros.
+   Superficies blancas con sombras suaves sobre un fondo gris azulado,
+   tipografía con más jerarquía y tablas más legibles.
+   ========================================================================== */
+
+:root {
+  --app-bg: #f1f5f9;
+  --app-surface: #ffffff;
+  --app-border: #e2e8f0;
+  --app-text: #0f172a;
+  --app-muted: #64748b;
+  --app-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
+  --app-shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.06), 0 10px 24px -6px rgba(15, 23, 42, 0.10);
+  --app-gradient: linear-gradient(135deg, #1e3a8a 0%, #1e40af 45%, #0d9488 100%);
+}
+
+body {
+  background: var(--app-bg);
+  color: var(--app-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.q-page-container {
+  background: var(--app-bg);
+}
+
+/* ---- Tipografía de páginas --------------------------------------------- */
+
+.q-page > div > .text-h5,
+.q-page .row > div > .text-h5,
+.q-page > .text-h5 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--app-text);
+}
+
+.q-page .text-caption.text-grey-7 {
+  color: var(--app-muted) !important;
+  font-size: 0.82rem;
+}
+
+.text-subtitle1.text-weight-medium {
+  font-weight: 700;
+  font-size: 0.98rem;
+  letter-spacing: -0.01em;
+}
+
+/* ---- Tarjetas ------------------------------------------------------------ */
+
+.q-card--bordered {
+  border-color: var(--app-border);
+  box-shadow: var(--app-shadow-sm);
+}
+
+.q-card--flat.q-card--bordered {
+  background: var(--app-surface);
+}
+
+.q-dialog .q-card {
+  border-radius: 14px;
+  box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.25);
+}
+
+.q-dialog .q-card > form > .text-h6:first-child,
+.q-dialog .q-card > .text-h6:first-child {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.q-card .q-separator {
+  background: var(--app-border);
+}
+
+/* Tarjeta interactiva: se eleva al pasar el mouse. */
+.card-hover {
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--app-shadow-md);
+}
+
+/* ---- Tablas -------------------------------------------------------------- */
+
+.q-table__card {
+  box-shadow: var(--app-shadow-sm);
+}
+
+.q-table--bordered {
+  border-color: var(--app-border);
+}
+
+.q-table thead tr {
+  background: #f8fafc;
+}
+
+.q-table thead th {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--app-muted);
+}
+
+.q-table tbody td {
+  font-size: 0.875rem;
+}
 
 .q-table tbody tr {
   cursor: default;
+  transition: background-color 0.12s ease;
+}
+
+.q-table tbody tr:hover > td {
+  background: #f1f5ff;
+}
+
+.q-table th,
+.q-table td,
+.q-table__bottom {
+  border-color: var(--app-border);
+}
+
+/* ---- Botones y campos ---------------------------------------------------- */
+
+.q-btn {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.q-btn:not(.q-btn--flat):not(.q-btn--outline).bg-primary {
+  background: linear-gradient(135deg, #1e40af, #2563eb) !important;
+  box-shadow: 0 4px 12px -4px rgba(30, 64, 175, 0.55);
+}
+
+.q-field--outlined .q-field__control {
+  border-radius: 8px;
+  background: var(--app-surface);
+}
+
+.q-field--outlined .q-field__control:before {
+  border-color: #cbd5e1;
+}
+
+/* ---- Etiquetas (badges) ------------------------------------------------- */
+
+.q-badge:not(.q-badge--floating) {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.q-btn-toggle {
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  background: var(--app-surface);
+  overflow: hidden;
+}
+
+/* ---- Misceláneos --------------------------------------------------------- */
+
+.q-banner {
+  border-radius: 10px;
+}
+
+.q-timeline__subtitle {
+  opacity: 0.75;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+  border: 2px solid var(--app-bg);
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 /* Impresión de reportes (HU-011): solo el contenido de la página. */
@@ -15,5 +198,11 @@
 
   .q-page-container {
     padding: 0 !important;
+    background: #fff;
+  }
+
+  .q-card--bordered,
+  .q-table__card {
+    box-shadow: none !important;
   }
 }

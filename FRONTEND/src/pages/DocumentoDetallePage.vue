@@ -1,28 +1,49 @@
 <template>
   <q-page padding>
     <div v-if="doc">
-      <div class="row items-center q-mb-md q-gutter-sm">
-        <q-btn flat round icon="arrow_back" aria-label="Volver" @click="router.push({ name: 'documentos' })" />
-        <div>
-          <div class="text-h5">{{ doc.codigo }} · {{ doc.nombre }}</div>
-          <div class="text-caption text-grey-7">{{ doc.tipo_documento?.nombre }} · {{ doc.cliente?.nombre_razon_social }}</div>
-        </div>
-        <EstadoChip :estado="doc.estado" class="q-ml-md" />
-        <q-space />
-        <q-btn v-if="puedeGestionar" outline color="primary" icon="edit" label="Modificar" :to="{ name: 'documento-editar', params: { id: doc.id } }" />
-        <q-btn v-if="puedeGestionar" unelevated color="primary" icon="autorenew" label="Renovar" @click="abrirRenovacion" />
-        <q-btn v-if="auth.esAdm" outline color="secondary" icon="swap_horiz" label="Reasignar" @click="abrirReasignacion" />
-      </div>
+      <q-card flat bordered class="cabecera-doc q-mb-md" :class="`cabecera-doc--${colorEstado}`">
+        <q-card-section class="row items-center q-col-gutter-md">
+          <div class="col-12 col-md row items-center no-wrap">
+            <q-btn flat round icon="arrow_back" aria-label="Volver" class="q-mr-sm" @click="router.push({ name: 'documentos' })" />
+            <div class="doc-icono flex flex-center q-mr-md gt-xs"><q-icon name="description" size="26px" /></div>
+            <div class="col">
+              <div class="row items-center q-gutter-sm">
+                <span class="doc-codigo">{{ doc.codigo }}</span>
+                <EstadoChip :estado="doc.estado" />
+              </div>
+              <div class="doc-nombre">{{ doc.nombre }}</div>
+              <div class="text-caption text-grey-7">{{ doc.tipo_documento?.nombre }} · {{ doc.cliente?.nombre_razon_social }}</div>
+            </div>
+          </div>
+          <div class="col-12 col-md-auto row q-gutter-sm justify-end">
+            <q-btn v-if="auth.esAdm" outline no-caps color="secondary" icon="swap_horiz" label="Reasignar" @click="abrirReasignacion" />
+            <q-btn v-if="puedeGestionar" outline no-caps color="primary" icon="edit" label="Modificar" :to="{ name: 'documento-editar', params: { id: doc.id } }" />
+            <q-btn v-if="puedeGestionar" unelevated no-caps color="primary" icon="autorenew" label="Renovar" @click="abrirRenovacion" />
+          </div>
+        </q-card-section>
+      </q-card>
 
       <div class="row q-col-gutter-md">
         <div class="col-12 col-md-5">
           <q-card flat bordered>
-            <q-card-section class="text-subtitle1 text-weight-medium">Datos del documento</q-card-section>
+            <q-card-section class="row items-center">
+              <q-icon name="info_outline" color="primary" size="22px" class="q-mr-sm" />
+              <div class="text-subtitle1 text-weight-medium">Datos del documento</div>
+            </q-card-section>
             <q-separator />
-            <q-list dense>
-              <q-item v-for="d in datos" :key="d.etiqueta">
-                <q-item-section class="text-grey-8">{{ d.etiqueta }}</q-item-section>
-                <q-item-section side class="text-dark text-right">{{ d.valor }}</q-item-section>
+            <q-card-section>
+              <div class="vencimiento row items-center no-wrap" :class="`vencimiento--${colorEstado}`">
+                <q-icon name="event" size="28px" />
+                <div class="q-ml-md col">
+                  <div class="text-caption">Vence el {{ fecha(doc.fecha_vencimiento) }}</div>
+                  <div class="vencimiento-dias">{{ textoDias(doc.dias_restantes) }}</div>
+                </div>
+              </div>
+            </q-card-section>
+            <q-list dense class="q-pb-sm">
+              <q-item v-for="d in datos" :key="d.etiqueta" class="dato">
+                <q-item-section class="dato-etiqueta">{{ d.etiqueta }}</q-item-section>
+                <q-item-section side class="dato-valor text-right">{{ d.valor }}</q-item-section>
               </q-item>
             </q-list>
             <q-card-section v-if="doc.observaciones" class="text-body2">
@@ -36,7 +57,12 @@
 
         <div class="col-12 col-md-7">
           <q-card flat bordered>
-            <q-card-section class="text-subtitle1 text-weight-medium">Historial</q-card-section>
+            <q-card-section class="row items-center">
+              <q-icon name="history" color="primary" size="22px" class="q-mr-sm" />
+              <div class="text-subtitle1 text-weight-medium">Historial</div>
+              <q-space />
+              <span class="text-caption text-grey-7">{{ historial.length }} eventos</span>
+            </q-card-section>
             <q-separator />
             <q-card-section>
               <q-timeline color="primary" layout="dense">
@@ -46,6 +72,7 @@
                   :title="EVENTOS_HISTORIAL[ev.evento] ?? ev.evento"
                   :subtitle="`${fechaHora(ev.created_at)} · ${ev.usuario}`"
                   :icon="iconoEvento(ev.evento)"
+                  :color="colorEvento(ev.evento)"
                 >
                   <div v-if="ev.estado_anterior || ev.estado_nuevo" class="text-body2">
                     Estado: {{ ev.estado_anterior ? etiquetaEstado(ev.estado_anterior) : '—' }}
@@ -176,6 +203,12 @@ const opcionesResponsables = computed(() => catalogos.responsables
   .filter(r => r.estado === 'ACTIVO' && r.id !== doc.value?.responsable_id)
   .map(r => ({ value: r.id, label: r.nombre_completo })))
 
+const colorEstado = computed(() => ({ VIGENTE: 'positive', PROXIMO_A_VENCER: 'warning', VENCIDO: 'negative' })[doc.value?.estado] ?? 'grey')
+
+function colorEvento (evento) {
+  return { REGISTRO: 'primary', CAMBIO_ESTADO: 'warning', RENOVACION: 'positive', REASIGNACION: 'secondary', MODIFICACION: 'accent', DIGITALIZACION: 'info' }[evento] ?? 'primary'
+}
+
 function iconoEvento (evento) {
   return { REGISTRO: 'add_circle', CAMBIO_ESTADO: 'sync', RENOVACION: 'autorenew', REASIGNACION: 'swap_horiz', MODIFICACION: 'edit', DIGITALIZACION: 'cloud_upload' }[evento]
 }
@@ -255,3 +288,74 @@ onMounted(async () => {
   await cargar()
 })
 </script>
+
+<style scoped>
+.cabecera-doc {
+  border-left: 5px solid var(--borde-estado);
+}
+
+.cabecera-doc--positive { --borde-estado: #16a34a; }
+.cabecera-doc--warning { --borde-estado: #d97706; }
+.cabecera-doc--negative { --borde-estado: #dc2626; }
+.cabecera-doc--grey { --borde-estado: #94a3b8; }
+
+.doc-icono {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  color: #1e40af;
+  background: #dbeafe;
+}
+
+.doc-codigo {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #1e40af;
+  background: #eff6ff;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.doc-nombre {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  margin-top: 4px;
+}
+
+.vencimiento {
+  padding: 14px 16px;
+  border-radius: 12px;
+}
+
+.vencimiento--positive { background: #f0fdf4; color: #15803d; }
+.vencimiento--warning { background: #fffbeb; color: #b45309; }
+.vencimiento--negative { background: #fef2f2; color: #b91c1c; }
+.vencimiento--grey { background: #f8fafc; color: #475569; }
+
+.vencimiento-dias {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.dato {
+  min-height: 38px;
+}
+
+.dato + .dato {
+  border-top: 1px dashed var(--app-border);
+}
+
+.dato-etiqueta {
+  color: var(--app-muted);
+  font-size: 0.85rem;
+}
+
+.dato-valor {
+  color: var(--app-text);
+  font-weight: 500;
+}
+</style>
