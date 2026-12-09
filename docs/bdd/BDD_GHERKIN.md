@@ -2,7 +2,7 @@
 
 ## 1. Alcance
 
-Especificación de comportamiento de los requisitos funcionales RF-01 a RF-16 y de los no funcionales verificables RNF-02, RNF-04 y RNF-06 del PRD v0.6 (que incorpora las decisiones SOL-01 a SOL-04 de `docs/bdd/solucion.md`), a partir de las historias HU-001 a HU-016.
+Especificación de comportamiento de los requisitos funcionales RF-01 a RF-16 y de los no funcionales verificables RNF-02, RNF-04 y RNF-06 del PRD v0.6 (que incorpora las decisiones SOL-01 a SOL-04 de `docs/agentes/04 solucion.md`), a partir de las historias HU-001 a HU-016.
 
 Quedan fuera de esta especificación:
 - RNF-05 (usabilidad) y RNF-07 (compatibilidad de navegadores): se verifican por inspección o demostración (PRD 7.1), no con escenarios de comportamiento.
@@ -10,7 +10,7 @@ Quedan fuera de esta especificación:
 
 ## 2. Fuentes
 
-`docs/PRD.md` (v0.6, aprobado) · `docs/historias-usuario.md` · `docs/bdd/solucion.md` · `ER BD/docs/modelo-er/diagrama-er.png` · `ER BD/database.sql` · `ER BD/docs/modelo-er/diccionario-datos.md`. El modelo de datos se usa para afinar valores límite y restricciones (unicidad, estados, inmutabilidad); los escenarios no se refieren a tablas ni columnas.
+`docs/PRD.md` (v0.6, aprobado) · `docs/historias-usuario.md` · `docs/agentes/04 solucion.md` · `ER BD/docs/modelo-er/diagrama-er.png` · `ER BD/database.sql` · `ER BD/docs/modelo-er/diccionario-datos.md`. El modelo de datos se usa para afinar valores límite y restricciones (unicidad, estados, inmutabilidad); los escenarios no se refieren a tablas ni columnas.
 
 ## 3. Actores y módulos
 

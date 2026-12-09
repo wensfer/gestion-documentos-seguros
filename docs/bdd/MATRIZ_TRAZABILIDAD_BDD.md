@@ -1,6 +1,6 @@
 # MATRIZ DE TRAZABILIDAD BDD
 
-**Base:** PRD v0.7 (incluye SOL-01 a SOL-04 de `solucion.md` y SOL-05 a SOL-15 de `solucion_2.md`) · HU-001 a HU-016 actualizadas el 2026-12-02.
+**Base:** PRD v0.7 (incluye SOL-01 a SOL-04 de `docs/agentes/04 solucion.md` y SOL-05 a SOL-15 de `docs/agentes/04 solucion_2.md`) · HU-001 a HU-016 actualizadas el 2026-12-02.
 
 La cobertura indicada es **documental**: significa que existe al menos un escenario diseñado. Ningún escenario se ejecuta con Cucumber; desde el 2026-12-02 el comportamiento se verifica con las pruebas PHPUnit de `BACKEND/tests/Feature` (servicios y API).
 

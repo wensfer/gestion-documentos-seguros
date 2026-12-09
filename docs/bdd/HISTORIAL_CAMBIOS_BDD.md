@@ -129,3 +129,59 @@ Las pruebas se ejecutan con `php artisan test` en SQLite en memoria y también s
 | Pruebas de servicio (`RevisionVencimientos`, `ModificacionDocumento`, `ReasignacionResponsable`, `EstadoUsuario`, `AlertaModelo`) | HU-006, 007, 008, 013, 015 y 016 (vinculadas a los escenarios en cada prueba) |
 
 Siguen pendientes: definiciones de pasos de Cucumber y validación con el parser oficial de Gherkin.
+
+---
+
+## 2026-12-08 — Correcciones de la revisión del Segundo Parcial
+
+**Origen:** revisión del docente (`WENDY - mejoras.md`).
+
+### Pasos de Cucumber para las historias *Must* centrales
+
+Se implementaron los pasos de HU-003, HU-006, HU-008 y HU-009, que se suman a los de HU-012 (inicio de sesión) y HU-017. Resultado contra la API real y PostgreSQL (`backend_test`):
+
+| Historia | Ejecuciones | Pasos | Resultado |
+|---|---|---|---|
+| HU-003 | 13 | 106 | todas pasan |
+| HU-006 | 9 | 42 | todas pasan |
+| HU-008 | 12 | 65 | todas pasan |
+| HU-009 | 15 | 96 | todas pasan |
+| HU-012 (BDD-012-01 a 04) y HU-017 (regresión) | 19 | 95 | todas pasan |
+
+Cambios de soporte:
+
+- **Fecha fija:** `AppServiceProvider` lee `BDD_RELOJ` y fija "hoy" solo si `APP_ENV=testing`; el fixture escribe la fecha. Sin esto, los escenarios de 30/15/7 días dependerían del día de ejecución.
+- **`features/support/fixture.php`:** nuevas acciones `hoy`, `tipos`, `alerta`, `revision` (la misma revisión diaria del programador), `ids` y `contar`; `documento` acepta tipo, cliente, fechas y estado, y crea el evento REGISTRO. Ahora termina con código 1 ante cualquier error: antes una excepción terminaba con 0 y el paso pasaba sin haber creado los datos (así se detectó que BDD-008-06/07 creaban dos documentos duplicados).
+- **`features/support/world.js`:** usuarios base (Marta Rojas ADM, Ana Pérez y Luis Gómez SEG, Pedro Quispe SEG inactivo, Carla Vargas SUPER) para los `.feature` sin tabla de usuarios; inicio de sesión por nombre o correo.
+
+### División de HU-011 y HU-012
+
+Las dos historias de 8 SP se dividieron (ver `docs/historias-usuario.md#division`). Los `.feature` no cambian de nombre: cada escenario lleva además `@HU-011.1`, `@HU-011.2`, `@HU-011.3`, `@HU-012.1` o `@HU-012.2`.
+
+### Decisiones SOL-01 a SOL-16 (integradas aquí)
+
+Las notas de sesión con la IA que originaron estas decisiones se movieron de `docs/bdd/` a `docs/agentes/` (`04 solucion.md`, `04 solucion_2.md`), junto con los demás prompts. Las decisiones vigentes son:
+
+| ID | Decisión | Fecha |
+|---|---|---|
+| SOL-01 | El SEG solo consulta, gestiona y ve el historial de los documentos asignados; tras una reasignación, el nuevo responsable ve el historial completo | 2026-12-01 |
+| SOL-02 | No se desactiva a un SEG con documentos asignados; las alertas pendientes pasan al nuevo responsable | 2026-12-01 |
+| SOL-03 | Corregir el vencimiento invalida las alertas pendientes y recalcula el estado; guardar la misma fecha no cambia nada | 2026-12-01 |
+| SOL-04 | La revisión diaria recupera el umbral más urgente omitido, sin duplicar ni generar alertas obsoletas | 2026-12-01 |
+| SOL-05 | Contraseña ≥ 8 caracteres con letras y números; bloqueo de 15 min tras 5 intentos; sesión de 8 h | 2026-12-02 |
+| SOL-06 | No se desactiva al último ADM ni a uno mismo; no se cambia el rol de un SEG con documentos | 2026-12-02 |
+| SOL-07 | El nuevo vencimiento de una renovación debe ser posterior al vencimiento actual | 2026-12-02 |
+| SOL-08 | Los cambios de estado por paso del tiempo tienen autor "Sistema" | 2026-12-02 |
+| SOL-09 | El bloqueo excepcional de acceso queda fuera de la v1 | 2026-12-02 |
+| SOL-10 | Un documento que entra en la ventana de 30 días sin alerta recibe la del umbral más urgente | 2026-12-02 |
+| SOL-11 | Al renovar, las alertas activas del ciclo anterior pasan a INVALIDADA | 2026-12-02 |
+| SOL-12 | Tras una reasignación, el responsable anterior deja de ver las alertas del documento | 2026-12-02 |
+| SOL-13 | Reasignación masiva de todos los documentos de un SEG, en una sola operación | 2026-12-02 |
+| SOL-14 | Exportación a Excel/PDF y alertas leídas fuera de la v1 (la parte del archivo adjunto la anula SOL-16) | 2026-12-02 |
+| SOL-15 | Mensajes en español; fechas ISO en la API y DD/MM/AAAA en la interfaz; errores con `codigo` estable | 2026-12-02 |
+| SOL-16 | Digitalización de documentos: PDF/JPG/PNG hasta 10 MB, sin borrado, SHA-256, evento "Digitalización" | 2026-12-02 |
+
+### RNF-03
+
+PRD v1.0, sección 7.3: la disponibilidad se mide con Uptime Kuma sobre `GET /up` (que ahora comprueba PostgreSQL; prueba `BACKEND/tests/Feature/SaludTest.php`) y con avisos de la revisión diaria (`MONITOR_REVISION_URL`) y del respaldo.
+

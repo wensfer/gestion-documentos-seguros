@@ -4,11 +4,11 @@ Clasificación (agente BDD, fase 2): **CRÍTICO** (impide definir un comportamie
 
 Cada hallazgo separa el **hecho documentado** de la **decisión** que lo resuelve.
 
-**Estado al 2026-12-02: no hay hallazgos abiertos.** Todos se resolvieron con SOL-01 a SOL-04 (`solucion.md`) y SOL-05 a SOL-15 (`solucion_2.md`).
+**Estado al 2026-12-02: no hay hallazgos abiertos.** Todos se resolvieron con SOL-01 a SOL-04 (`docs/agentes/04 solucion.md`) y SOL-05 a SOL-15 (`docs/agentes/04 solucion_2.md`).
 
 ## 1. Decisiones adoptadas
 
-### 1.1 `solucion.md` (2026-12-01)
+### 1.1 `docs/agentes/04 solucion.md` (2026-12-01)
 
 | Decisión | Resuelve | Definición | Dónde se aplicó |
 |---|---|---|---|
@@ -17,7 +17,7 @@ Cada hallazgo separa el **hecho documentado** de la **decisión** que lo resuelv
 | **SOL-03** | H-07 | La corrección efectiva del vencimiento recalcula el estado, invalida las alertas pendientes y reinicia la programación. Guardar la misma fecha no reinicia nada. Corrección ≠ renovación. | PRD RN-04, RN-12 · HU-008, HU-015 · BDD-008-09, BDD-015-10…12 |
 | **SOL-04** | H-02 | Recuperación idempotente de alertas omitidas: se genera la alerta del umbral más urgente alcanzado, sin duplicados ni alertas obsoletas. | PRD RN-06 · HU-007 · BDD-007-02, BDD-007-05…07 |
 
-### 1.2 `solucion_2.md` (2026-12-02)
+### 1.2 `docs/agentes/04 solucion_2.md` (2026-12-02)
 
 | Decisión | Resuelve | Definición resumida | Dónde se aplicó |
 |---|---|---|---|

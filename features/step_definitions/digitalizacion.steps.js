@@ -18,17 +18,9 @@ function contenido(nombre, kb) {
   return base;
 }
 
-async function iniciarSesion(mundo, usuario) {
+function iniciarSesion(mundo, usuario) {
   // Acepta el correo o el nombre de la tabla de Antecedentes ("Ana Pérez").
-  const correo = mundo.correos?.[usuario] ?? usuario;
-  mundo.tokens = mundo.tokens || {};
-  if (!mundo.tokens[correo]) {
-    const clave = mundo.contrasenas?.[correo] ?? 'Secreta123';
-    await mundo.api('POST', '/login', { email: correo, password: clave });
-    assert.equal(mundo.respuesta.status, 200, `No se pudo iniciar sesión como ${correo}`);
-    mundo.tokens[correo] = mundo.cuerpo.token;
-  }
-  return mundo.tokens[correo];
+  return mundo.iniciarSesion(usuario);
 }
 
 async function subir(mundo, nombre, codigo, { kb, descripcion, bytes } = {}) {
@@ -54,13 +46,8 @@ async function idCopia(mundo, codigo, nombre) {
   return copia.id;
 }
 
-Given('que existe el documento {string} con responsable {string}', function (codigo, correo) {
-  this.documentos = this.documentos || {};
-  this.documentos[codigo] = Number(this.fixture('documento', { codigo, responsable: correo }));
-});
-
-Given('que {string} ha iniciado sesión', async function (correo) {
-  this.tokenActual = await iniciarSesion(this, correo);
+Given('que existe el documento {string} con responsable {string}', function (codigo, usuario) {
+  this.documentos[codigo] = Number(this.fixture('documento', { codigo, responsable: this.correo(usuario) }));
 });
 
 When('sube el archivo {string} al documento {string} con la descripción {string}', async function (nombre, codigo, descripcion) {

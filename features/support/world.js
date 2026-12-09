@@ -23,7 +23,51 @@ if (BASE === 'backend') {
 
 // Copias digitales de los escenarios en una carpeta propia, que se vacía al reiniciar.
 const DOCUMENTOS_RUTA = path.join(BACKEND, 'storage', 'app', 'bdd-documentos');
-const ENTORNO = { ...process.env, DB_CONNECTION: 'pgsql', DB_DATABASE: BASE, APP_ENV: 'testing', DOCUMENTOS_RUTA };
+// Fecha fija de los escenarios ("Dado que hoy es 01/12/2026"): la leen la API y el fixture.
+const BDD_RELOJ = path.join(BACKEND, 'storage', 'framework', 'bdd-hoy.txt');
+const ENTORNO = { ...process.env, DB_CONNECTION: 'pgsql', DB_DATABASE: BASE, APP_ENV: 'testing', DOCUMENTOS_RUTA, BDD_RELOJ };
+
+const CLAVE_POR_DEFECTO = 'Secreta123';
+
+// Personas que usan los .feature. Los que no tienen Antecedentes de usuarios
+// (HU-006, HU-008, HU-009) las crean al nombrarlas por primera vez.
+const USUARIOS_BASE = [
+  { nombre: 'Marta Rojas', rol: 'ADM', estado: 'Activo' },
+  { nombre: 'Ana Pérez', rol: 'SEG', estado: 'Activo' },
+  { nombre: 'Luis Gómez', rol: 'SEG', estado: 'Activo' },
+  { nombre: 'Pedro Quispe', rol: 'SEG', estado: 'Inactivo' },
+  { nombre: 'Carla Vargas', rol: 'SUPER', estado: 'Activo' },
+];
+
+/** "Ana Pérez" → "ana.perez@bdd.test" (cuando la tabla no trae correo). */
+function correoDe(nombre) {
+  const base = nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, '.');
+  return `${base}@bdd.test`;
+}
+
+/** Textos de los .feature → valores que guarda la API. */
+const ESTADOS = {
+  Vigente: 'VIGENTE',
+  'Próximo a vencer': 'PROXIMO_A_VENCER',
+  Vencido: 'VENCIDO',
+  Activa: 'ACTIVA',
+  Invalidada: 'INVALIDADA',
+};
+const EVENTOS = {
+  Registro: 'REGISTRO',
+  'Cambio de estado': 'CAMBIO_ESTADO',
+  Renovación: 'RENOVACION',
+  Reasignación: 'REASIGNACION',
+  Modificación: 'MODIFICACION',
+  Digitalización: 'DIGITALIZACION',
+};
+
+/** "01/12/2026" → "2026-12-01". */
+function iso(fecha) {
+  const [d, m, a] = fecha.split('/');
+  return `${a}-${m}-${d}`;
+}
+
 
 let servidor;
 
@@ -56,6 +100,83 @@ class MundoSeguros extends World {
     this.baseLista = false;
     this.respuesta = null;
     this.cuerpo = null;
+    this.correos = {}; // nombre → correo
+    this.contrasenas = {}; // correo → contraseña
+    this.tokens = {}; // correo → token
+    this.documentos = {}; // código → id
+    this.usuariosBaseListos = false;
+  }
+
+  /** Crea usuarios a partir de una tabla (correo y contraseña opcionales). */
+  crearUsuarios(filas) {
+    this.prepararBase();
+    const usuarios = filas.map((u) => ({
+      nombre: u.nombre,
+      correo: u.correo || correoDe(u.nombre),
+      contraseña: u['contraseña'] || CLAVE_POR_DEFECTO,
+      rol: u.rol,
+      estado: u.estado || 'Activo',
+    }));
+    this.fixture('usuarios', usuarios);
+    for (const u of usuarios) {
+      this.correos[u.nombre] = u.correo;
+      this.contrasenas[u.correo] = u.contraseña;
+      this.roles = { ...this.roles, [u.nombre]: u.rol };
+    }
+    this.usuariosBaseListos = true;
+  }
+
+  /** Correo de una persona del escenario; crea los usuarios base si hace falta. */
+  correo(usuario) {
+    if (usuario.includes('@')) return usuario;
+    if (!this.correos[usuario] && !this.usuariosBaseListos) this.crearUsuarios(USUARIOS_BASE);
+    if (!this.correos[usuario]) throw new Error(`El escenario no define al usuario "${usuario}"`);
+    return this.correos[usuario];
+  }
+
+  /** Token de sesión (se reutiliza dentro del escenario). */
+  async iniciarSesion(usuario) {
+    const correo = this.correo(usuario);
+    if (!this.tokens[correo]) {
+      const clave = this.contrasenas[correo] ?? CLAVE_POR_DEFECTO;
+      await this.api('POST', '/login', { email: correo, password: clave });
+      if (this.respuesta.status !== 200) throw new Error(`No se pudo iniciar sesión como ${correo} (${this.respuesta.status})`);
+      this.tokens[correo] = this.cuerpo.token;
+    }
+    return this.tokens[correo];
+  }
+
+  /** Token de un Administrador, para comprobar resultados sin limitaciones de visibilidad. */
+  async tokenAdministrador() {
+    const adm = Object.keys(this.correos).find((n) => this.roles?.[n] === 'ADM') ?? 'Marta Rojas';
+    return this.iniciarSesion(adm);
+  }
+
+  /** Fija "hoy" para la API y el fixture. */
+  fijarHoy(fecha) {
+    this.prepararBase();
+    this.fixture('hoy', { fecha: iso(fecha) });
+    this.hoy = iso(fecha);
+    // Los tokens tienen vencimiento (Sanctum): al mover el reloj se vuelve a iniciar sesión.
+    this.tokens = {};
+  }
+
+  /** ids actuales de usuarios, clientes, tipos y documentos. */
+  ids() {
+    return JSON.parse(this.fixture('ids'));
+  }
+
+  async idDocumento(codigo) {
+    if (!this.documentos[codigo]) {
+      const id = this.ids().documentos[codigo];
+      if (!id) throw new Error(`No existe el documento ${codigo}`);
+      this.documentos[codigo] = id;
+    }
+    return this.documentos[codigo];
+  }
+
+  contar(tabla) {
+    return Number(this.fixture('contar', { tabla }));
   }
 
   fixture(accion, datos) {
@@ -99,3 +220,5 @@ class MundoSeguros extends World {
 }
 
 setWorldConstructor(MundoSeguros);
+
+module.exports = { ESTADOS, EVENTOS, iso, correoDe, CLAVE_POR_DEFECTO };

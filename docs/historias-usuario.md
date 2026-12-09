@@ -5,9 +5,9 @@ Sistema de gestión y seguimiento de documentos en empresas aseguradoras · PRD 
 ## Convenciones
 
 - **Formato:** *Como [rol], quiero [acción], para [beneficio]*.
-- **Identificador:** `HU-001` … `HU-017`; cada historia indica el requisito que cubre (`RF-xx`, `RNF-xx`).
+- **Identificador:** `HU-001` … `HU-017`; cada historia indica el requisito que cubre (`RF-xx`, `RNF-xx`). Una historia dividida conserva su ID como **épica** y sus partes usan `HU-011.1`, `HU-011.2`… para no romper la trazabilidad con el PRD y los `.feature`.
 - **Prioridad MoSCoW:** se deriva de la criticidad asignada en el levantamiento: CRÍTICA → **Must**, ALTA → **Should**, BAJA → **Could**. Lo que queda fuera de la v1 se lista como **Won't**.
-- **Estimación:** puntos de historia (SP) en escala Fibonacci (1, 2, 3, 5, 8). Ninguna historia supera 8 SP.
+- **Estimación:** puntos de historia (SP) en escala Fibonacci (1, 2, 3, 5, 8). Desde la v1.0 ninguna historia supera 5 SP: HU-011 y HU-012, que estaban en 8 SP (el máximo), se dividieron (ver [División de historias grandes](#division)).
 - **Criterios de aceptación:** cada historia tiene criterios `CA-xx` verificables y su archivo `.feature` en `features/`.
 
 ## Resumen
@@ -24,15 +24,20 @@ Sistema de gestión y seguimiento de documentos en empresas aseguradoras · PRD 
 | [HU-008](#hu-008) | Como Personal de seguros responsable de un documento, quiero recibir una alerta en el sistema a los 30, 15 y 7 días antes de su vencimiento, para iniciar la renovación con tiempo sin tener que revisar las fechas manualmente. | RF-08 | **Must** | 5 | 10 | `features/alertas/HU-008-generar-alertas-vencimiento.feature` (9) |
 | [HU-009](#hu-009) | Como Personal de seguros responsable de un documento, quiero registrar su renovación con las nuevas fechas de vigencia y vencimiento, para que el documento vuelva a estar vigente y quede constancia de las fechas anteriores. | RF-09 · RNF-06 | **Should** | 5 | 7 | `features/documentos/HU-009-actualizar-renovacion.feature` (10) |
 | [HU-010](#hu-010) | Como Supervisor o Personal de seguros, quiero ver el historial completo de un documento, para conocer sus cambios de estado, renovaciones y responsables, y respaldar el seguimiento realizado. | RF-10 | **Should** | 3 | 7 | `features/consultas/HU-010-consultar-historial-documentos.feature` (8) |
-| [HU-011](#hu-011) | Como Supervisor, quiero generar reportes de los documentos por estado, renovaciones, responsable y cliente, para supervisar la situación general y decidir dónde actuar antes de que los documentos venzan. | RF-11 · RNF-04 | **Could** | 8 | 7 | `features/reportes/HU-011-generar-reportes.feature` (9) |
-| [HU-012](#hu-012) | Como Administrador, quiero que cada usuario inicie sesión y solo pueda usar las funciones permitidas para su rol, para proteger la información de los clientes y evitar operaciones no autorizadas. | RF-12 · RNF-02 · RNF-04 | **Must** | 8 | 8 | `features/seguridad/HU-012-controlar-acceso-tipo-usuario.feature` (11) |
+| [HU-011](#hu-011) | *Épica dividida (v1.0):* Como Supervisor, quiero generar reportes de los documentos por estado, renovaciones, responsable y cliente, para supervisar la situación general. | RF-11 · RNF-04 | — | *(8)* | — | `features/reportes/HU-011-generar-reportes.feature` (9) |
+| [HU-011.1](#hu-011-1) | Como Supervisor, quiero ver el reporte general y los reportes por estado (vigentes, próximos a vencer y vencidos), para saber cuántos documentos requieren atención. | RF-11 · RNF-04 | **Could** | 3 | 3 | `@HU-011.1` (6) |
+| [HU-011.2](#hu-011-2) | Como Supervisor o Administrador, quiero ver el reporte de renovaciones de un período, para comprobar que los documentos se renuevan a tiempo. | RF-11 | **Could** | 2 | 1 | `@HU-011.2` (2) |
+| [HU-011.3](#hu-011-3) | Como Supervisor, quiero ver los documentos agrupados por responsable y por cliente, para repartir la carga de trabajo y atender a cada cliente. | RF-11 | **Could** | 3 | 2 | `@HU-011.3` (3) |
+| [HU-012](#hu-012) | *Épica dividida (v1.0):* Como Administrador, quiero que cada usuario inicie sesión y solo pueda usar las funciones permitidas para su rol, para proteger la información de los clientes. | RF-12 · RNF-02 · RNF-04 | — | *(8)* | — | `features/seguridad/HU-012-controlar-acceso-tipo-usuario.feature` (11) |
+| [HU-012.1](#hu-012-1) | Como usuario del personal (ADM, SEG o SUPER), quiero iniciar y cerrar sesión con mi correo y una contraseña segura, para que nadie más use el sistema en mi nombre. | RF-12 · RNF-04 · RNF-08 | **Must** | 5 | 5 | `@HU-012.1` (9) |
+| [HU-012.2](#hu-012-2) | Como Administrador, quiero que el sistema solo permita a cada rol las funciones de la matriz RBAC, también al llamar a la API directamente, para evitar operaciones no autorizadas. | RF-12 · RNF-02 | **Must** | 3 | 4 | `@HU-012.2` (2) |
 | [HU-013](#hu-013) | Como Administrador, quiero reasignar un documento a otro miembro activo del personal de seguros, para que ningún documento quede sin seguimiento cuando un trabajador deja la empresa o cambia de funciones. | RF-13 | **Should** | 3 | 8 | `features/documentos/HU-013-reasignar-responsable-documento.feature` (9) |
 | [HU-014](#hu-014) | Como Administrador, quiero crear, editar y desactivar tipos de documento, para adaptar el sistema a los documentos relacionados con la póliza que maneja la aseguradora sin cambiar el software. | RF-14 · RF-03 | **Should** | 3 | 6 | `features/configuracion/HU-014-gestionar-tipos-documento.feature` (8) |
 | [HU-015](#hu-015) | Como Personal de seguros responsable de un documento, quiero corregir los datos de un documento registrado, para mantener la información correcta sin tener que registrarlo de nuevo. | RF-15 · RNF-06 | **Should** | 5 | 9 | `features/documentos/HU-015-modificar-documento.feature` (12) |
 | [HU-016](#hu-016) | Como Administrador, quiero editar los datos de usuarios y clientes y activarlos o desactivarlos, para mantener la información actualizada e impedir el acceso de personal que ya no trabaja en la empresa sin perder su historial. | RF-16 · RNF-04 | **Should** | 5 | 9 | `features/usuarios/HU-016-editar-desactivar-usuarios-clientes.feature` (14) |
 | [HU-017](#hu-017) | Como Personal de seguros responsable de un documento, quiero subir la copia digital (PDF o imagen escaneada) del documento, para tenerlo como respaldo y poder consultarlo o descargarlo sin buscar el original en papel. | RF-17 · RNF-04 · RNF-08 | **Must** | 5 | 8 | `features/documentos/HU-017-digitalizar-documentos.feature` (8) |
 
-**Total:** 17 historias, 77 SP. Must: 9 · Should: 7 · Could: 1. HU-017 se agregó en la v0.9 a pedido del docente.
+**Total:** 20 historias estimables (15 originales más las 5 partes de HU-011 y HU-012), 77 SP. Must: 10 · Should: 7 · Could: 3. HU-017 se agregó en la v0.9 a pedido del docente; HU-011 y HU-012 se dividieron en la v1.0 (la suma de SP no cambia).
 
 ### Won't (fuera de la v1)
 
@@ -58,8 +63,11 @@ Sistema de gestión y seguimiento de documentos en empresas aseguradoras · PRD 
 | HU-008 | Entregable por separado; depende solo de datos previos (HU-007, HU-003, HU-012) | Reglas en el PRD, detalle acordado (SOL) | Beneficio explícito para Sistema | 5 SP | ≤ 8 SP, una sola acción | 10 CA y 9 escenarios |
 | HU-009 | Entregable por separado; depende solo de datos previos (HU-003, HU-004, HU-006) | Reglas en el PRD, detalle acordado (SOL) | Beneficio explícito para Personal de seguros | 5 SP | ≤ 8 SP, una sola acción | 7 CA y 10 escenarios |
 | HU-010 | Entregable por separado; depende solo de datos previos (HU-003, HU-006, HU-009) | Reglas en el PRD, detalle acordado (SOL) | Beneficio explícito para Personal de seguros | 3 SP | ≤ 8 SP, una sola acción | 7 CA y 8 escenarios |
-| HU-011 | Entregable por separado; depende solo de datos previos (HU-002, HU-003, HU-006, HU-009) | Reglas en el PRD, detalle acordado (SOL) | Beneficio explícito para Supervisor | 8 SP | ≤ 8 SP, una sola acción | 7 CA y 9 escenarios |
-| HU-012 | Entregable por separado; depende solo de datos previos (HU-001) | Reglas en el PRD, detalle acordado (SOL) | Beneficio explícito para Sistema | 8 SP | ≤ 8 SP, una sola acción | 8 CA y 11 escenarios |
+| HU-011.1 | Entregable por separado; depende solo de datos previos (HU-003, HU-006) | Reportes acordados en PRD 6.5 | Beneficio explícito para Supervisor | 3 SP | ≤ 5 SP, una consulta con filtro de estado | 3 CA y 6 escenarios |
+| HU-011.2 | Entregable por separado; depende solo de datos previos (HU-009) | Reportes acordados en PRD 6.5 | Beneficio explícito para Supervisor | 2 SP | ≤ 5 SP, una consulta | 1 CA y 2 escenarios |
+| HU-011.3 | Entregable por separado; depende solo de datos previos (HU-002, HU-003) | Reportes acordados en PRD 6.5 | Beneficio explícito para Supervisor | 3 SP | ≤ 5 SP, una consulta agrupada | 2 CA y 3 escenarios |
+| HU-012.1 | Entregable por separado; depende solo de datos previos (HU-001) | Política acordada (SOL-05) | Beneficio explícito para el personal | 5 SP | ≤ 5 SP, solo autenticación | 5 CA y 9 escenarios |
+| HU-012.2 | Entregable por separado; depende solo de datos previos (HU-012.1) | Matriz RBAC del PRD 3.2 | Beneficio explícito para Administrador | 3 SP | ≤ 5 SP, solo autorización | 4 CA y 2 escenarios (más los de permisos de cada HU) |
 | HU-013 | Entregable por separado; depende solo de datos previos (HU-001, HU-003, HU-012) | Reglas en el PRD, detalle acordado (SOL) | Beneficio explícito para Administrador | 3 SP | ≤ 8 SP, una sola acción | 8 CA y 9 escenarios |
 | HU-014 | Entregable por separado; depende solo de datos previos (HU-012) | Reglas en el PRD, detalle acordado (SOL) | Beneficio explícito para Administrador | 3 SP | ≤ 8 SP, una sola acción | 6 CA y 8 escenarios |
 | HU-015 | Entregable por separado; depende solo de datos previos (HU-003, HU-004, HU-006, HU-012) | Reglas en el PRD, detalle acordado (SOL) | Beneficio explícito para Personal de seguros | 5 SP | ≤ 8 SP, una sola acción | 9 CA y 12 escenarios |
@@ -68,13 +76,29 @@ Sistema de gestión y seguimiento de documentos en empresas aseguradoras · PRD 
 
 Las dependencias son de **datos** (por ejemplo, registrar un documento exige que existan un cliente y un tipo), no de implementación: cada historia se puede construir, probar y entregar por separado usando datos de prueba (`database/seed.sql`).
 
+<a id="division"></a>
+
+### División de historias grandes (v1.0)
+
+HU-011 y HU-012 estaban estimadas en 8 SP, el máximo de la escala, y mezclaban trabajos que se pueden entregar por separado. Se dividieron así:
+
+| Épica | Parte | Qué entrega | CA originales | Escenarios BDD | SP |
+|---|---|---|---|---|---|
+| HU-011 Generar reportes | HU-011.1 Reportes por estado | General, vigentes, próximos a vencer y vencidos (una sola consulta con filtro de estado), sin datos y rango inválido | CA-01, CA-02, CA-06 | BDD-011-01, 02, 06, 07, 08, 09 | 3 |
+| | HU-011.2 Reporte de renovaciones | Renovaciones de un período, con fechas anteriores, nuevas y usuario | CA-03 | BDD-011-03, 08 | 2 |
+| | HU-011.3 Reportes agrupados | Documentos agrupados por responsable y por cliente | CA-04, CA-05 | BDD-011-04, 05, 08 | 3 |
+| HU-012 Controlar acceso | HU-012.1 Iniciar y cerrar sesión | Inicio de sesión, usuario inactivo, cliente sin acceso, sin sesión, cierre, bloqueo, expiración y política de contraseñas | CA-01, CA-02, CA-03, CA-07, CA-08 | BDD-012-01, 02, 03, 04, 07, 08, 09, 10, 11 | 5 |
+| | HU-012.2 Autorizar por rol | Matriz RBAC en la API y en el menú; el SEG solo opera sus documentos | CA-04, CA-05, CA-06 | BDD-012-05, 06 (y los escenarios `@permisos` de cada HU) | 3 |
+
+BDD-011-08 (el SEG no genera reportes) aplica a las tres partes de HU-011. Los `.feature` no se dividieron: cada escenario lleva además la etiqueta de su parte (`@HU-011.1`, `@HU-012.2`…), así que `npx cucumber-js --tags @HU-012.1` ejecuta solo esa parte.
+
 ---
 
 <a id="hu-001"></a>
 
 ## HU-001 — Registrar Usuario
 
-> **Actualizada 2026-12-02 (PRD v0.7):** aplica SOL-05 de `docs/bdd/solucion_2.md`.
+> **Actualizada 2026-12-02 (PRD v0.7):** aplica SOL-05 de `docs/agentes/04 solucion_2.md`.
 
 ### Identificación
 
@@ -406,7 +430,7 @@ Feature: Registro de clientes
 
 ## HU-003 — Registrar Documento
 
-> **Actualizada 2026-12-02 (PRD v0.7):** aplica SOL-14 de `docs/bdd/solucion_2.md`.
+> **Actualizada 2026-12-02 (PRD v0.7):** aplica SOL-14 de `docs/agentes/04 solucion_2.md`.
 
 ### Identificación
 
@@ -750,9 +774,9 @@ Feature: Fechas de vigencia y vencimiento
 
 ## HU-005 — Consultar Documentos
 
-> **Actualizada 2026-12-01 (PRD v0.6):** aplica SOL-01 de `docs/bdd/solucion.md`.
+> **Actualizada 2026-12-01 (PRD v0.6):** aplica SOL-01 de `docs/agentes/04 solucion.md`.
 
-> **Actualizada 2026-12-02 (PRD v0.7):** aplica SOL-08 de `docs/bdd/solucion_2.md`.
+> **Actualizada 2026-12-02 (PRD v0.7):** aplica SOL-08 de `docs/agentes/04 solucion_2.md`.
 
 ### Identificación
 
@@ -1063,9 +1087,9 @@ Feature: Cálculo del estado del documento
 
 ## HU-007 — Identificar Documentos Próximos a Vencer
 
-> **Actualizada 2026-12-01 (PRD v0.6):** aplica SOL-04 de `docs/bdd/solucion.md`.
+> **Actualizada 2026-12-01 (PRD v0.6):** aplica SOL-04 de `docs/agentes/04 solucion.md`.
 
-> **Actualizada 2026-12-02 (PRD v0.7):** aplica SOL-10 de `docs/bdd/solucion_2.md`.
+> **Actualizada 2026-12-02 (PRD v0.7):** aplica SOL-10 de `docs/agentes/04 solucion_2.md`.
 
 ### Identificación
 
@@ -1251,9 +1275,9 @@ Feature: Revisión diaria de vencimientos
 
 ## HU-008 — Generar Alertas de Vencimiento
 
-> **Actualizada 2026-12-01 (PRD v0.6):** aplica SOL-02, SOL-03 de `docs/bdd/solucion.md`.
+> **Actualizada 2026-12-01 (PRD v0.6):** aplica SOL-02, SOL-03 de `docs/agentes/04 solucion.md`.
 
-> **Actualizada 2026-12-02 (PRD v0.7):** aplica SOL-09, SOL-11, SOL-12 y SOL-14 de `docs/bdd/solucion_2.md`.
+> **Actualizada 2026-12-02 (PRD v0.7):** aplica SOL-09, SOL-11, SOL-12 y SOL-14 de `docs/agentes/04 solucion_2.md`.
 
 ### Identificación
 
@@ -1434,7 +1458,7 @@ Feature: Alertas de vencimiento
 
 ## HU-009 — Registrar Renovación
 
-> **Actualizada 2026-12-02 (PRD v0.7):** aplica SOL-07 y SOL-11 de `docs/bdd/solucion_2.md`.
+> **Actualizada 2026-12-02 (PRD v0.7):** aplica SOL-07 y SOL-11 de `docs/agentes/04 solucion_2.md`.
 
 ### Identificación
 
@@ -1602,7 +1626,7 @@ Feature: Renovación de documentos
 
 ## HU-010 — Consultar Historial del Documento
 
-> **Actualizada 2026-12-01 (PRD v0.6):** aplica SOL-01 de `docs/bdd/solucion.md`.
+> **Actualizada 2026-12-01 (PRD v0.6):** aplica SOL-01 de `docs/agentes/04 solucion.md`.
 
 ### Identificación
 
@@ -1746,18 +1770,18 @@ Feature: Historial del documento
 
 ## HU-011 — Generar Reportes
 
-> **Actualizada 2026-12-02 (PRD v0.7):** aplica SOL-14 de `docs/bdd/solucion_2.md`.
+> **Actualizada 2026-12-02 (PRD v0.7):** aplica SOL-14 de `docs/agentes/04 solucion_2.md`.
 
 ### Identificación
 
 | Campo | Valor |
 |---|---|
-| ID | HU-011 |
+| ID | HU-011 (épica; se entrega en HU-011.1, HU-011.2 y HU-011.3) |
 | Título | Generar Reportes |
 | Módulo | Reportes |
 | Actor principal | Supervisor (SUPER), Administrador (ADM) |
 | Prioridad (MoSCoW) | **Could** (criticidad BAJA) |
-| Estimación | 8 SP |
+| Estimación | 8 SP en total, repartidos en sus partes (3 + 2 + 3) |
 | Dependencias | HU-002, HU-003, HU-006, HU-009 |
 | Estado | Pendiente |
 | Requisito origen | RF-11 · RNF-04 |
@@ -1770,7 +1794,7 @@ Feature: Historial del documento
 
 ### Estimación
 
-**8 SP** — Siete reportes con filtros y visualización en pantalla. La exportación a Excel/PDF queda fuera de la v1 (SOL-14).
+**8 SP** como épica — Siete reportes con filtros y visualización en pantalla. Como 8 SP es el máximo de la escala, se dividió por tipo de reporte (ver las partes al final de esta sección). La exportación a Excel/PDF queda fuera de la v1 (SOL-14).
 
 ### Dependencias
 
@@ -1902,26 +1926,80 @@ Feature: Reportes
     Then el sistema deniega el acceso
 ```
 
+<a id="hu-011-1"></a>
+
+### HU-011.1 — Reporte general y reportes por estado
+
+| Campo | Valor |
+|---|---|
+| ID | HU-011.1 (parte de HU-011) |
+| Prioridad (MoSCoW) | **Could** |
+| Estimación | 3 SP — una consulta de documentos con el estado recalculado y un filtro opcional de estado; los cuatro reportes comparten pantalla |
+| Dependencias | HU-003, HU-006 |
+| Reglas | RN-01 (general, vigentes, próximos a vencer, vencidos), RN-02, RN-03, RN-04 |
+| Criterios de aceptación | CA-01, CA-02, CA-06 y Error 1 (rango inválido) |
+| Escenarios BDD | BDD-011-01, BDD-011-02, BDD-011-06, BDD-011-07, BDD-011-08, BDD-011-09 |
+
+> **Como** Supervisor,
+> **quiero** ver el reporte general y los reportes por estado (vigentes, próximos a vencer y vencidos),
+> **para** saber cuántos documentos requieren atención y cuáles son.
+
+<a id="hu-011-2"></a>
+
+### HU-011.2 — Reporte de renovaciones
+
+| Campo | Valor |
+|---|---|
+| ID | HU-011.2 (parte de HU-011) |
+| Prioridad (MoSCoW) | **Could** |
+| Estimación | 2 SP — lectura de la tabla `renovaciones` (inmutable) filtrada por período |
+| Dependencias | HU-009 |
+| Reglas | RN-01 (renovaciones), RN-02, RN-04 |
+| Criterios de aceptación | CA-03 |
+| Escenarios BDD | BDD-011-03, BDD-011-08 |
+
+> **Como** Supervisor o Administrador,
+> **quiero** ver el reporte de renovaciones de un período,
+> **para** comprobar que los documentos se renuevan a tiempo y quién lo hizo.
+
+<a id="hu-011-3"></a>
+
+### HU-011.3 — Reportes por responsable y por cliente
+
+| Campo | Valor |
+|---|---|
+| ID | HU-011.3 (parte de HU-011) |
+| Prioridad (MoSCoW) | **Could** |
+| Estimación | 3 SP — misma consulta que HU-011.1, agrupada por responsable o por cliente con totales |
+| Dependencias | HU-002, HU-003 |
+| Reglas | RN-01 (por responsable, por cliente), RN-02, RN-03, RN-04 |
+| Criterios de aceptación | CA-04, CA-05 |
+| Escenarios BDD | BDD-011-04, BDD-011-05, BDD-011-08 |
+
+> **Como** Supervisor,
+> **quiero** ver los documentos agrupados por responsable y por cliente,
+> **para** repartir la carga de trabajo del personal y atender a cada cliente.
+
 ---
 
 <a id="hu-012"></a>
 
 ## HU-012 — Controlar Acceso por Rol
 
-> **Actualizada 2026-12-01 (PRD v0.6):** aplica SOL-01 de `docs/bdd/solucion.md`.
+> **Actualizada 2026-12-01 (PRD v0.6):** aplica SOL-01 de `docs/agentes/04 solucion.md`.
 
-> **Actualizada 2026-12-02 (PRD v0.7):** aplica SOL-05 de `docs/bdd/solucion_2.md`.
+> **Actualizada 2026-12-02 (PRD v0.7):** aplica SOL-05 de `docs/agentes/04 solucion_2.md`.
 
 ### Identificación
 
 | Campo | Valor |
 |---|---|
-| ID | HU-012 |
+| ID | HU-012 (épica; se entrega en HU-012.1 y HU-012.2) |
 | Título | Controlar Acceso por Rol |
 | Módulo | Seguridad y acceso |
 | Actor principal | Sistema (usuarios: ADM, SEG, SUPER) |
 | Prioridad (MoSCoW) | **Must** (criticidad CRÍTICA) |
-| Estimación | 8 SP |
+| Estimación | 8 SP en total, repartidos en sus partes (5 + 3) |
 | Dependencias | HU-001 |
 | Estado | Pendiente |
 | Requisito origen | RF-12 · RNF-02 · RNF-04 |
@@ -1934,7 +2012,7 @@ Feature: Reportes
 
 ### Estimación
 
-**8 SP** — Inicio y cierre de sesión, protección de la API REST interna y de las pantallas de Quasar, y matriz de permisos que afecta a todos los módulos, incluida la restricción "solo documentos asignados" para SEG.
+**8 SP** como épica — Inicio y cierre de sesión, protección de la API REST interna y de las pantallas de Quasar, y matriz de permisos que afecta a todos los módulos, incluida la restricción "solo documentos asignados" para SEG. Se dividió en autenticación (HU-012.1) y autorización (HU-012.2); ver las partes al final de esta sección.
 
 ### Dependencias
 
@@ -2083,15 +2161,51 @@ Feature: Control de acceso por rol
     And el documento no cambia
 ```
 
+<a id="hu-012-1"></a>
+
+### HU-012.1 — Iniciar y cerrar sesión
+
+| Campo | Valor |
+|---|---|
+| ID | HU-012.1 (parte de HU-012) |
+| Prioridad (MoSCoW) | **Must** |
+| Estimación | 5 SP — inicio y cierre de sesión con token Sanctum, usuario inactivo, mensaje genérico, bloqueo tras 5 intentos, expiración a las 8 horas y política de contraseñas |
+| Dependencias | HU-001 |
+| Reglas | RN-01, RN-02, RN-05, RN-06 |
+| Criterios de aceptación | CA-01 (acceso), CA-02, CA-03, CA-07, CA-08 |
+| Escenarios BDD | BDD-012-01, BDD-012-02, BDD-012-03, BDD-012-04, BDD-012-07, BDD-012-08, BDD-012-09, BDD-012-10, BDD-012-11 |
+
+> **Como** usuario del personal (ADM, SEG o SUPER),
+> **quiero** iniciar y cerrar sesión con mi correo y una contraseña segura,
+> **para** que nadie más use el sistema en mi nombre.
+
+<a id="hu-012-2"></a>
+
+### HU-012.2 — Autorizar las operaciones según el rol
+
+| Campo | Valor |
+|---|---|
+| ID | HU-012.2 (parte de HU-012) |
+| Prioridad (MoSCoW) | **Must** |
+| Estimación | 3 SP — middleware `rol`, `DocumentoPolicy` y menú según el rol; cada HU verifica sus propias filas de la matriz |
+| Dependencias | HU-012.1 |
+| Reglas | RN-03, RN-04 |
+| Criterios de aceptación | CA-01 (menú del rol), CA-04, CA-05, CA-06 |
+| Escenarios BDD | BDD-012-05, BDD-012-06; además los escenarios `@permisos` de cada HU (p. ej. BDD-003-12, BDD-009-07, BDD-009-09) |
+
+> **Como** Administrador,
+> **quiero** que el sistema solo permita a cada rol las funciones de la matriz RBAC, también al llamar a la API directamente,
+> **para** evitar operaciones no autorizadas sobre los documentos y los datos de los clientes.
+
 ---
 
 <a id="hu-013"></a>
 
 ## HU-013 — Reasignar Responsable de Documento
 
-> **Actualizada 2026-12-01 (PRD v0.6):** aplica SOL-01, SOL-02 de `docs/bdd/solucion.md`.
+> **Actualizada 2026-12-01 (PRD v0.6):** aplica SOL-01, SOL-02 de `docs/agentes/04 solucion.md`.
 
-> **Actualizada 2026-12-02 (PRD v0.7):** aplica SOL-12 y SOL-13 de `docs/bdd/solucion_2.md`.
+> **Actualizada 2026-12-02 (PRD v0.7):** aplica SOL-12 y SOL-13 de `docs/agentes/04 solucion_2.md`.
 
 ### Identificación
 
@@ -2408,9 +2522,9 @@ Feature: Gestión de tipos de documento
 
 ## HU-015 — Modificar Documento
 
-> **Actualizada 2026-12-01 (PRD v0.6):** aplica SOL-03 de `docs/bdd/solucion.md`.
+> **Actualizada 2026-12-01 (PRD v0.6):** aplica SOL-03 de `docs/agentes/04 solucion.md`.
 
-> **Actualizada 2026-12-02 (PRD v0.7):** aplica SOL-14 de `docs/bdd/solucion_2.md`.
+> **Actualizada 2026-12-02 (PRD v0.7):** aplica SOL-14 de `docs/agentes/04 solucion_2.md`.
 
 ### Identificación
 
@@ -2581,9 +2695,9 @@ Feature: Modificación de documentos
 
 ## HU-016 — Editar y Desactivar Usuarios y Clientes
 
-> **Actualizada 2026-12-01 (PRD v0.6):** aplica SOL-02 de `docs/bdd/solucion.md`.
+> **Actualizada 2026-12-01 (PRD v0.6):** aplica SOL-02 de `docs/agentes/04 solucion.md`.
 
-> **Actualizada 2026-12-02 (PRD v0.7):** aplica SOL-05, SOL-06 y SOL-09 de `docs/bdd/solucion_2.md`.
+> **Actualizada 2026-12-02 (PRD v0.7):** aplica SOL-05, SOL-06 y SOL-09 de `docs/agentes/04 solucion_2.md`.
 
 ### Identificación
 
@@ -2752,7 +2866,7 @@ Feature: Edición y desactivación de usuarios y clientes
 
 ## HU-017 — Digitalizar Documentos
 
-> **Agregada 2026-12-02 (PRD v0.9):** pedido del docente; aplica SOL-16 de `docs/bdd/solucion_2.md`.
+> **Agregada 2026-12-02 (PRD v0.9):** pedido del docente; aplica SOL-16 de `docs/agentes/04 solucion_2.md`.
 
 ### Identificación
 

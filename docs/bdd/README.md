@@ -13,7 +13,7 @@ Transformar el PRD, las historias de usuario y el modelo de datos en especificac
 | Fuente | Ruta | Versión / estado |
 |---|---|---|
 | PRD | `docs/PRD.md` | v0.6 — APROBADO (2026-12-01; incluye SOL-01 a SOL-04) |
-| Decisiones funcionales | `docs/bdd/solucion.md` | SOL-01 a SOL-04 (2026-12-01) |
+| Decisiones funcionales | `docs/agentes/04 solucion.md` | SOL-01 a SOL-04 (2026-12-01) |
 | Diccionario de datos | `ER BD/docs/modelo-er/diccionario-datos.md` | Creado el 2026-12-01 a partir de `database/schema.sql` |
 | Historias de usuario | `docs/historias-usuario.md` (HU-001 … HU-016) | Estado declarado en cada HU: "Pendiente"; HU-005, 007, 008, 010, 012, 013, 015 y 016 actualizadas por SOL-01…04 |
 | Modelo entidad-relación | `ER BD/docs/modelo-er/diagrama-er.png` | Actualizado a PRD v0.6 (alertas: estado, updated_at, UQ parcial) |
@@ -47,11 +47,10 @@ Desde la v0.8 la especificación sigue la estructura del repositorio exigida por
     ├── MATRIZ_TRAZABILIDAD_BDD.md ← requisito ↔ HU ↔ regla ↔ escenario (detalle)
     ├── CASOS_PRUEBA_BDD.md        ← un caso de prueba por escenario
     ├── HALLAZGOS_BDD.md           ← ambigüedades, vacíos y preguntas
-    ├── HISTORIAL_CAMBIOS_BDD.md   ← registro de cambios
-    └── solucion.md, solucion_2.md ← decisiones SOL-01 a SOL-15
+    └── HISTORIAL_CAMBIOS_BDD.md   ← registro de cambios (incluye el resumen de SOL-01 a SOL-16)
 ```
 
-Las carpetas siguen el campo **Módulo** de cada HU. El agente y el material de referencia están en `docs/agentes/`.
+Las carpetas siguen el campo **Módulo** de cada HU. El agente, el material de referencia y las notas de sesión con la IA que originaron las decisiones SOL (`04 solucion.md`, `04 solucion_2.md`) están en `docs/agentes/`.
 
 ## Convenciones
 
@@ -62,7 +61,7 @@ Las carpetas siguen el campo **Módulo** de cada HU. El agente y el material de 
   - de tipo: `@positivo`, `@negativo`, `@limite`, `@alternativo`, `@permisos`, `@seguridad`, `@integridad`, `@idempotencia`, `@robustez`;
   - de prioridad: `@prioridad-critica/alta/media/baja` (heredada de la prioridad de la HU y ajustada según el riesgo);
   - de estado: `@propuesta` y `@pendiente` (comportamiento no aprobado: **no se ejecuta**);
-  - de decisión: `@SOL-01` … `@SOL-04` (escenarios definidos o modificados por `solucion.md`).
+  - de decisión: `@SOL-01` … `@SOL-04` (escenarios definidos o modificados por `docs/agentes/04 solucion.md`).
 - **Fechas:** formato `dd/mm/aaaa`, como en las HU. Los escenarios con fechas fijan "hoy es 01/12/2026" para que el cálculo de días sea determinista.
 - **Datos de prueba:** usuarios, clientes y documentos ficticios definidos en los `Antecedentes`. No forman parte de `database/schema.sql`.
 - **Comportamiento compartido:** cuando varias HU describen el mismo comportamiento, se escribe un solo escenario y la matriz lo referencia. Por ejemplo, el nuevo ciclo de alertas tras una renovación está en `BDD-008-04` y cubre HU-007 CA-07, HU-008 CA-04 y HU-009 CA-04.
@@ -81,21 +80,32 @@ BDD_DB=otra_base npm run bdd   # otra base de pruebas
 
 `features/support/world.js` levanta la API en `http://127.0.0.1:8001` con esa base y `features/support/fixture.php` prepara los datos de los `Antecedentes`.
 
-**Estado (2026-12-02):**
+**Estado (2026-12-08):**
 
 1. **Sintaxis con el parser oficial:** realizada. `npm run bdd:verificar` analiza los 153 escenarios (209 ejecuciones al expandir los `Ejemplos`) sin errores.
-2. **Definiciones de pasos:** implementadas para el inicio de sesión de HU-012 (BDD-012-01 a BDD-012-04: 5 ejecuciones, 18 pasos) y para la digitalización de HU-017 (BDD-017-01 a BDD-017-08: 14 ejecuciones, 77 pasos); todos pasan contra la API (`npm run bdd:login`, `npm run bdd:digitalizacion`). El resto de los pasos aún no tiene definición: Cucumber los informa como *undefined* y genera el esqueleto de código para implementarlos.
+2. **Definiciones de pasos:** implementadas y en verde contra la API real para 6 historias (68 ejecuciones, 404 pasos):
+
+   | Historia | Comando | Ejecuciones | Pasos |
+   |---|---|---|---|
+   | HU-003 Registrar documento | `npm run bdd:must` | 13 | 106 |
+   | HU-006 Calcular el estado | `npm run bdd:must` | 9 | 42 |
+   | HU-008 Generar alertas | `npm run bdd:must` | 12 | 65 |
+   | HU-009 Registrar renovación | `npm run bdd:must` | 15 | 96 |
+   | HU-012 Inicio de sesión (BDD-012-01 a 04) | `npm run bdd:login` | 5 | 18 |
+   | HU-017 Digitalizar documentos | `npm run bdd:digitalizacion` | 14 | 77 |
+
+   Los pasos están en `features/step_definitions/` (`comunes`, `documentos`, `alertas`, `seguridad`, `digitalizacion`). "Dado que hoy es 01/12/2026" fija la fecha de la API y de la revisión diaria mediante `BDD_RELOJ` (solo en `APP_ENV=testing`). El resto de los `.feature` aún no tiene pasos: Cucumber los informa como *undefined* y genera el esqueleto de código.
 3. **Cobertura del comportamiento:** cada escenario está verificado además por pruebas PHPUnit del backend (`BACKEND/tests`, 85 pruebas), vinculadas en `HISTORIAL_CAMBIOS_BDD.md`.
 
 ## Estado de los artefactos
 
 | Artefacto | Estado |
 |---|---|
-| 17 archivos `.feature` (153 escenarios) | ACTUALIZADO · sintaxis validada con Cucumber · pasos de inicio de sesión implementados |
+| 17 archivos `.feature` (153 escenarios) | ACTUALIZADO · sintaxis validada con Cucumber · pasos de HU-003, 006, 008, 009, 012 (inicio de sesión) y 017 implementados |
 | BDD_GHERKIN.md | ACTUALIZADO |
 | MATRIZ_TRAZABILIDAD_BDD.md | ACTUALIZADO |
 | CASOS_PRUEBA_BDD.md | ACTUALIZADO (regenerado desde los `.feature`) |
 | HALLAZGOS_BDD.md | ACTUALIZADO (decisiones y nuevas inconsistencias) |
 | HISTORIAL_CAMBIOS_BDD.md | ACTUALIZADO |
-| Definiciones de pasos | PENDIENTE |
-| Ejecución de pruebas | NO EJECUTADO |
+| Definiciones de pasos | PARCIAL: 6 historias, incluidas las *Must* centrales |
+| Ejecución de pruebas | EJECUTADO: 68 ejecuciones, todas pasan (2026-12-08) |

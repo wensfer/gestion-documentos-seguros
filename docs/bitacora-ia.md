@@ -2,7 +2,7 @@
 
 **Proyecto:** Gestión y seguimiento de documentos en empresas aseguradoras
 **Integrante:** Wendy Fernandez
-**Período:** 2026-11-20 – 2026-12-02
+**Período:** 2026-11-20 – 2026-12-08
 
 ## 1. Herramientas de IA usadas
 
@@ -22,9 +22,10 @@ Los agentes son instrucciones de sistema reutilizables escritas para el proyecto
 | Historias de usuario (`docs/historias-usuario.md`) | `docs/agentes/02 agente_historia_usuario.md` — rol de analista funcional, Product Owner y QA | PRD aprobado | HU-001 a HU-016 con criterios de aceptación, estimación y Gherkin inicial |
 | Modelo ER y base de datos (`docs/modelo-er/`, `database/schema.sql`) | `docs/agentes/03 agente_modelo_ER_BD.md` + reglas específicas `03 reglas_agente_ER_BD.md` | PRD y HU | Diagrama, diccionario de datos y DDL para PostgreSQL |
 | BDD (`features/`, `docs/bdd/`) | `docs/agentes/04 agente_BDD.md` (v2.0) + material `04 Cucumber.pdf` | PRD, HU y modelo de datos | 16 `.feature`, matriz, casos de prueba y **hallazgos** (`HALLAZGOS_BDD.md`) |
-| Cierre de hallazgos | Prompts en Claude Code: "tienes todo lo necesario para realizar los módulos", "soluciona lo faltante" | Hallazgos H-xx y N-xx | Decisiones SOL-01 a SOL-15 (`docs/bdd/solucion.md`, `solucion_2.md`), PRD v0.7 |
+| Cierre de hallazgos | Prompts en Claude Code: "tienes todo lo necesario para realizar los módulos", "soluciona lo faltante" | Hallazgos H-xx y N-xx | Decisiones SOL-01 a SOL-15 (notas de sesión, hoy en `docs/agentes/04 solucion.md` y `04 solucion_2.md`), PRD v0.7 |
 | Digitalización de documentos (pedido del docente) | Prompt: "el docente me pidió que implemente la subida de documentos… digitalizar los documentos y tenerlo como respaldo" | Pedido del docente | RF-17, RN-14, HU-017, SOL-16, tabla `archivos_documento`, API, pantalla, 7 pruebas PHPUnit y 8 escenarios BDD ejecutables |
 | Adecuación al Segundo Parcial | Prompt: "revisa la documentación 05A segundo parcial.pdf" → "avanza con todo" | Enunciado del parcial | Estructura `docs/` `database/` `features/`, RF/RNF, MoSCoW, INVEST, `seed.sql`, `diagrama-er.mmd`, Cucumber.js, trazabilidad, esta bitácora |
+| Correcciones de la revisión del Segundo Parcial (2026-12-08) | Prompt: "revisa el documento WENDY mejoras.md y sigue los pasos que se recomienda para mejorar el sistema" | Revisión del docente (`WENDY - mejoras.md`) | Pasos de Cucumber para HU-003, HU-006, HU-008 y HU-009 con fecha fija de prueba (`BDD_RELOJ`); división de HU-011 y HU-012; `docs/RESUMEN_DEFENSA.md`; notas SOL movidas a `docs/agentes/`; medición de RNF-03 (PRD v1.0, `/up` con base de datos y aviso de la revisión diaria) |
 
 ## 3. Errores y deficiencias de la IA, y cómo se corrigieron
 

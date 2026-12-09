@@ -1,9 +1,9 @@
 # PRD - Gestión y seguimiento de documentos en empresas aseguradoras
 
-**Versión:** v0.9 - Digitalización de documentos (RF-17), pedida por el docente
-**Estado:** APROBADO (2026-12-02) — definiciones SOL-05 a SOL-15 aprobadas por el estudiante
-**Fecha:** 2026-12-02
-**Versión anterior:** v0.8 (2026-12-02)
+**Versión:** v1.0 - Medición de RNF-03 y correcciones de la revisión del Segundo Parcial
+**Estado:** APROBADO (2026-12-02) — definiciones SOL-05 a SOL-16 aprobadas por el estudiante; v1.0 solo agrega cómo se verifica RNF-03 (sección 7.3)
+**Fecha:** 2026-12-08
+**Versión anterior:** v0.9 (2026-12-02)
 
 > **Convención de fuentes** (según AGENT_PRD):
 > - **Definido:** información confirmada por el estudiante (levantamiento, v0.4 o `arreglo.md`).
@@ -46,8 +46,8 @@ Documento de especificación de requisitos del sistema de gestión y seguimiento
 ### 1.4 Referencias
 - Levantamiento inicial de información (estudiante).
 - `arreglo.md` — observaciones y correcciones al PRD v0.4.
-- `docs/bdd/solucion.md` — definiciones funcionales SOL-01 a SOL-04 que resuelven los hallazgos BDD (2026-12-01).
-- `docs/bdd/solucion_2.md` — definiciones SOL-05 a SOL-15 que cierran los hallazgos restantes (2026-12-02).
+- `docs/agentes/04 solucion.md` — definiciones funcionales SOL-01 a SOL-04 que resuelven los hallazgos BDD (2026-12-01).
+- `docs/agentes/04 solucion_2.md` — definiciones SOL-05 a SOL-15 que cierran los hallazgos restantes (2026-12-02).
 - ISO/IEC/IEEE 29148 — Requirements engineering.
 - ISO/IEC 25010 — Quality requirements.
 
@@ -280,7 +280,7 @@ Formato: **RNF-XX** (antes `NFR-00X`; NFR-002 = RNF-02).
 |----|-----------|-----------|-------|---------------|
 | RNF-01 | Las consultas de documentos con filtros, el detalle y el historial deberán responder en menos de 2 segundos con hasta 10 000 documentos y 20 usuarios simultáneos; la revisión diaria deberá terminar en menos de 5 minutos | Performance | IMPORTANTE | Índices sobre `fecha_vencimiento`, `estado`, `responsable_id` y `cliente_id` (`database/schema.sql`); paginación de 25 registros |
 | RNF-02 | El sistema deberá implementar control de acceso por rol (RBAC) tanto en el frontend como en la API REST interna | Security | CRÍTICA | Una operación no permitida debe rechazarse en la API aunque se invoque directamente |
-| RNF-03 | El sistema deberá estar disponible en horario laboral (lunes a sábado, 08:00–20:00) con una disponibilidad mensual ≥ 99 %; la revisión diaria de vencimientos se ejecutará todos los días aunque nadie inicie sesión, y la base de datos tendrá una copia de seguridad diaria | Availability | IMPORTANTE | Tarea programada a la 01:00 (RN-06); si una ejecución falla, la siguiente recupera el umbral más urgente (SOL-04) |
+| RNF-03 | El sistema deberá estar disponible en horario laboral (lunes a sábado, 08:00–20:00) con una disponibilidad mensual ≥ 99 %; la revisión diaria de vencimientos se ejecutará todos los días aunque nadie inicie sesión, y la base de datos tendrá una copia de seguridad diaria | Availability | IMPORTANTE | Tarea programada a la 01:00 (RN-06); si una ejecución falla, la siguiente recupera el umbral más urgente (SOL-04). **Se mide con Uptime Kuma** sobre `GET /up` cada minuto, más un aviso de la revisión diaria y del respaldo (ver 7.3) |
 | RNF-04 | El sistema deberá cumplir con normas de privacidad y protección de datos de clientes | Legal/Regulatory | CRÍTICA | Datos de clientes visibles solo para personal autorizado; contraseñas almacenadas cifradas (hash); política de contraseñas y sesión (RN-13) |
 | RNF-05 | La interfaz deberá ser accesible para usuarios con conocimientos básicos de tecnología | Usability | IMPORTANTE | Interfaz con componentes de Quasar Framework |
 | RNF-06 | Los datos de vigencia y vencimiento deberán ser consistentes y sin duplicidades | Data Integrity | CRÍTICA | Validación en registro, modificación y renovación (RN-09) |
@@ -476,7 +476,8 @@ Entorno nacional en español: interfaz y mensajes en español, fechas mostradas 
 | RF-01 a RF-12 | ✓ | ✓ | ✓ | ✓ |
 | RF-13 a RF-17 | ✓ | ✓ | ✓ | ✓ |
 | RNF-02, RNF-06, RNF-08 | ✓ | ✓ | — | ✓ |
-| RNF-01, RNF-03 | ✓ | Prueba de carga y monitoreo en el servidor | — | ✓ |
+| RNF-01 | ✓ | Prueba de carga en el servidor | — | ✓ |
+| RNF-03 | ✓ | Monitoreo continuo con Uptime Kuma (7.3) | ✓ | ✓ |
 | RNF-04, RNF-05, RNF-07 | ✓ | Por definir | ✓ | ✓ |
 
 ### 7.2 Criterios de aceptación
@@ -499,6 +500,26 @@ Formato: **DADO QUE... CUANDO... ENTONCES...**
 - **RF-15:** DADO QUE un usuario SEG es responsable de un documento, CUANDO modifica sus datos con valores válidos, ENTONCES el sistema guarda los cambios, recalcula el estado si cambió la fecha y registra la modificación en el historial; si cambió la fecha de vencimiento, invalida las alertas pendientes que ya no corresponden y reinicia la programación de alertas, y si se guarda la misma fecha no reinicia las alertas.
 - **RF-16:** DADO QUE el administrador desactiva un usuario SEG, CUANDO ese usuario intenta iniciar sesión, ENTONCES el acceso es denegado y no puede ser asignado como responsable. DADO QUE un usuario SEG tiene documentos asignados, CUANDO el administrador intenta desactivarlo, ENTONCES el sistema no completa la desactivación hasta que sus documentos se reasignen.
 - **RF-17:** DADO QUE un SEG es responsable de un documento, CUANDO sube un PDF de 2 MB, ENTONCES la copia queda asociada al documento con su huella SHA-256, el historial registra "Digitalización" y el Supervisor puede descargarla. DADO QUE se sube un archivo de otro formato o de más de 10 MB, ENTONCES se rechaza. DADO QUE el archivo ya fue subido al mismo documento, ENTONCES se rechaza como duplicado.
+
+### 7.3 Cómo se mide RNF-03 (disponibilidad)
+
+RNF-03 tiene tres partes y cada una se mide por separado. La herramienta es **Uptime Kuma**: un monitor de código abierto y gratuito que se instala en un equipo distinto del servidor del sistema (si se instala en el mismo, no detecta cuando el servidor se apaga).
+
+| Parte de RNF-03 | Qué se mide | Monitor en Uptime Kuma | Meta |
+|---|---|---|---|
+| Disponibilidad en horario laboral | Que la API responda `200` en `GET /up` (endpoint de salud de Laravel). `/up` también consulta PostgreSQL (`AppServiceProvider`): si la base no responde, devuelve `500` y cuenta como caída | Monitor **HTTP(s)** cada 60 s, con tiempo de espera de 10 s; ventana de mantenimiento fuera de lunes a sábado 08:00–20:00 para que solo cuente el horario laboral | ≥ 99 % al mes |
+| Revisión diaria aunque nadie inicie sesión | Que `documentos:revisar-vencimientos` termine bien cada día | Monitor **Push** (latido): el programador de Laravel avisa a la URL del monitor al terminar con éxito (`pingOnSuccessIf` en `routes/console.php`, variable `MONITOR_REVISION_URL`). Si no llega el aviso en 25 horas, el monitor alerta | 100 % de los días |
+| Copia de seguridad diaria | Que el respaldo de la base (`pg_dump`) y de la carpeta de copias digitales termine bien | Otro monitor **Push**: el script de respaldo llama a su URL solo si `pg_dump` terminó sin error | 100 % de los días |
+
+**Cálculo de la disponibilidad mensual:**
+
+```
+disponibilidad = minutos con respuesta 200 en horario laboral / minutos de horario laboral del mes × 100
+```
+
+Un mes tiene unos 26 días hábiles de lunes a sábado × 12 horas = **312 horas (18 720 minutos)**. El 99 % permite como máximo **187 minutos (unas 3 horas)** de caída al mes en horario laboral. Uptime Kuma muestra el porcentaje y la lista de caídas; a fin de mes se anota el valor en el informe de operación. Si baja del 99 %, se revisa la causa de cada caída registrada.
+
+**Por qué así:** el monitor está fuera del servidor y mide lo que ve el usuario (la API responde y la base contesta), no solo que el proceso esté encendido. Los dos monitores Push convierten "algo que no pasó" (la revisión o el respaldo no corrieron) en una alerta visible, que de otro modo nadie notaría hasta que falte una alerta de vencimiento.
 
 ---
 ## 8. APÉNDICES
@@ -640,7 +661,7 @@ Identificadores RF-01 a RF-12 y NFR existentes: **conservados sin renumerar**.
 
 ### 12.1 Control de cambios (v0.5 → v0.6)
 
-Origen: `docs/bdd/solucion.md` (definiciones del estudiante, 2026-12-01), que resuelve los hallazgos H-01, H-02, H-03 y H-07 de `BDD/HALLAZGOS_BDD.md`.
+Origen: `docs/agentes/04 solucion.md` (definiciones del estudiante, 2026-12-01), que resuelve los hallazgos H-01, H-02, H-03 y H-07 de `BDD/HALLAZGOS_BDD.md`.
 
 | # | Decisión | Sección | Cambio |
 |---|---|---|---|
@@ -655,7 +676,7 @@ Identificadores existentes conservados; se añade RN-12.
 
 ### 12.2 Control de cambios (v0.6 → v0.7)
 
-Origen: `docs/bdd/solucion_2.md` (aprobado por el estudiante, 2026-12-02), que cierra los hallazgos H-04 a H-06, H-09, H-10, H-12, H-15 y N-01 a N-05.
+Origen: `docs/agentes/04 solucion_2.md` (aprobado por el estudiante, 2026-12-02), que cierra los hallazgos H-04 a H-06, H-09, H-10, H-12, H-15 y N-01 a N-05.
 
 | # | Decisión | Sección | Cambio |
 |---|---|---|---|
@@ -689,7 +710,7 @@ Origen: requisitos del documento *05A Segundo Parcial* (estructura del repositor
 
 ### 12.4 Control de cambios (v0.8 → v0.9)
 
-Origen: pedido del docente en la revisión del 2026-12-02: además de las alertas, el sistema debe permitir digitalizar los documentos y conservarlos como respaldo. Decisión registrada como SOL-16 (`docs/bdd/solucion_2.md`).
+Origen: pedido del docente en la revisión del 2026-12-02: además de las alertas, el sistema debe permitir digitalizar los documentos y conservarlos como respaldo. Decisión registrada como SOL-16 (`docs/agentes/04 solucion_2.md`).
 
 | # | Cambio | Sección |
 |---|---|---|
@@ -700,5 +721,16 @@ Origen: pedido del docente en la revisión del 2026-12-02: además de las alerta
 | 5 | Nuevo evento "Digitalización" en el historial | 6.4.7 |
 | 6 | Objetivo OBJ-07 con métrica de respaldo digital | 1.6 |
 
-**PRD v0.9 — ESTADO: APROBADO (2026-12-02)**
-Historias de usuario: HU-001 a HU-016 en `docs/historias-usuario.md`. Trazabilidad: `docs/trazabilidad.md`.
+### 12.5 Control de cambios (v0.9 → v1.0)
+
+Origen: revisión del Segundo Parcial (2026-12-08). No cambia ningún requisito; agrega cómo se verifica RNF-03.
+
+| # | Cambio | Sección |
+|---|---|---|
+| 1 | RNF-03: herramienta (Uptime Kuma), monitores, meta y fórmula de la disponibilidad mensual | 4, 7.1, 7.3 |
+| 2 | `GET /up` comprueba también PostgreSQL; la revisión diaria avisa al monitor al terminar (`MONITOR_REVISION_URL`) | 7.3 |
+| 3 | Las notas de decisiones SOL-01 a SOL-16 se movieron de `docs/bdd/` a `docs/agentes/` (ver `docs/bdd/HISTORIAL_CAMBIOS_BDD.md`) | 12.1 a 12.4 |
+| 4 | HU-011 y HU-012 (8 SP) se dividieron en partes de 2 a 5 SP en `docs/historias-usuario.md`; los requisitos RF-11 y RF-12 no cambian | — |
+
+**PRD v1.0 — ESTADO: APROBADO (2026-12-08)**
+Historias de usuario: HU-001 a HU-017 en `docs/historias-usuario.md` (HU-011 y HU-012 divididas). Trazabilidad: `docs/trazabilidad.md`.

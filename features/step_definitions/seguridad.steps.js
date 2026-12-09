@@ -1,16 +1,16 @@
 // Pasos de HU-012 (inicio de sesión) ejecutados contra la API real.
-// Los demás pasos de los .feature aún no tienen definición: Cucumber los informa
-// como "undefined" y sugiere el código a implementar (snippets).
+// Los pasos de HU-003, HU-006, HU-008 y HU-009 están en documentos.steps.js y
+// alertas.steps.js. Los demás .feature aún no tienen definición: Cucumber los
+// informa como "undefined" y sugiere el código a implementar (snippets).
 const { Given, When, Then } = require('@cucumber/cucumber');
 const assert = require('node:assert/strict');
 
 const ROLES = { ADM: 'Administrador', SEG: 'Personal de seguros', SUPER: 'Supervisor' };
 
-Given('que existen los usuarios:', function (tabla) {
-  this.prepararBase();
-  this.fixture('usuarios', tabla.hashes());
-  this.contrasenas = Object.fromEntries(tabla.hashes().map((u) => [u.correo, u['contraseña']]));
-  this.correos = Object.fromEntries(tabla.hashes().map((u) => [u.nombre, u.correo]));
+// La tabla puede traer correo y contraseña (HU-012, HU-017) o solo nombre, rol y
+// estado (HU-003): en ese caso se usa nombre.apellido@bdd.test y la clave por defecto.
+Given(/^(?:que )?existen los usuarios:$/, function (tabla) {
+  this.crearUsuarios(tabla.hashes());
 });
 
 Given('que existe el cliente {string} con correo {string}', function (nombre, correo) {

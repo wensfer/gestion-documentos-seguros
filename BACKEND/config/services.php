@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    // RNF-03: monitor de disponibilidad (Uptime Kuma). La revisión diaria avisa a
+    // este "push monitor" cuando termina bien; si no llega el aviso en 25 horas,
+    // el monitor alerta de que la revisión no se ejecutó. Vacío = sin aviso.
+    'monitor' => [
+        'revision_diaria_url' => env('MONITOR_REVISION_URL'),
+    ],
+
 ];

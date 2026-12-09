@@ -8,7 +8,7 @@
 --        psql -d gestion_documentos -f database/schema.sql
 --        psql -d gestion_documentos -f database/seed.sql
 -- Fuentes: PRD v0.9 (aprobado 2026-12-02; incluye SOL-01 a SOL-15 de
---          docs/bdd/solucion.md y solucion_2.md), HU-001 a HU-016,
+--          docs/agentes/04 solucion.md y 04 solucion_2.md), HU-001 a HU-016,
 --          04 reglas_agente_ER_BD.md
 -- =============================================================================
 --

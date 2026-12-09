@@ -22,8 +22,9 @@ Sistema web que centraliza los documentos de seguros (pólizas, certificados, do
 │   │   ├── diagrama-er.mmd      ← fuente Mermaid (notación Crow's Foot)
 │   │   ├── diagrama-er.svg
 │   │   └── diccionario-datos.md ← campos, tipos, nulabilidad, restricciones, normalización e índices
-│   ├── bdd/                     ← matriz detallada, casos de prueba, hallazgos y decisiones SOL-01…SOL-15
-│   └── agentes/                 ← levantamiento inicial y agentes de IA usados en cada etapa
+│   ├── bdd/                     ← matriz detallada, casos de prueba, hallazgos e historial de decisiones SOL-01…SOL-16
+│   ├── agentes/                 ← levantamiento inicial, agentes de IA de cada etapa y notas de sesión (SOL)
+│   └── RESUMEN_DEFENSA.md       ← una hoja resumen por artefacto para la defensa
 ├── database/
 │   ├── schema.sql               ← DDL completo (PostgreSQL 18)
 │   └── seed.sql                 ← datos de prueba realistas
@@ -83,6 +84,7 @@ npm install
 npm run bdd:verificar        # analiza los 153 escenarios con el parser de Gherkin (dry-run)
 npm run bdd:login            # inicio de sesión (HU-012) contra la API real
 npm run bdd:digitalizacion   # digitalización de documentos (HU-017) contra la API real
+npm run bdd:must             # historias Must centrales: registro (HU-003), estado (HU-006), alertas (HU-008) y renovación (HU-009)
 npm run bdd             # todos; los pasos sin definición se informan como "undefined"
 ```
 
