@@ -5,7 +5,7 @@ Sistema de gestión y seguimiento de documentos en empresas aseguradoras · PRD 
 ## Convenciones
 
 - **Formato:** *Como [rol], quiero [acción], para [beneficio]*.
-- **Identificador:** `HU-001` … `HU-017`; cada historia indica el requisito que cubre (`RF-xx`, `RNF-xx`). Una historia dividida conserva su ID como **épica** y sus partes usan `HU-011.1`, `HU-011.2`… para no romper la trazabilidad con el PRD y los `.feature`.
+- **Identificador:** `HU-001` … `HU-019`; cada historia indica el requisito que cubre (`RF-xx`, `RNF-xx`). Una historia dividida conserva su ID como **épica** y sus partes usan `HU-011.1`, `HU-011.2`… para no romper la trazabilidad con el PRD y los `.feature`.
 - **Prioridad MoSCoW:** se deriva de la criticidad asignada en el levantamiento: CRÍTICA → **Must**, ALTA → **Should**, BAJA → **Could**. Lo que queda fuera de la v1 se lista como **Won't**.
 - **Estimación:** puntos de historia (SP) en escala Fibonacci (1, 2, 3, 5, 8). Desde la v1.0 ninguna historia supera 5 SP: HU-011 y HU-012, que estaban en 8 SP (el máximo), se dividieron (ver [División de historias grandes](#division)).
 - **Criterios de aceptación:** cada historia tiene criterios `CA-xx` verificables y su archivo `.feature` en `features/`.
@@ -18,7 +18,7 @@ Sistema de gestión y seguimiento de documentos en empresas aseguradoras · PRD 
 | [HU-002](#hu-002) | Como Administrador, quiero registrar a los clientes de la aseguradora, sean personas naturales o jurídicas, para asociarles sus documentos de seguros y encontrarlos después en consultas y reportes. | RF-02 · RNF-04 | **Must** | 3 | 7 | `features/clientes/HU-002-registrar-cliente.feature` (8) |
 | [HU-003](#hu-003) | Como Personal de seguros, quiero registrar los documentos de seguros de cada cliente, para tenerlos centralizados, con un responsable y un estado que me permita darles seguimiento. | RF-03 · RNF-06 | **Must** | 5 | 10 | `features/documentos/HU-003-registrar-documento.feature` (12) |
 | [HU-004](#hu-004) | Como Personal de seguros, quiero registrar la fecha de inicio de vigencia y la fecha de vencimiento de cada documento, para saber hasta cuándo es válido y que el sistema me avise antes de que venza. | RF-04 · RNF-06 | **Must** | 3 | 6 | `features/documentos/HU-004-registrar-fechas-vigencia-vencimiento.feature` (5) |
-| [HU-005](#hu-005) | Como usuario autorizado (Personal de seguros, Supervisor o Administrador), quiero buscar documentos filtrando por tipo, estado, fechas, cliente y responsable, para encontrar rápidamente los documentos que debo revisar o gestionar. | RF-05 · RNF-02 | **Should** | 5 | 8 | `features/consultas/HU-005-consultar-documentos.feature` (11) |
+| [HU-005](#hu-005) | Como usuario autorizado (Personal de seguros, Supervisor o Administrador), quiero buscar documentos filtrando por tipo, estado, fechas, cliente y responsable, para encontrar rápidamente los documentos que debo revisar o gestionar. | RF-05 · RNF-02 | **Should** | 5 | 9 | `features/consultas/HU-005-consultar-documentos.feature` (13) |
 | [HU-006](#hu-006) | Como Personal de seguros o Supervisor, quiero que el sistema calcule automáticamente si cada documento está Vigente, Próximo a vencer o Vencido, para saber de un vistazo cuáles requieren atención sin revisar las fechas una por una. | RF-06 | **Must** | 3 | 7 | `features/control-vigencia/HU-006-clasificar-documentos-estado.feature` (4) |
 | [HU-007](#hu-007) | Como Personal de seguros, quiero que el sistema revise cada día qué documentos están a 30, 15 y 7 días de vencer y cuáles ya vencieron, para gestionar las renovaciones a tiempo aunque nadie haya abierto esos documentos. | RF-07 | **Must** | 5 | 11 | `features/control-vigencia/HU-007-identificar-documentos-proximos-vencer.feature` (7) |
 | [HU-008](#hu-008) | Como Personal de seguros responsable de un documento, quiero recibir una alerta en el sistema a los 30, 15 y 7 días antes de su vencimiento, para iniciar la renovación con tiempo sin tener que revisar las fechas manualmente. | RF-08 | **Must** | 5 | 10 | `features/alertas/HU-008-generar-alertas-vencimiento.feature` (9) |
@@ -35,9 +35,11 @@ Sistema de gestión y seguimiento de documentos en empresas aseguradoras · PRD 
 | [HU-014](#hu-014) | Como Administrador, quiero crear, editar y desactivar tipos de documento, para adaptar el sistema a los documentos relacionados con la póliza que maneja la aseguradora sin cambiar el software. | RF-14 · RF-03 | **Should** | 3 | 6 | `features/configuracion/HU-014-gestionar-tipos-documento.feature` (8) |
 | [HU-015](#hu-015) | Como Personal de seguros responsable de un documento, quiero corregir los datos de un documento registrado, para mantener la información correcta sin tener que registrarlo de nuevo. | RF-15 · RNF-06 | **Should** | 5 | 9 | `features/documentos/HU-015-modificar-documento.feature` (12) |
 | [HU-016](#hu-016) | Como Administrador, quiero editar los datos de usuarios y clientes y activarlos o desactivarlos, para mantener la información actualizada e impedir el acceso de personal que ya no trabaja en la empresa sin perder su historial. | RF-16 · RNF-04 | **Should** | 5 | 9 | `features/usuarios/HU-016-editar-desactivar-usuarios-clientes.feature` (14) |
-| [HU-017](#hu-017) | Como Personal de seguros responsable de un documento, quiero subir la copia digital (PDF o imagen escaneada) del documento, para tenerlo como respaldo y poder consultarlo o descargarlo sin buscar el original en papel. | RF-17 · RNF-04 · RNF-08 | **Must** | 5 | 8 | `features/documentos/HU-017-digitalizar-documentos.feature` (8) |
+| [HU-017](#hu-017) | Como Personal de seguros responsable de un documento, quiero subir la copia digital (PDF o imagen escaneada) del documento, para tenerlo como respaldo y poder consultarlo o descargarlo sin buscar el original en papel. | RF-17 · RNF-04 · RNF-08 | **Must** | 5 | 9 | `features/documentos/HU-017-digitalizar-documentos.feature` (9) |
+| [HU-018](#hu-018) | Como Personal de seguros responsable de un documento, quiero recibir por correo las alertas de 30, 15 y 7 días, para enterarme del vencimiento aunque no entre al sistema. | RF-18 · RNF-04 | **Could** | 3 | 4 | `features/alertas/HU-018-avisar-por-correo.feature` (4) |
+| [HU-019](#hu-019) | Como Personal de seguros, quiero ver al entrar cuántos documentos tengo en cada estado y cuáles vencen esta semana, para saber qué atender primero sin buscarlo. | RF-05 | **Should** | 2 | 3 | `features/consultas/HU-019-panel-de-inicio.feature` (3) |
 
-**Total:** 20 historias estimables (15 originales más las 5 partes de HU-011 y HU-012), 77 SP. Must: 10 · Should: 7 · Could: 3. HU-017 se agregó en la v0.9 a pedido del docente; HU-011 y HU-012 se dividieron en la v1.0 (la suma de SP no cambia).
+**Total:** 22 historias estimables (17 originales más las 5 partes de HU-011 y HU-012), 82 SP. Must: 10 · Should: 8 · Could: 4. HU-017 se agregó en la v0.9 a pedido del docente; HU-011 y HU-012 se dividieron en la v1.0; HU-018 y HU-019 se agregaron en la v1.1 con las ideas de mejora de la revisión (HU-005 y HU-017 ganaron un criterio cada una).
 
 ### Won't (fuera de la v1)
 
@@ -57,7 +59,7 @@ Sistema de gestión y seguimiento de documentos en empresas aseguradoras · PRD 
 | HU-002 | Entregable por separado; depende solo de datos previos (HU-001, HU-012) | Reglas en el PRD, detalle acordado (SOL) | Beneficio explícito para Administrador | 3 SP | ≤ 8 SP, una sola acción | 7 CA y 8 escenarios |
 | HU-003 | Entregable por separado; depende solo de datos previos (HU-001, HU-002, HU-014, HU-006) | Reglas en el PRD, detalle acordado (SOL) | Beneficio explícito para Personal de seguros | 5 SP | ≤ 8 SP, una sola acción | 10 CA y 12 escenarios |
 | HU-004 | Entregable por separado; depende solo de datos previos (HU-003) | Reglas en el PRD, detalle acordado (SOL) | Beneficio explícito para Personal de seguros | 3 SP | ≤ 8 SP, una sola acción | 6 CA y 5 escenarios |
-| HU-005 | Entregable por separado; depende solo de datos previos (HU-003, HU-006, HU-012) | Reglas en el PRD, detalle acordado (SOL) | Beneficio explícito para Personal de seguros | 5 SP | ≤ 8 SP, una sola acción | 8 CA y 11 escenarios |
+| HU-005 | Entregable por separado; depende solo de datos previos (HU-003, HU-006, HU-012) | Reglas en el PRD, detalle acordado (SOL) | Beneficio explícito para Personal de seguros | 5 SP | ≤ 8 SP, una sola acción | 9 CA y 13 escenarios |
 | HU-006 | Entregable por separado; depende solo de datos previos (HU-004) | Reglas en el PRD, detalle acordado (SOL) | Beneficio explícito para Sistema | 3 SP | ≤ 8 SP, una sola acción | 7 CA y 4 escenarios |
 | HU-007 | Entregable por separado; depende solo de datos previos (HU-004, HU-006) | Reglas en el PRD, detalle acordado (SOL) | Beneficio explícito para Sistema | 5 SP | ≤ 8 SP, una sola acción | 11 CA y 7 escenarios |
 | HU-008 | Entregable por separado; depende solo de datos previos (HU-007, HU-003, HU-012) | Reglas en el PRD, detalle acordado (SOL) | Beneficio explícito para Sistema | 5 SP | ≤ 8 SP, una sola acción | 10 CA y 9 escenarios |
@@ -72,7 +74,9 @@ Sistema de gestión y seguimiento de documentos en empresas aseguradoras · PRD 
 | HU-014 | Entregable por separado; depende solo de datos previos (HU-012) | Reglas en el PRD, detalle acordado (SOL) | Beneficio explícito para Administrador | 3 SP | ≤ 8 SP, una sola acción | 6 CA y 8 escenarios |
 | HU-015 | Entregable por separado; depende solo de datos previos (HU-003, HU-004, HU-006, HU-012) | Reglas en el PRD, detalle acordado (SOL) | Beneficio explícito para Personal de seguros | 5 SP | ≤ 8 SP, una sola acción | 9 CA y 12 escenarios |
 | HU-016 | Entregable por separado; depende solo de datos previos (HU-001, HU-002, HU-013) | Reglas en el PRD, detalle acordado (SOL) | Beneficio explícito para Administrador | 5 SP | ≤ 8 SP, una sola acción | 9 CA y 14 escenarios |
-| HU-017 | Entregable por separado; depende solo de datos previos (HU-003, HU-010) | Formatos y tamaño acordados (SOL-16) | Beneficio explícito para Personal de seguros | 5 SP | ≤ 8 SP, una sola acción | 8 CA y 8 escenarios |
+| HU-017 | Entregable por separado; depende solo de datos previos (HU-003, HU-010) | Formatos y tamaño acordados (SOL-16) | Beneficio explícito para Personal de seguros | 5 SP | ≤ 8 SP, una sola acción | 9 CA y 9 escenarios |
+| HU-018 | Entregable por separado; depende solo de datos previos (HU-008) | Transporte de correo configurable (SOL-17) | Beneficio explícito para Personal de seguros | 3 SP | ≤ 5 SP, un aviso por alerta | 4 CA y 4 escenarios |
+| HU-019 | Entregable por separado; depende solo de datos previos (HU-003, HU-006) | Plazo de 7 días acordado | Beneficio explícito para Personal de seguros | 2 SP | ≤ 5 SP, una pantalla de lectura | 3 CA y 3 escenarios |
 
 Las dependencias son de **datos** (por ejemplo, registrar un documento exige que existan un cliente y un tipo), no de implementación: cada historia se puede construir, probar y entregar por separado usando datos de prueba (`database/seed.sql`).
 
@@ -877,6 +881,11 @@ Consultar no modifica documentos. *(Inferencia razonable)*
 **Dado que** ningún documento cumple los filtros
 **Cuando** el usuario consulta
 **Entonces** el sistema informa que no se encontraron documentos.
+
+#### CA-09 — Búsqueda rápida *(v1.1, sugerencia de la revisión del docente)*
+**Dado que** el cliente "Juan Mamani Choque" tiene 4 documentos
+**Cuando** el Supervisor escribe "mamani" en el cuadro de búsqueda (en la barra superior o en la consulta)
+**Entonces** ve esos 4 documentos. El mismo cuadro busca por código, nombre del documento, número de póliza, o nombre o CI/NIT del cliente, sin distinguir mayúsculas, y el SEG solo encuentra sus documentos asignados (BDD-005-12, BDD-005-13).
 
 ### Caso exitoso
 
@@ -2970,6 +2979,11 @@ Los archivos no tienen una dirección pública: solo se descargan con sesión in
 **Cuando** cualquier usuario intenta eliminarla
 **Entonces** el sistema no ofrece la operación y la copia se conserva.
 
+#### CA-09 — Vista previa *(v1.1, sugerencia de la revisión del docente)*
+**Dado que** DOC-0001 tiene la copia "poliza-firmada.pdf"
+**Cuando** el Supervisor pulsa "Vista previa"
+**Entonces** ve el PDF o la imagen dentro de la pantalla del documento, sin descargarlo; quien no puede ver el documento tampoco puede abrir la vista previa (BDD-017-09).
+
 ### Caso exitoso
 
 **Entrada:** Ana sube "poliza-firmada.pdf" (2 MB) a DOC-0001
@@ -3007,6 +3021,133 @@ Las copias digitales y su huella no se modifican ni se eliminan. Digitalizar no 
 
 ### Gherkin / BDD
 
-Escenarios completos en `features/documentos/HU-017-digitalizar-documentos.feature` (BDD-017-01 a BDD-017-08).
+Escenarios completos en `features/documentos/HU-017-digitalizar-documentos.feature` (BDD-017-01 a BDD-017-09).
 
 ---
+
+<a id="hu-018"></a>
+
+## HU-018 — Avisar las alertas por correo
+
+> **Agregada 2026-12-09 (PRD v1.1):** idea de mejora de la revisión del Segundo Parcial; decisión SOL-17.
+
+### Identificación
+
+| Campo | Valor |
+|---|---|
+| ID | HU-018 |
+| Título | Avisar las alertas por correo |
+| Módulo | Alertas |
+| Actor principal | Sistema (destinatario: Personal de seguros responsable) |
+| Prioridad (MoSCoW) | **Could** (el sistema ya alerta en pantalla; el correo es un canal adicional) |
+| Estimación | 3 SP |
+| Dependencias | HU-008 |
+| Estado | Implementada |
+| Requisito origen | RF-18 · RNF-04 |
+
+### Historia de usuario
+
+> **Como** Personal de seguros responsable de un documento,
+> **quiero** recibir por correo las alertas de 30, 15 y 7 días,
+> **para** enterarme del vencimiento aunque no entre al sistema.
+
+### Estimación
+
+**3 SP** — Un correo (plantilla), una columna nueva (`alertas.correo_enviado_at`) y el envío al final de la revisión diaria, con reintento.
+
+### Reglas de negocio
+
+#### RN-01 — Un correo por alerta
+Se avisa cada alerta pendiente una sola vez; la fecha del envío queda en `correo_enviado_at`. *(PRD RN-15)*
+
+#### RN-02 — El correo no detiene la revisión
+Si el servidor de correo falla, la alerta se genera igual y el aviso se reintenta en la siguiente revisión. *(PRD RN-15)*
+
+#### RN-03 — Destinatarios
+Solo el destinatario de la alerta, si está activo; nunca por alertas invalidadas. *(PRD RN-15, RN-05)*
+
+#### RN-04 — Contenido mínimo
+Documento, cliente, umbral, fecha de vencimiento, días restantes y enlace al documento; sin adjuntos. *(RNF-04)*
+
+### Criterios de aceptación
+
+#### CA-01 — Aviso de una alerta nueva
+**Dado que** DOC-0600 de Ana vence el 16/12/2026 y hoy es 01/12/2026
+**Cuando** se ejecuta la revisión diaria
+**Entonces** se genera la alerta de 15 días y Ana recibe un correo con el documento, el cliente, la fecha y "15 días restantes".
+
+#### CA-02 — Sin reenvíos
+**Dado que** la alerta de DOC-0600 ya se avisó
+**Cuando** la revisión se repite el mismo día
+**Entonces** no se envía otro correo.
+
+#### CA-03 — Falla del correo
+**Dado que** el servidor de correo no responde
+**Cuando** se ejecuta la revisión diaria
+**Entonces** la alerta se genera, el aviso queda pendiente y se envía en la siguiente revisión.
+
+#### CA-04 — Destinatario inactivo
+**Dado que** el responsable de un documento está inactivo
+**Cuando** se genera su alerta
+**Entonces** no se envía correo.
+
+### Gherkin / BDD
+
+Escenarios en `features/alertas/HU-018-avisar-por-correo.feature` (BDD-018-01 a BDD-018-04). El contenido del correo lo verifica `BACKEND/tests/Feature/Api/MejorasRevisionApiTest.php`.
+
+---
+
+<a id="hu-019"></a>
+
+## HU-019 — Panel de inicio
+
+> **Agregada 2026-12-09 (PRD v1.1, RF-05):** idea de mejora de la revisión del Segundo Parcial. Los contadores ya existían; se agrega la lista de la semana.
+
+### Identificación
+
+| Campo | Valor |
+|---|---|
+| ID | HU-019 |
+| Título | Panel de inicio |
+| Módulo | Consultas |
+| Actor principal | Personal de seguros, Supervisor, Administrador |
+| Prioridad (MoSCoW) | **Should** |
+| Estimación | 2 SP |
+| Dependencias | HU-003, HU-006 |
+| Estado | Implementada |
+| Requisito origen | RF-05 |
+
+### Historia de usuario
+
+> **Como** Personal de seguros,
+> **quiero** ver al entrar cuántos documentos tengo en cada estado y cuáles vencen esta semana,
+> **para** saber qué atender primero sin buscarlo.
+
+### Reglas de negocio
+
+#### RN-01 — Mismo alcance que la consulta
+El SEG ve sus documentos asignados; el ADM y el SUPER, todos. *(SOL-01)*
+
+#### RN-02 — "Esta semana"
+Documentos con 0 a 7 días restantes (hoy incluido), ordenados por fecha de vencimiento; los vencidos no entran en la lista (ya figuran en el contador de vencidos).
+
+### Criterios de aceptación
+
+#### CA-01 — Contadores
+**Dado que** Ana tiene 1 documento vigente, 3 próximos a vencer y 1 vencido
+**Cuando** abre el panel de inicio
+**Entonces** ve los tres contadores con esos valores.
+
+#### CA-02 — Mis documentos de la semana
+**Dado que** hoy es 01/12/2026 y Ana tiene documentos que vencen el 01/12, el 08/12 y el 09/12
+**Cuando** abre el panel
+**Entonces** ve DOC-0700 (01/12) y DOC-0701 (08/12), en ese orden; el del 09/12 (8 días) no aparece.
+
+#### CA-03 — Vista del Supervisor
+**Dado que** Luis también tiene un documento que vence el 05/12
+**Cuando** el Supervisor abre el panel
+**Entonces** ve los documentos de todos, con su responsable.
+
+### Gherkin / BDD
+
+Escenarios en `features/consultas/HU-019-panel-de-inicio.feature` (BDD-019-01 a BDD-019-03).

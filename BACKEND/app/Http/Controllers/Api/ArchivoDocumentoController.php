@@ -46,4 +46,22 @@ class ArchivoDocumentoController extends Controller
             ['Content-Type' => $archivo->tipo_mime],
         );
     }
+
+    /**
+     * Vista previa (HU-017 CA-09): el mismo archivo y los mismos permisos que la
+     * descarga, pero "inline" para mostrarlo dentro de la pantalla del documento.
+     * nosniff impide que el navegador lo interprete como otro tipo de contenido.
+     */
+    public function vista(ArchivoDocumento $archivo): StreamedResponse
+    {
+        Gate::authorize('view', $archivo->documento);
+        abort_unless(Storage::disk(DigitalizacionDocumentoService::DISCO)->exists($archivo->ruta), 404);
+
+        return Storage::disk(DigitalizacionDocumentoService::DISCO)->response(
+            $archivo->ruta,
+            $archivo->nombre_original,
+            ['Content-Type' => $archivo->tipo_mime, 'X-Content-Type-Options' => 'nosniff'],
+            'inline',
+        );
+    }
 }

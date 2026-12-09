@@ -299,18 +299,24 @@ Then('si intenta enviar el estado {string}, el documento conserva el estado {str
 // HU-009 Registrar renovación
 // ---------------------------------------------------------------------------
 
+// Columnas obligatorias: código, responsable, vencimiento. Opcionales: vigencia
+// (por defecto, un año antes), tipo, cliente y estado (por defecto, el calculado).
 Given('existen los documentos:', function (tabla) {
   this.prepararBase();
   this.fechasOriginales = {};
   for (const f of tabla.hashes()) {
+    const vencimiento = iso(f.vencimiento);
+    const vigencia = f.vigencia ? iso(f.vigencia) : sumarDias(vencimiento, -365);
     crearDocumento(this, {
       codigo: f['código'],
       responsable: f.responsable,
-      vigencia: iso(f.vigencia),
-      vencimiento: iso(f.vencimiento),
-      estado: ESTADOS[f.estado],
+      tipo: f.tipo,
+      cliente: f.cliente,
+      vigencia,
+      vencimiento,
+      estado: f.estado ? ESTADOS[f.estado] : undefined,
     });
-    this.fechasOriginales[f['código']] = { vigencia: iso(f.vigencia), vencimiento: iso(f.vencimiento) };
+    this.fechasOriginales[f['código']] = { vigencia, vencimiento };
   }
 });
 

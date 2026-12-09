@@ -38,7 +38,7 @@
         </q-item-section>
         <q-item-section side>
           <div class="row no-wrap">
-            <q-btn flat round dense icon="visibility" aria-label="Ver" @click="ver(a)"><q-tooltip>Ver</q-tooltip></q-btn>
+            <q-btn flat round dense icon="visibility" aria-label="Vista previa" @click="ver(a)"><q-tooltip>Vista previa</q-tooltip></q-btn>
             <q-btn flat round dense icon="download" aria-label="Descargar" @click="descargar(a)"><q-tooltip>Descargar</q-tooltip></q-btn>
           </div>
         </q-item-section>
@@ -47,11 +47,34 @@
     <q-card-section v-else class="text-grey-7 text-body2">
       Este documento aún no tiene copias digitales.
     </q-card-section>
+
+    <!-- Vista previa en la misma pantalla (HU-017 CA-09), sin descargar el archivo -->
+    <q-dialog v-model="previa.abierta" maximized transition-show="fade" transition-hide="fade" @hide="cerrarPrevia">
+      <q-card class="column no-wrap">
+        <q-card-section class="row items-center q-py-sm">
+          <q-icon :name="previa.archivo?.tipo_mime === 'application/pdf' ? 'picture_as_pdf' : 'image'" size="24px" class="q-mr-sm" />
+          <div class="text-subtitle1 ellipsis">{{ previa.archivo?.nombre_original }}</div>
+          <q-space />
+          <q-btn flat no-caps icon="download" label="Descargar" @click="descargar(previa.archivo)" />
+          <q-btn v-close-popup flat round dense icon="close" aria-label="Cerrar" />
+        </q-card-section>
+        <q-separator />
+        <q-card-section class="col q-pa-none flex flex-center bg-grey-3">
+          <q-spinner v-if="!previa.url" size="40px" color="primary" />
+          <iframe
+            v-else-if="previa.archivo?.tipo_mime === 'application/pdf'"
+            :src="previa.url" :title="previa.archivo?.nombre_original"
+            class="vista-previa"
+          />
+          <img v-else :src="previa.url" :alt="previa.archivo?.nombre_original" class="vista-previa-imagen">
+        </q-card-section>
+      </q-card>
+    </q-dialog>
   </q-card>
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { api } from '@/boot/api'
 import { error, exito } from '@/utils/notificar'
 import { fechaHora, tamanoArchivo } from '@/utils/formato'
@@ -73,6 +96,7 @@ const archivo = ref(null)
 const descripcion = ref('')
 const errores = ref({})
 const subiendo = ref(false)
+const previa = reactive({ abierta: false, archivo: null, url: null })
 
 async function cargar () {
   try { archivos.value = (await api.get(`/documentos/${props.documentoId}/archivos`)).data }
@@ -109,13 +133,21 @@ async function obtener (a) {
   return api.blob(`/archivos/${a.id}/descarga`)
 }
 
+/** Vista previa: GET /archivos/{id}/vista (inline) con la sesión del usuario. */
 async function ver (a) {
-  try {
-    const url = URL.createObjectURL(await obtener(a))
-    window.open(url, '_blank', 'noopener')
-    setTimeout(() => URL.revokeObjectURL(url), 60000)
+  cerrarPrevia()
+  previa.archivo = a
+  previa.abierta = true
+  try { previa.url = URL.createObjectURL(await api.blob(`/archivos/${a.id}/vista`)) }
+  catch (e) {
+    previa.abierta = false
+    error(e)
   }
-  catch (e) { error(e) }
+}
+
+function cerrarPrevia () {
+  if (previa.url) URL.revokeObjectURL(previa.url)
+  previa.url = null
 }
 
 async function descargar (a) {
@@ -131,4 +163,20 @@ async function descargar (a) {
 }
 
 onMounted(cargar)
+onBeforeUnmount(cerrarPrevia)
 </script>
+
+<style scoped>
+.vista-previa {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: white;
+}
+
+.vista-previa-imagen {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+</style>

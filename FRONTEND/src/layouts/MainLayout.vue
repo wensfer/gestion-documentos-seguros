@@ -7,6 +7,19 @@
           Gestión de documentos de seguros
         </q-toolbar-title>
 
+        <!-- Búsqueda rápida (HU-005 CA-09): póliza, código, nombre o cliente -->
+        <q-input
+          v-model="busqueda"
+          dense outlined clearable
+          class="gt-xs q-mr-sm busqueda-rapida"
+          placeholder="Buscar póliza o cliente"
+          aria-label="Búsqueda rápida de documentos"
+          @keyup.enter="buscar"
+          @clear="busqueda = ''"
+        >
+          <template #prepend><q-icon name="search" class="cursor-pointer" @click="buscar" /></template>
+        </q-input>
+
         <q-btn flat round dense icon="notifications" :to="{ name: 'alertas' }" aria-label="Alertas">
           <q-badge v-if="alertasPendientes > 0" color="negative" floating>{{ alertasPendientes }}</q-badge>
         </q-btn>
@@ -77,6 +90,15 @@ const router = useRouter()
 const route = useRoute()
 const menuAbierto = ref(false)
 const alertasPendientes = ref(0)
+const busqueda = ref('')
+
+/** Abre la consulta de documentos con el texto buscado (el filtro "buscar" de la API). */
+function buscar () {
+  const texto = (busqueda.value ?? '').trim()
+  if (!texto) return
+  router.push({ name: 'documentos', query: { buscar: texto } })
+  busqueda.value = ''
+}
 
 // Menú lateral según el rol (PRD 5.1, matriz 3.2).
 const OPCIONES = [
@@ -115,6 +137,10 @@ watch(() => route.fullPath, cargarResumen)
 </script>
 
 <style scoped>
+.busqueda-rapida {
+  width: 260px;
+}
+
 .menu-activo {
   color: var(--q-primary);
   background: rgba(25, 118, 210, 0.08);

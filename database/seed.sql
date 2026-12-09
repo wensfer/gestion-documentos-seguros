@@ -107,6 +107,10 @@ INSERT INTO alertas (id, documento_id, umbral, fecha_vencimiento_ciclo, created_
     (18, 13, 15, CURRENT_DATE - 40, CURRENT_TIMESTAMP - INTERVAL '55 days', NULL, 'ACTIVA', 4),
     (19, 13,  7, CURRENT_DATE - 40, CURRENT_TIMESTAMP - INTERVAL '47 days', NULL, 'ACTIVA', 4);
 
+-- RF-18: cada alerta se avisó por correo al generarse (la revisión diaria no
+-- vuelve a enviarlas). Las invalidadas también se habían avisado en su momento.
+UPDATE alertas SET correo_enviado_at = created_at;
+
 -- -----------------------------------------------------------------------------
 -- 6. Historial (RF-10). usuario_id NULL = "Sistema" (revisión diaria, SOL-08).
 -- -----------------------------------------------------------------------------

@@ -179,3 +179,20 @@ Convenciones: `CP-HHH-NN` corresponde al escenario `BDD-HHH-NN` (HHH = número d
 | CP-017-07 | BDD-017-07 | Carla descarga; Luis intenta descargar | Carla recibe el archivo; Luis 403 |
 | CP-017-08 | BDD-017-08 | El ADM intenta `DELETE /api/archivos/{id}` | 404 (no existe la operación); la copia se conserva |
 
+## Anexo v1.1 — Ideas de mejora de la revisión (HU-005, HU-017, HU-018, HU-019)
+
+"Hoy" es 01/12/2026 en todos los casos.
+
+| Caso | Escenario | Datos | Resultado esperado |
+|---|---|---|---|
+| CP-005-12 | BDD-005-12 | Carla (SUPER) busca "mamani", "ANDES" y "POL-DOC-0004" | 4 documentos de Juan Mamani Choque; 4 de Transportes Andes; solo DOC-0004 |
+| CP-005-13 | BDD-005-13 | Ana (SEG) busca "mamani" | Solo DOC-0003 (los de Luis no aparecen) |
+| CP-017-09 | BDD-017-09 | Carla abre la vista previa de "poliza-firmada.pdf"; Luis lo intenta | Carla: 200, `Content-Disposition: inline`, `application/pdf`; Luis: 403 |
+| CP-018-01 | BDD-018-01 | DOC-0600 de Ana vence el 16/12/2026; revisión diaria | Alerta de 15 días y 1 correo a Ana; `correo_enviado_at` con fecha de hoy |
+| CP-018-02 | BDD-018-02 | La revisión se repite el mismo día | 0 correos; una sola alerta de 15 días |
+| CP-018-03 | BDD-018-03 | Revisión con el correo caído y luego con el correo disponible | Alerta generada, 1 envío fallido, `correo_enviado_at` vacío; después, 1 correo enviado |
+| CP-018-04 | BDD-018-04 | DOC-0601 de Pedro Quispe (inactivo) vence el 16/12/2026 | 0 correos |
+| CP-019-01 | BDD-019-01 | Ana abre el panel | Vigentes 1, Próximos a vencer 3, Vencidos 1 |
+| CP-019-02 | BDD-019-02 | Ana abre el panel | Lista: DOC-0700 (hoy), DOC-0701 (8/12); no DOC-0702 (9/12) ni DOC-0703 (vencido) |
+| CP-019-03 | BDD-019-03 | Carla (SUPER) abre el panel | DOC-0700, DOC-0704, DOC-0701, cada uno con su responsable |
+

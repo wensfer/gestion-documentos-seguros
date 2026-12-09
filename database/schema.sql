@@ -157,6 +157,7 @@ CREATE TABLE alertas (
     updated_at               TIMESTAMP(0) WITHOUT TIME ZONE NULL,
     estado                   VARCHAR(10)   NOT NULL DEFAULT 'ACTIVA',
     destinatario_id          BIGINT        NOT NULL,
+    correo_enviado_at        TIMESTAMP(0) WITHOUT TIME ZONE NULL,
 
     CONSTRAINT alertas_pkey PRIMARY KEY (id),
     CONSTRAINT ck_alertas_umbral CHECK (umbral IN (30, 15, 7)),
@@ -385,6 +386,8 @@ COMMENT ON COLUMN alertas.estado IS
     'ACTIVA (alerta del ciclo de vigencia actual) o INVALIDADA (ciclo anulado por una corrección efectiva de la fecha de vencimiento, SOL-03, o cerrado por una renovación, SOL-11). Nunca vuelve a ACTIVA.';
 COMMENT ON COLUMN alertas.updated_at IS 'Última transferencia de destinatario o invalidación.';
 COMMENT ON COLUMN alertas.created_at IS 'Fecha de generación de la alerta.';
+COMMENT ON COLUMN alertas.correo_enviado_at IS
+    'Fecha y hora del aviso por correo al destinatario (RF-18, SOL-17). NULL = pendiente de envío; se escribe una sola vez y, si el envío falla, la siguiente revisión diaria lo reintenta.';
 
 COMMENT ON TABLE archivos_documento IS
     'Copias digitales (PDF, JPG, PNG; máx. 10 MB) que respaldan cada documento (RF-17, RN-14). No se modifican ni se eliminan.';

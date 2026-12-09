@@ -2,7 +2,7 @@
 
 **Proyecto:** Gestión y seguimiento de documentos en empresas aseguradoras
 **Integrante:** Wendy Fernandez
-**Período:** 2026-11-20 – 2026-12-08
+**Período:** 2026-11-20 – 2026-12-09
 
 ## 1. Herramientas de IA usadas
 
@@ -26,6 +26,7 @@ Los agentes son instrucciones de sistema reutilizables escritas para el proyecto
 | Digitalización de documentos (pedido del docente) | Prompt: "el docente me pidió que implemente la subida de documentos… digitalizar los documentos y tenerlo como respaldo" | Pedido del docente | RF-17, RN-14, HU-017, SOL-16, tabla `archivos_documento`, API, pantalla, 7 pruebas PHPUnit y 8 escenarios BDD ejecutables |
 | Adecuación al Segundo Parcial | Prompt: "revisa la documentación 05A segundo parcial.pdf" → "avanza con todo" | Enunciado del parcial | Estructura `docs/` `database/` `features/`, RF/RNF, MoSCoW, INVEST, `seed.sql`, `diagrama-er.mmd`, Cucumber.js, trazabilidad, esta bitácora |
 | Correcciones de la revisión del Segundo Parcial (2026-12-08) | Prompt: "revisa el documento WENDY mejoras.md y sigue los pasos que se recomienda para mejorar el sistema" | Revisión del docente (`WENDY - mejoras.md`) | Pasos de Cucumber para HU-003, HU-006, HU-008 y HU-009 con fecha fija de prueba (`BDD_RELOJ`); división de HU-011 y HU-012; `docs/RESUMEN_DEFENSA.md`; notas SOL movidas a `docs/agentes/`; medición de RNF-03 (PRD v1.0, `/up` con base de datos y aviso de la revisión diaria) |
+| Ideas de mejora de la revisión (2026-12-09) | Prompts: "¿por qué no implementaste las mejoras de correo, panel, búsqueda y vista previa?" → "haz todo" | Sección "Ideas para mejorar tu sistema" de la revisión | PRD v1.1 (RF-18, RN-15, SOL-17), HU-018, HU-019, CA nuevos en HU-005 y HU-017, 12 escenarios BDD y 9 pruebas PHPUnit |
 
 ## 3. Errores y deficiencias de la IA, y cómo se corrigieron
 
@@ -39,6 +40,7 @@ Los agentes son instrucciones de sistema reutilizables escritas para el proyecto
 | 6 | **Entorno de Cucumber mal configurado:** la primera versión levantaba el servidor PHP desde la carpeta equivocada; todas las respuestas eran páginas de error con código 200 y los escenarios fallaban con mensajes engañosos. | Al ejecutar los escenarios de inicio de sesión y probar la API a mano con `curl`. | El servidor se inicia desde `BACKEND/public`, y el entorno se niega a usar la base de desarrollo. |
 | 7 | **Entregables que no seguían el formato del parcial:** requisitos `FR-001`/`NFR-002` en vez de `RF-01`/`RNF-01`; prioridad CRÍTICA/ALTA/BAJA en vez de MoSCoW; sin RNF de rendimiento ni de disponibilidad; el `.svg` del ER era una exportación, no un archivo fuente; sin `seed.sql`. | Revisión contra el enunciado `05A Segundo Parcial.pdf`. | PRD v0.8, MoSCoW e INVEST en las HU, `diagrama-er.mmd`, `seed.sql` probado en PostgreSQL. |
 | 8 | **La IA recomendó dejar fuera de la v1 el archivo adjunto del documento** (SOL-14), y se aceptó esa recomendación. El sistema quedaba sin respaldo del documento físico, que era una necesidad real. | Revisión del docente (2026-12-02). | Se incorporó la digitalización: RF-17, RN-14, HU-017 y decisión SOL-16, que deja sin efecto esa parte de SOL-14. |
+| 9 | **La IA dejó sin hacer las ideas de mejora opcionales de la revisión** sin avisarlo con claridad: solo las mencionó en una línea al final del resumen. | El estudiante preguntó por qué no se habían implementado. | La IA explicó el motivo (eran opcionales y el correo contradecía SOL-05), el estudiante decidió implementarlas todas y se registró SOL-17. |
 
 ## 4. Decisiones tomadas en contra de lo que sugirió la IA
 

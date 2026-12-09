@@ -44,7 +44,9 @@ function crearAlerta(mundo, codigo, textoUmbral, { ciclo, destinatario } = {}) {
 }
 
 function generarAlertas(mundo) {
-  mundo.resumenRevision = JSON.parse(mundo.fixture('revision'));
+  // "sin_servidor" no es un transporte de correo válido: cada envío falla (BDD-018-03).
+  const correo = mundo.servidorCorreoCaido ? { MAIL_MAILER: 'sin_servidor' } : {};
+  mundo.resumenRevision = JSON.parse(mundo.fixture('revision', null, correo));
 }
 
 async function reasignar(mundo, codigo, nuevo) {
@@ -240,4 +242,38 @@ Then('ve las alertas de {string} y {string} con el responsable de cada una', fun
   assert.deepEqual(Object.keys(porCodigo).sort(), [doc1, doc2].sort());
   assert.equal(porCodigo[doc1], 'Ana Pérez');
   assert.equal(porCodigo[doc2], 'Luis Gómez');
+});
+
+// ---------------------------------------------------------------------------
+// HU-018 Avisos por correo (RF-18, SOL-17)
+// ---------------------------------------------------------------------------
+
+Given('el servidor de correo no está disponible', function () {
+  this.servidorCorreoCaido = true;
+});
+
+When('el servidor de correo vuelve a estar disponible', function () {
+  this.servidorCorreoCaido = false;
+});
+
+Then('se envía(n) {int} correo(s)', function (cantidad) {
+  assert.equal(this.resumenRevision.correos_enviados, cantidad, JSON.stringify(this.resumenRevision));
+  assert.equal(this.resumenRevision.correos_fallidos, 0);
+});
+
+Then('no se envía ningún correo', function () {
+  assert.equal(this.resumenRevision.correos_enviados, 0, JSON.stringify(this.resumenRevision));
+});
+
+Then('la alerta {string} de {string} figura como avisada por correo a {string}', async function (textoUmbral, codigo, destinatario) {
+  const alerta = await unaAlerta(this, codigo, textoUmbral);
+  assert.equal(alerta.destinatario, destinatario);
+  assert.ok(alerta.correo_enviado_at, 'La alerta no registra el envío del correo');
+  assert.ok(alerta.correo_enviado_at.startsWith(this.hoy));
+});
+
+Then('la alerta {string} de {string} figura como pendiente de aviso por correo', async function (textoUmbral, codigo) {
+  const alerta = await unaAlerta(this, codigo, textoUmbral);
+  assert.equal(alerta.correo_enviado_at, null);
+  assert.equal(this.resumenRevision.correos_fallidos, 1);
 });

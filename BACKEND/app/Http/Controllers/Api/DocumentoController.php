@@ -59,11 +59,15 @@ class DocumentoController extends Controller
             ->when($filtros['responsable_id'] ?? null, fn ($q, $v) => $q->where('responsable_id', $v))
             ->when($filtros['desde'] ?? null, fn ($q, $v) => $q->whereDate('fecha_vencimiento', '>=', $v))
             ->when($filtros['hasta'] ?? null, fn ($q, $v) => $q->whereDate('fecha_vencimiento', '<=', $v))
+            // Búsqueda rápida (HU-005 CA-09): un solo cuadro para código, nombre,
+            // número de póliza, o nombre / CI-NIT del cliente.
             ->when($filtros['buscar'] ?? null, function ($q, $texto) {
                 $like = '%'.mb_strtolower($texto).'%';
-                $q->where(fn ($w) => $w->whereRaw('LOWER(codigo) LIKE ?', [$like])
-                    ->orWhereRaw('LOWER(nombre) LIKE ?', [$like])
-                    ->orWhereRaw('LOWER(COALESCE(numero_poliza, \'\')) LIKE ?', [$like]));
+                $q->where(fn ($w) => $w->whereRaw('LOWER(documentos.codigo) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(documentos.nombre) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(COALESCE(documentos.numero_poliza, \'\')) LIKE ?', [$like])
+                    ->orWhereHas('cliente', fn ($c) => $c->whereRaw('LOWER(nombre_razon_social) LIKE ?', [$like])
+                        ->orWhereRaw('LOWER(ci_nit) LIKE ?', [$like])));
             });
     }
 

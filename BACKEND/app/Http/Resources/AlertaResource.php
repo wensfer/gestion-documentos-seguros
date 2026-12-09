@@ -24,6 +24,8 @@ class AlertaResource extends JsonResource
                 && $documento->fecha_vencimiento->isSameDay($this->fecha_vencimiento_ciclo),
             'fecha_vencimiento_ciclo' => $this->fecha_vencimiento_ciclo?->format('Y-m-d'),
             'destinatario' => $this->destinatario?->nombreCompleto(),
+            // RF-18: cuándo se avisó por correo al destinatario (null = todavía no).
+            'correo_enviado_at' => $this->correo_enviado_at?->toIso8601String(),
             'documento' => $documento ? [
                 'id' => $documento->id,
                 'codigo' => $documento->codigo,

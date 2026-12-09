@@ -121,3 +121,18 @@ Las referencias en **negrita** apuntan a un escenario de otra HU: el comportamie
 | BDD-017-07 Consultar y descargar según el rol | CA-07 | RN-02, RN-05 | CP-017-07 | `test_consultar_y_descargar_segun_el_rol` · Cucumber |
 | BDD-017-08 Las copias no se eliminan | CA-08 | RN-03 | CP-017-08 | `test_los_archivos_no_se_pueden_eliminar` · Cucumber |
 
+## Anexo v1.1 — Ideas de mejora de la revisión (RF-05, RF-17, RF-18; SOL-17)
+
+| Escenario | Criterio | Regla | Caso de prueba | Prueba automatizada |
+|---|---|---|---|---|
+| BDD-005-12 Buscar con un solo texto | HU-005 CA-09 | RN-01 | CP-005-12 | `MejorasRevisionApiTest::test_la_busqueda_rapida_encuentra_por_nombre_o_ci_nit_del_cliente` · Cucumber |
+| BDD-005-13 La búsqueda no muestra documentos de otro responsable | HU-005 CA-09 | RN-02 (SOL-01) | CP-005-13 | `MejorasRevisionApiTest::test_la_busqueda_por_cliente_respeta_los_documentos_asignados` · Cucumber |
+| BDD-017-09 Vista previa sin descargar el archivo | HU-017 CA-09 | RN-02 | CP-017-09 | `MejorasRevisionApiTest::test_la_vista_previa_entrega_el_archivo_inline_con_los_permisos_de_la_descarga` · Cucumber |
+| BDD-018-01 La revisión diaria envía el correo de la alerta al responsable | HU-018 CA-01 | RN-01, RN-04 (PRD RN-15) | CP-018-01 | `MejorasRevisionApiTest::test_la_revision_diaria_envia_un_correo_al_responsable_por_cada_alerta_nueva` · Cucumber |
+| BDD-018-02 Repetir la revisión el mismo día no reenvía el correo | HU-018 CA-02 | RN-01 | CP-018-02 | `MejorasRevisionApiTest::test_no_reenvia_el_correo_si_la_revision_se_repite` · Cucumber |
+| BDD-018-03 Sin servidor de correo la alerta se genera igual | HU-018 CA-03 | RN-02 | CP-018-03 | `MejorasRevisionApiTest::test_si_el_correo_falla_la_alerta_se_genera_igual_y_se_reintenta_al_dia_siguiente` · Cucumber |
+| BDD-018-04 Un destinatario inactivo no recibe correo | HU-018 CA-04 | RN-03 | CP-018-04 | `MejorasRevisionApiTest::test_no_envia_correo_a_destinatarios_inactivos_ni_por_alertas_invalidadas` · Cucumber |
+| BDD-019-01 Contadores del Personal de seguros | HU-019 CA-01 | RN-01 | CP-019-01 | Cucumber |
+| BDD-019-02 Mis documentos que vencen esta semana | HU-019 CA-02 | RN-02 | CP-019-02 | `MejorasRevisionApiTest::test_el_panel_lista_los_documentos_que_vencen_en_los_proximos_7_dias` · Cucumber |
+| BDD-019-03 El Supervisor ve los de todos, con su responsable | HU-019 CA-03 | RN-01 | CP-019-03 | ídem · Cucumber |
+

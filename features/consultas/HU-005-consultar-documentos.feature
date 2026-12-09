@@ -100,3 +100,24 @@ Característica: Consultar documentos
       Cuando consulta el documento "DOC-0007"
       Entonces el documento aparece con estado "Próximo a vencer"
       Y el historial de "DOC-0007" registra un "Cambio de estado" de "Vigente" a "Próximo a vencer" con el autor "Sistema" (SOL-08)
+
+  Regla: La búsqueda rápida usa un solo cuadro para póliza, código, nombre o cliente (v1.0)
+
+    @BDD-005-12 @CA-09 @RN-01 @positivo @prioridad-media
+    Esquema del escenario: BDD-005-12 Buscar con un solo texto
+      Dado que "Carla Vargas" con rol "SUPER" ha iniciado sesión
+      Cuando busca "<texto>"
+      Entonces obtiene solo los documentos "<documentos>"
+
+      Ejemplos:
+        | texto        | documentos                             | busca por          |
+        | mamani       | DOC-0003, DOC-0004, DOC-0006, DOC-0008 | nombre del cliente |
+        | ANDES        | DOC-0001, DOC-0002, DOC-0005, DOC-0007 | sin mayúsculas     |
+        | POL-DOC-0004 | DOC-0004                               | número de póliza   |
+
+    @BDD-005-13 @CA-09 @RN-02 @permisos @prioridad-alta
+    Escenario: BDD-005-13 La búsqueda no muestra documentos de otro responsable
+      Dado que "Ana Pérez" con rol "SEG" ha iniciado sesión
+      Cuando busca "mamani"
+      Entonces obtiene solo los documentos "DOC-0003"
+

@@ -5,7 +5,7 @@
       v-model="modelo.buscar"
       class="col-12 col-md-3"
       dense outlined clearable debounce="400"
-      label="Buscar código, nombre o póliza"
+      label="Buscar código, póliza o cliente"
     >
       <template #prepend><q-icon name="search" /></template>
     </q-input>

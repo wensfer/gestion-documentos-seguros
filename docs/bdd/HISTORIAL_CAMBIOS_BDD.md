@@ -180,8 +180,26 @@ Las notas de sesión con la IA que originaron estas decisiones se movieron de `d
 | SOL-14 | Exportación a Excel/PDF y alertas leídas fuera de la v1 (la parte del archivo adjunto la anula SOL-16) | 2026-12-02 |
 | SOL-15 | Mensajes en español; fechas ISO en la API y DD/MM/AAAA en la interfaz; errores con `codigo` estable | 2026-12-02 |
 | SOL-16 | Digitalización de documentos: PDF/JPG/PNG hasta 10 MB, sin borrado, SHA-256, evento "Digitalización" | 2026-12-02 |
+| SOL-17 | Avisos por correo de las alertas (RF-18, RN-15): correo saliente como única integración externa; un aviso por alerta, reintento si falla, nunca a inactivos. La recuperación de contraseña por correo sigue fuera (SOL-05) | 2026-12-09 |
 
 ### RNF-03
 
 PRD v1.0, sección 7.3: la disponibilidad se mide con Uptime Kuma sobre `GET /up` (que ahora comprueba PostgreSQL; prueba `BACKEND/tests/Feature/SaludTest.php`) y con avisos de la revisión diaria (`MONITOR_REVISION_URL`) y del respaldo.
+
+---
+
+## 2026-12-09 — Ideas de mejora de la revisión (PRD v1.1)
+
+**Origen:** sección "Ideas para mejorar tu sistema" de `WENDY - mejoras.md`; el estudiante pidió implementarlas todas (SOL-17 para el correo).
+
+| Mejora | Historia | Escenarios nuevos | Código |
+|---|---|---|---|
+| Búsqueda rápida (también por nombre o CI/NIT del cliente) | HU-005 CA-09 | BDD-005-12 (esquema, 3 ejemplos), BDD-005-13 | `DocumentoController::filtrar`, cuadro en la barra superior (`MainLayout.vue`) |
+| Panel de inicio: documentos que vencen en 7 días | HU-019 (nueva) | BDD-019-01 a 03 | `GET /api/resumen` → `vencen_esta_semana`; `InicioPage.vue` |
+| Vista previa de la copia digital | HU-017 CA-09 | BDD-017-09 | `GET /api/archivos/{id}/vista` (inline, `nosniff`); diálogo en `ArchivosDocumento.vue` |
+| Avisos por correo | HU-018 (nueva) | BDD-018-01 a 04 | `AlertaVencimientoMail`, `RevisionVencimientosService::enviarAvisosPorCorreo`, columna `alertas.correo_enviado_at` |
+
+Totales: 163 escenarios (221 ejecuciones). Ejecutados con Cucumber contra la API: 80, todos pasan (los 12 nuevos y la regresión de HU-003, 006, 008, 009, 012 y 017). PHPUnit: 96 pruebas, todas pasan (9 nuevas en `MejorasRevisionApiTest`).
+
+Cambios de soporte: el entorno BDD usa `MAIL_MAILER=array`; `fixture()` acepta variables de entorno por llamada (BDD-018-03 simula el servidor de correo caído); `existen los documentos:` acepta columnas opcionales (`vigencia`, `tipo`, `cliente`, `estado`).
 

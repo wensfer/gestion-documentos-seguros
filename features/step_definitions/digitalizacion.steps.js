@@ -136,3 +136,27 @@ Then('{string} no puede descargarla', async function (correo) {
 Then('la operación no existe', function () {
   assert.ok([404, 405].includes(this.respuesta.status), `Respuesta inesperada ${this.respuesta.status}`);
 });
+
+// HU-017 CA-09: vista previa en la misma pantalla (GET /archivos/{id}/vista, "inline").
+When('{string} abre la vista previa de la copia {string}', async function (correo, nombre) {
+  const id = await idCopia(this, this.codigoActual, nombre);
+  this.idCopia = id;
+  const token = await iniciarSesion(this, correo);
+  await this.solicitudCruda('GET', `/archivos/${id}/vista`, { token });
+  this.descarga = this.respuesta.ok ? Buffer.from(await this.respuesta.arrayBuffer()) : null;
+});
+
+Then('ve el archivo {string} dentro de la pantalla, sin descargarlo', function (nombre) {
+  assert.equal(this.respuesta.status, 200);
+  const disposicion = this.respuesta.headers.get('content-disposition') || '';
+  assert.ok(disposicion.startsWith('inline'), `Se esperaba "inline" y llegó "${disposicion}"`);
+  assert.ok(disposicion.includes(nombre));
+  assert.equal(this.respuesta.headers.get('content-type'), 'application/pdf');
+  assert.ok(this.descarga.length > 0);
+});
+
+Then('{string} no puede abrir la vista previa', async function (correo) {
+  const token = await iniciarSesion(this, correo);
+  await this.solicitudCruda('GET', `/archivos/${this.idCopia}/vista`, { token });
+  assert.equal(this.respuesta.status, 403);
+});

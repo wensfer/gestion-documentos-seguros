@@ -14,7 +14,7 @@
 </style>
 <rect width="2040" height="1264" fill="#ffffff"/>
 <text class="title" x="40" y="44">Modelo entidad-relación — Gestión y seguimiento de documentos en aseguradoras</text>
-<text class="sub" x="40" y="68">PostgreSQL · convenciones Laravel · fuente: PRD v0.9, HU-001 a HU-017, database/schema.sql · todas las FK: ON DELETE RESTRICT</text>
+<text class="sub" x="40" y="68">PostgreSQL · convenciones Laravel · fuente: PRD v1.0, HU-001 a HU-019, database/schema.sql · todas las FK: ON DELETE RESTRICT</text>
 <g class="rels">
 <polyline points="420.0,257.0 560.0,257.0" fill="none"/>
 <line x1="428.0" y1="264.0" x2="428.0" y2="250.0"/>
@@ -96,13 +96,13 @@
 <line x1="1390.0" y1="778.0" x2="1382.0" y2="790.0"/>
 <circle cx="1390.0" cy="771.0" r="5" fill="#fff"/>
 <text class="rl" x="1396" y="568" text-anchor="start">resp_nuevo</text>
-<polyline points="1460.0,257.0 1500.0,257.0 1500.0,1174.0 880.0,1174.0 880.0,1066.0" fill="none"/>
+<polyline points="1460.0,257.0 1500.0,257.0 1500.0,1174.0 880.0,1174.0 880.0,1088.0" fill="none"/>
 <line x1="1468.0" y1="264.0" x2="1468.0" y2="250.0"/>
 <line x1="1474.0" y1="264.0" x2="1474.0" y2="250.0"/>
-<line x1="880.0" y1="1078.0" x2="872.0" y2="1066.0"/>
-<line x1="880.0" y1="1078.0" x2="880.0" y2="1066.0"/>
-<line x1="880.0" y1="1078.0" x2="888.0" y2="1066.0"/>
-<circle cx="880.0" cy="1085.0" r="5" fill="#fff"/>
+<line x1="880.0" y1="1100.0" x2="872.0" y2="1088.0"/>
+<line x1="880.0" y1="1100.0" x2="880.0" y2="1088.0"/>
+<line x1="880.0" y1="1100.0" x2="888.0" y2="1088.0"/>
+<circle cx="880.0" cy="1107.0" r="5" fill="#fff"/>
 <text class="rl" x="888" y="1166" text-anchor="start">destinatario_id</text>
 <polyline points="1460.0,301.0 1530.0,301.0 1530.0,1204.0 380.0,1204.0 380.0,1054.0" fill="none"/>
 <line x1="1468.0" y1="308.0" x2="1468.0" y2="294.0"/>
@@ -320,7 +320,7 @@
 <text class="ft" x="90" y="1042" xml:space="preserve">CHECK fecha_vencimiento_nueva &gt; fecha_vigencia_nueva</text>
 </g>
 <g class="tbl">
-<rect x="560" y="790" width="380" height="276" rx="6" fill="#FBF3E4" stroke="#8A5A00" stroke-width="1.6"/>
+<rect x="560" y="790" width="380" height="298" rx="6" fill="#FBF3E4" stroke="#8A5A00" stroke-width="1.6"/>
 <path d="M560,828 V796 a6,6 0 0 1 6,-6 H934 a6,6 0 0 1 6,6 V828 Z" fill="#8A5A00"/>
 <text class="th" x="750.0" y="815" text-anchor="middle">alertas</text>
 <rect x="568" y="832" width="26" height="14" rx="3" fill="#B71C1C"/>
@@ -349,10 +349,12 @@
 <text class="kb" x="581" y="996.5" text-anchor="middle">FK</text>
 <text class="cn" x="602" y="997.5">destinatario_id</text>
 <text class="ct" x="930" y="997.5" text-anchor="end">BIGINT</text>
-<line x1="560" y1="1004" x2="940" y2="1004" stroke="#8A5A00" stroke-width="1" stroke-dasharray="3 3"/>
-<text class="ft" x="570" y="1020" xml:space="preserve">umbral ∈ {30, 15, 7} · estado ∈ {ACTIVA, INVALIDADA}</text>
-<text class="ft" x="570" y="1038" xml:space="preserve">UQ (documento_id, umbral, fecha_vencimiento_ciclo)</text>
-<text class="ft" x="570" y="1056" xml:space="preserve">   WHERE estado = 'ACTIVA'</text>
+<text class="cn" x="602" y="1019.5">correo_enviado_at</text>
+<text class="ct" x="930" y="1019.5" text-anchor="end">TIMESTAMP(0) NULL</text>
+<line x1="560" y1="1026" x2="940" y2="1026" stroke="#8A5A00" stroke-width="1" stroke-dasharray="3 3"/>
+<text class="ft" x="570" y="1042" xml:space="preserve">umbral ∈ {30, 15, 7} · estado ∈ {ACTIVA, INVALIDADA}</text>
+<text class="ft" x="570" y="1060" xml:space="preserve">UQ (documento_id, umbral, fecha_vencimiento_ciclo)</text>
+<text class="ft" x="570" y="1078" xml:space="preserve">   WHERE estado = 'ACTIVA'</text>
 </g>
 <g class="tbl">
 <rect x="1080" y="790" width="380" height="344" rx="6" fill="#FBF3E4" stroke="#8A5A00" stroke-width="1.6"/>

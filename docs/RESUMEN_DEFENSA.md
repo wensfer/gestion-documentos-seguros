@@ -8,15 +8,15 @@ Una hoja por artefacto. Cada hoja dice qué es, las cifras, las decisiones que h
 
 ---
 
-## 1. PRD — `docs/PRD.md` (v1.0)
+## 1. PRD — `docs/PRD.md` (v1.1)
 
 **Qué es:** la especificación de requisitos. Define qué hace el sistema, para quién y cómo se verifica.
 
 | Cifra | Valor |
 |---|---|
-| Requisitos funcionales | 17 (RF-01 a RF-17) |
+| Requisitos funcionales | 18 (RF-01 a RF-18) |
 | Requisitos no funcionales | 8 (RNF-01 a RNF-08) |
-| Reglas de negocio | 14 (RN-01 a RN-14) |
+| Reglas de negocio | 15 (RN-01 a RN-15) |
 | Objetivos con métrica | 7 (OBJ-01 a OBJ-07) |
 | Roles | 3 con acceso: ADM, SEG, SUPER. El cliente **no** entra al sistema |
 
@@ -25,7 +25,8 @@ Una hoja por artefacto. Cada hoja dice qué es, las cifras, las decisiones que h
 1. **El estado se calcula, no se asigna** (RN-01, RF-06). Un estado escrito a mano queda desactualizado al día siguiente.
 2. **Matriz RBAC** (3.2): el SEG solo ve y opera sus documentos asignados; el SUPER consulta todo pero no modifica nada; el ADM gestiona.
 3. **Alertas por ciclo de vigencia** (RN-04): como máximo una alerta por documento, umbral y ciclo. Al renovar empieza un ciclo nuevo y las alertas del anterior pasan a "Invalidada".
-4. **RNF-03 se mide** con Uptime Kuma: `GET /up` cada minuto (comprueba también la base de datos), meta ≥ 99 % en horario laboral (máx. ~3 h de caída al mes), más avisos de la revisión diaria y del respaldo (7.3).
+4. **Avisos por correo (RF-18, SOL-17):** la única integración externa es el correo saliente. Cada alerta se avisa una sola vez (`correo_enviado_at`) y, si el correo falla, la alerta se genera igual y el aviso se reintenta al día siguiente.
+5. **RNF-03 se mide** con Uptime Kuma: `GET /up` cada minuto (comprueba también la base de datos), meta ≥ 99 % en horario laboral (máx. ~3 h de caída al mes), más avisos de la revisión diaria y del respaldo (7.3).
 
 **Preguntas probables:**
 
@@ -41,9 +42,9 @@ Una hoja por artefacto. Cada hoja dice qué es, las cifras, las decisiones que h
 
 | Cifra | Valor |
 |---|---|
-| Historias | 17 (HU-001 a HU-017); HU-011 y HU-012 divididas en 5 partes → **20 historias estimables** |
-| Puntos | 77 SP; ninguna historia supera 5 SP |
-| MoSCoW | Must 10 · Should 7 · Could 3 |
+| Historias | 19 (HU-001 a HU-019); HU-011 y HU-012 divididas en 5 partes → **22 historias estimables** |
+| Puntos | 82 SP; ninguna historia supera 5 SP |
+| MoSCoW | Must 10 · Should 8 · Could 4 |
 | Formato | *Como … quiero … para …*, CA en Dado/Cuando/Entonces, tabla INVEST |
 
 **Decisiones que hay que saber explicar:**
@@ -56,6 +57,7 @@ Una hoja por artefacto. Cada hoja dice qué es, las cifras, las decisiones que h
 
 - *¿Por qué HU-003 es Must?* Sin registrar documentos no hay nada que controlar; es la base de todas las demás.
 - *¿Qué hace "testeable" a una historia?* Cada CA tiene un escenario BDD con el mismo identificador (por ejemplo HU-003 CA-05 → BDD-003-06).
+- *¿Por qué el correo es Could?* El sistema ya alerta en pantalla (HU-008, Must); el correo es un canal adicional para quien no entra al sistema.
 - *¿Cómo estimaste?* Puntos Fibonacci comparando con HU-001 (3 SP, un formulario con validaciones).
 
 ---
@@ -71,7 +73,7 @@ Una hoja por artefacto. Cada hoja dice qué es, las cifras, las decisiones que h
 | `tipos_documento` | Catálogo administrable | `requiere_numero_poliza` |
 | `documentos` | Fechas, estado, responsable | `CHECK (vencimiento > vigencia)` |
 | `renovaciones` | Fechas anteriores y nuevas | **inmutable** |
-| `alertas` | 30/15/7 días por ciclo | índice único parcial |
+| `alertas` | 30/15/7 días por ciclo | índice único parcial; `correo_enviado_at` |
 | `historial_documentos` | Eventos de cada documento | **inmutable**, autor NULL = "Sistema" |
 | `archivos_documento` | Copias digitales | SHA-256 único por documento |
 
@@ -112,9 +114,9 @@ Una hoja por artefacto. Cada hoja dice qué es, las cifras, las decisiones que h
 
 | Cifra | Valor |
 |---|---|
-| Archivos `.feature` | 17, uno por historia |
-| Escenarios | 153, con etiquetas `@HU`, `@CA`, `@RN`, `@BDD-HHH-NN` |
-| Ejecutados con pasos implementados | HU-003, HU-006, HU-008, HU-009 (las *Must* centrales), HU-012 (inicio de sesión) y HU-017 |
+| Archivos `.feature` | 19, uno por historia |
+| Escenarios | 163, con etiquetas `@HU`, `@CA`, `@RN`, `@BDD-HHH-NN` |
+| Ejecutados con pasos implementados | 80 ejecuciones en verde: HU-003, HU-006, HU-008, HU-009 (las *Must* centrales), HU-012 (inicio de sesión), HU-017, HU-018, HU-019 y la búsqueda de HU-005 |
 
 **Cómo funciona la ejecución:** `npm run bdd` levanta la API Laravel con una base de pruebas (`backend_test`, nunca la de desarrollo), reinicia la base en cada escenario y fija la fecha ("Dado que hoy es 01/12/2026") con `BDD_RELOJ`, que solo actúa en el entorno de pruebas. Los pasos llaman a la API por HTTP, igual que el frontend.
 

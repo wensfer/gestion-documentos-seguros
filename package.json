@@ -7,6 +7,7 @@
     "bdd:login": "cucumber-js --name \"BDD-012-0[1-4] \"",
     "bdd:digitalizacion": "cucumber-js --tags @HU-017",
     "bdd:must": "cucumber-js --tags \"@HU-003 or @HU-006 or @HU-008 or @HU-009\"",
+    "bdd:mejoras": "cucumber-js --tags \"@HU-018 or @HU-019 or @BDD-005-12 or @BDD-005-13 or @BDD-017-09\"",
     "bdd:verificar": "cucumber-js --dry-run"
   },
   "devDependencies": {

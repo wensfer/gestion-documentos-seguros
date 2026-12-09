@@ -61,6 +61,7 @@ Route::middleware(['auth:sanctum', 'activo'])->group(function () {
     Route::get('documentos/{documento}/archivos', [ArchivoDocumentoController::class, 'index']);
     Route::post('documentos/{documento}/archivos', [ArchivoDocumentoController::class, 'store']);
     Route::get('archivos/{archivo}/descarga', [ArchivoDocumentoController::class, 'descargar']);
+    Route::get('archivos/{archivo}/vista', [ArchivoDocumentoController::class, 'vista']);
 
     Route::get('alertas', [AlertaController::class, 'index']);
 

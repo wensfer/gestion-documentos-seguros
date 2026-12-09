@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * - Solo cambian estado (invalidación al corregir el vencimiento, SOL-03, o al
  *   renovar, SOL-11) y
  *   destinatario_id (transferencia de pendientes al reasignar, SOL-02).
+ * - correo_enviado_at: fecha del aviso por correo; se escribe una sola vez
+ *   (RF-18, SOL-17).
  */
 class Alerta extends Model
 {
@@ -47,6 +49,7 @@ class Alerta extends Model
         return [
             'umbral' => 'integer',
             'fecha_vencimiento_ciclo' => 'date',
+            'correo_enviado_at' => 'datetime',
         ];
     }
 

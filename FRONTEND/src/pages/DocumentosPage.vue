@@ -65,7 +65,7 @@ const router = useRouter()
 const { catalogos, cargar: cargarCatalogos } = useCatalogos()
 
 const filtros = ref({
-  buscar: '', tipo_documento_id: null, estado: route.query.estado ?? null,
+  buscar: route.query.buscar ?? '', tipo_documento_id: null, estado: route.query.estado ?? null,
   cliente_id: route.query.cliente_id ? Number(route.query.cliente_id) : null,
   responsable_id: null, desde: null, hasta: null
 })
@@ -103,6 +103,11 @@ function alPaginar ({ pagination }) {
 }
 
 watch(filtros, () => { paginacion.page = 1; cargar() }, { deep: true })
+
+// Búsqueda rápida desde la barra superior estando ya en esta página.
+watch(() => route.query.buscar, (texto) => {
+  if (texto !== undefined) filtros.value.buscar = texto
+})
 
 onMounted(async () => {
   try { await cargarCatalogos() }

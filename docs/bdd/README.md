@@ -80,10 +80,10 @@ BDD_DB=otra_base npm run bdd   # otra base de pruebas
 
 `features/support/world.js` levanta la API en `http://127.0.0.1:8001` con esa base y `features/support/fixture.php` prepara los datos de los `Antecedentes`.
 
-**Estado (2026-12-08):**
+**Estado (2026-12-09):**
 
-1. **Sintaxis con el parser oficial:** realizada. `npm run bdd:verificar` analiza los 153 escenarios (209 ejecuciones al expandir los `Ejemplos`) sin errores.
-2. **Definiciones de pasos:** implementadas y en verde contra la API real para 6 historias (68 ejecuciones, 404 pasos):
+1. **Sintaxis con el parser oficial:** realizada. `npm run bdd:verificar` analiza los 163 escenarios (221 ejecuciones al expandir los `Ejemplos`) sin errores ni pasos ambiguos.
+2. **Definiciones de pasos:** implementadas y en verde contra la API real (80 ejecuciones, 470 pasos):
 
    | Historia | Comando | Ejecuciones | Pasos |
    |---|---|---|---|
@@ -92,20 +92,21 @@ BDD_DB=otra_base npm run bdd   # otra base de pruebas
    | HU-008 Generar alertas | `npm run bdd:must` | 12 | 65 |
    | HU-009 Registrar renovación | `npm run bdd:must` | 15 | 96 |
    | HU-012 Inicio de sesión (BDD-012-01 a 04) | `npm run bdd:login` | 5 | 18 |
-   | HU-017 Digitalizar documentos | `npm run bdd:digitalizacion` | 14 | 77 |
+   | HU-017 Digitalizar documentos (BDD-017-01 a 08) | `npm run bdd:digitalizacion` | 14 | 77 |
+   | Mejoras v1.1: HU-018 correo, HU-019 panel, BDD-005-12/13 búsqueda, BDD-017-09 vista previa | `npm run bdd:mejoras` | 12 | 66 |
 
-   Los pasos están en `features/step_definitions/` (`comunes`, `documentos`, `alertas`, `seguridad`, `digitalizacion`). "Dado que hoy es 01/12/2026" fija la fecha de la API y de la revisión diaria mediante `BDD_RELOJ` (solo en `APP_ENV=testing`). El resto de los `.feature` aún no tiene pasos: Cucumber los informa como *undefined* y genera el esqueleto de código.
+   Los pasos están en `features/step_definitions/` (`comunes`, `documentos`, `alertas`, `consultas`, `seguridad`, `digitalizacion`). Los correos de los escenarios usan el transporte `array` (no salen del equipo). "Dado que hoy es 01/12/2026" fija la fecha de la API y de la revisión diaria mediante `BDD_RELOJ` (solo en `APP_ENV=testing`). El resto de los `.feature` aún no tiene pasos: Cucumber los informa como *undefined* y genera el esqueleto de código.
 3. **Cobertura del comportamiento:** cada escenario está verificado además por pruebas PHPUnit del backend (`BACKEND/tests`, 85 pruebas), vinculadas en `HISTORIAL_CAMBIOS_BDD.md`.
 
 ## Estado de los artefactos
 
 | Artefacto | Estado |
 |---|---|
-| 17 archivos `.feature` (153 escenarios) | ACTUALIZADO · sintaxis validada con Cucumber · pasos de HU-003, 006, 008, 009, 012 (inicio de sesión) y 017 implementados |
+| 19 archivos `.feature` (163 escenarios) | ACTUALIZADO · sintaxis validada con Cucumber · pasos de HU-003, 006, 008, 009, 012 (inicio de sesión), 017, 018, 019 y la búsqueda de HU-005 implementados |
 | BDD_GHERKIN.md | ACTUALIZADO |
 | MATRIZ_TRAZABILIDAD_BDD.md | ACTUALIZADO |
 | CASOS_PRUEBA_BDD.md | ACTUALIZADO (regenerado desde los `.feature`) |
 | HALLAZGOS_BDD.md | ACTUALIZADO (decisiones y nuevas inconsistencias) |
 | HISTORIAL_CAMBIOS_BDD.md | ACTUALIZADO |
 | Definiciones de pasos | PARCIAL: 6 historias, incluidas las *Must* centrales |
-| Ejecución de pruebas | EJECUTADO: 68 ejecuciones, todas pasan (2026-12-08) |
+| Ejecución de pruebas | EJECUTADO: 80 ejecuciones, todas pasan (2026-12-09) |

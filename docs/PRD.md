@@ -1,9 +1,9 @@
 # PRD - Gestión y seguimiento de documentos en empresas aseguradoras
 
-**Versión:** v1.0 - Medición de RNF-03 y correcciones de la revisión del Segundo Parcial
-**Estado:** APROBADO (2026-12-02) — definiciones SOL-05 a SOL-16 aprobadas por el estudiante; v1.0 solo agrega cómo se verifica RNF-03 (sección 7.3)
-**Fecha:** 2026-12-08
-**Versión anterior:** v0.9 (2026-12-02)
+**Versión:** v1.1 - Avisos por correo, panel de inicio, búsqueda rápida y vista previa (sugerencias de la revisión del Segundo Parcial)
+**Estado:** APROBADO (2026-12-09) — definiciones SOL-05 a SOL-17 aprobadas por el estudiante; v1.0 agrega cómo se verifica RNF-03 (7.3); v1.1 agrega RF-18 y amplía RF-05 y RF-17 (12.6)
+**Fecha:** 2026-12-09
+**Versión anterior:** v1.0 (2026-12-08)
 
 > **Convención de fuentes** (según AGENT_PRD):
 > - **Definido:** información confirmada por el estudiante (levantamiento, v0.4 o `arreglo.md`).
@@ -27,10 +27,11 @@ Documento de especificación de requisitos del sistema de gestión y seguimiento
 - Generación de alertas de vencimiento a los 30, 15 y 7 días antes del vencimiento.
 - Registro de renovaciones e historial de estados.
 - **Digitalización de documentos:** copia digital (PDF, JPG o PNG) de cada documento como respaldo, consultable y descargable (RF-17).
-- Consultas y reportes para personal autorizado.
+- Consultas y reportes para personal autorizado, con búsqueda rápida y un panel de inicio con lo que vence en la semana.
+- **Avisos por correo** de las alertas de vencimiento al responsable (RF-18).
 
 **No cubre:**
-- Integraciones con sistemas externos en la primera versión.
+- Integraciones con sistemas externos, salvo el envío de correo saliente (SMTP) de los avisos de vencimiento (RF-18, SOL-17).
 - Procesamiento documental completo (OCR, firma digital, flujos de aprobación). El sistema guarda la copia digital, pero no lee ni interpreta su contenido.
 - Módulos de pago o cobranza de seguros.
 - Acceso directo de los clientes (sus datos son gestionados por personal autorizado).
@@ -117,7 +118,7 @@ Sistema web independiente que centraliza la gestión documental de empresas aseg
 - **Institucional:** cumplir con los requerimientos de la materia.
 - **Legal:** privacidad y protección de la información de clientes.
 - **Seguridad:** acceso restringido por rol (solo personal autorizado).
-- **Integraciones:** sin integraciones con sistemas externos en la primera versión.
+- **Integraciones:** sin integraciones con sistemas externos, salvo el servidor de correo saliente (SMTP) de la aseguradora para los avisos de vencimiento (SOL-17). El sistema solo envía correos; no los recibe.
 
 #### Supuestos
 - El sistema se usará dentro del periodo académico definido.
@@ -148,7 +149,7 @@ Formato: **RF-XX** — descripción clara y verificable del comportamiento. En l
 | RF-02 | El sistema deberá permitir el registro de clientes (persona natural o jurídica) asociados a documentos | Administrador | CRÍTICA | DEFINIDO (actualizado) |
 | RF-03 | El sistema deberá permitir el registro de documentos con tipo (póliza, certificado, documento del cliente, renovación, configurables), cliente asociado y responsable asignado | Personal de seguros, Administrador | CRÍTICA | DEFINIDO (actualizado) |
 | RF-04 | El sistema deberá registrar fechas de vigencia y vencimiento por documento | Personal de seguros, Administrador | CRÍTICA | DEFINIDO |
-| RF-05 | El sistema deberá consultar documentos con filtros por tipo, estado, fecha, cliente y responsable | Personal de seguros, Responsable, Administrador | ALTA | DEFINIDO (actualizado) |
+| RF-05 | El sistema deberá consultar documentos con filtros por tipo, estado, fecha, cliente y responsable, con una búsqueda rápida en un solo cuadro (código, nombre, número de póliza, o nombre o CI/NIT del cliente) y un panel de inicio con los contadores por estado y los documentos que vencen en los próximos 7 días | Personal de seguros, Responsable, Administrador | ALTA | DEFINIDO (actualizado v1.1) |
 | RF-06 | El sistema deberá calcular automáticamente el estado de cada documento (Vigente, Próximo a vencer, Vencido) al registrarlo, consultarlo o renovarlo | Sistema | CRÍTICA | DEFINIDO (actualizado) |
 | RF-07 | El sistema deberá identificar los documentos que alcanzan los umbrales de 30, 15 y 7 días antes del vencimiento y los documentos cuya fecha de vencimiento fue superada | Sistema | CRÍTICA | DEFINIDO (actualizado) |
 | RF-08 | El sistema deberá generar alertas de vencimiento a los 30, 15 y 7 días para el responsable del documento, sin duplicarlas por umbral y ciclo de vigencia, y mostrarlas al supervisor y al administrador | Sistema | CRÍTICA | DEFINIDO (actualizado) |
@@ -167,7 +168,8 @@ Requisitos derivados de las definiciones de `arreglo.md` que no estaban cubierto
 | RF-14 | El sistema deberá permitir gestionar (crear, editar, desactivar) los tipos de documento | Administrador | ALTA | DEFINIDO (aprobado 2026-12-01) | RF-03 menciona "tipos configurables" pero ningún requisito define quién los configura; la matriz RBAC asigna "Gestionar tipos de documentos" al ADM |
 | RF-15 | El sistema deberá permitir modificar los datos de un documento registrado (excepto su historial) | Personal de seguros (documentos asignados), Administrador | ALTA | DEFINIDO (aprobado 2026-12-01) | La matriz RBAC incluye "Modificar documentos"; sin este requisito solo se podrían corregir fechas mediante renovación |
 | RF-16 | El sistema deberá permitir editar y activar/desactivar usuarios y clientes | Administrador | ALTA | DEFINIDO (aprobado 2026-12-01) | Los campos propuestos incluyen "Estado (activo/inactivo)" y la reasignación (RF-13) solo admite usuarios activos; la matriz habla de "Gestionar" usuarios y clientes |
-| RF-17 | El sistema deberá permitir digitalizar los documentos: subir una o varias copias digitales (PDF, JPG o PNG, hasta 10 MB cada una) de cada documento como respaldo, y consultarlas y descargarlas según el rol | Personal de seguros (documentos asignados), Administrador; consulta: Supervisor | ALTA | DEFINIDO (pedido por el docente, 2026-12-02; SOL-16) | El sistema solo controlaba datos y fechas; el docente pidió conservar también el documento digitalizado como respaldo. Reemplaza la exclusión del "archivo adjunto PDF" de SOL-14 |
+| RF-17 | El sistema deberá permitir digitalizar los documentos: subir una o varias copias digitales (PDF, JPG o PNG, hasta 10 MB cada una) de cada documento como respaldo, y consultarlas (con vista previa en la misma pantalla, v1.1) y descargarlas según el rol | Personal de seguros (documentos asignados), Administrador; consulta: Supervisor | ALTA | DEFINIDO (pedido por el docente, 2026-12-02; SOL-16) | El sistema solo controlaba datos y fechas; el docente pidió conservar también el documento digitalizado como respaldo. Reemplaza la exclusión del "archivo adjunto PDF" de SOL-14 |
+| RF-18 | El sistema deberá avisar por correo electrónico al responsable cada alerta de vencimiento (30, 15 y 7 días) que se genere, una sola vez por alerta | Sistema (destinatario: Personal de seguros responsable) | MEDIA | DEFINIDO (sugerido en la revisión del docente, 2026-12-08; SOL-17) | Las alertas solo se veían dentro del sistema: si el responsable no entraba, no se enteraba. El correo llega aunque no inicie sesión |
 
 ### 3.2 Matriz de control de acceso (RBAC)
 
@@ -263,6 +265,15 @@ La **corrección** (RF-15) rectifica un dato registrado por error: actualiza el 
 - Las copias **no se eliminan ni se reemplazan**: forman parte del historial del documento. Cada subida registra el evento "Digitalización".
 - Se guarda la huella SHA-256 de cada archivo: verifica la integridad del respaldo e impide subir dos veces el mismo archivo al mismo documento.
 - Los archivos se guardan fuera del directorio público y solo se descargan con sesión iniciada.
+- La vista previa (v1.1) muestra la copia dentro de la pantalla del documento con los mismos permisos que la descarga.
+
+#### RN-15 — Avisos por correo (Definido, SOL-17)
+- La revisión diaria, después de generar las alertas, envía un correo por cada alerta **pendiente** (activa y del ciclo actual) que todavía no se avisó, al correo del destinatario.
+- Cada alerta se avisa **una sola vez**: se guarda la fecha del envío (`alertas.correo_enviado_at`). Repetir la revisión no reenvía.
+- Si el envío falla, la alerta se genera igual, la revisión continúa y el aviso se reintenta en la siguiente revisión.
+- No se envía correo a usuarios inactivos ni por alertas invalidadas.
+- El correo lleva lo mismo que la alerta en el sistema (documento, cliente, umbral, vencimiento, días restantes) y un enlace al documento; no adjunta copias digitales (RNF-04).
+- No hay recuperación de contraseña por correo: esa parte de SOL-05 se mantiene.
 
 #### RN-13 — Contraseñas y sesión (Definido, SOL-05)
 - La contraseña tiene al menos 8 caracteres e incluye letras y números.
@@ -295,7 +306,7 @@ Formato: **RNF-XX** (antes `NFR-00X`; NFR-002 = RNF-02).
 ### 5.1 Interfaces de usuario
 - **Tipo:** web, aplicación de página única (SPA) con Vue.js y Quasar Framework.
 - **Usuarios:** Administrador, Personal de seguros, Responsable/supervisor.
-- **Navegación:** menú lateral según rol, listados con filtros, formularios de registro, panel de alertas.
+- **Navegación:** menú lateral según rol, búsqueda rápida en la barra superior, panel de inicio (contadores por estado y documentos que vencen esta semana), listados con filtros, formularios de registro, panel de alertas y vista previa de las copias digitales.
 - **Accesibilidad:** nivel básico con componentes de Quasar.
 - **Restricciones:** el menú y las acciones visibles dependen del rol (sección 3.2).
 
@@ -304,14 +315,14 @@ No aplica.
 
 ### 5.3 Interfaces de software
 - **API:** API REST interna entre el frontend Quasar y el backend Laravel; intercambio en formato JSON, autenticación por token (Laravel Sanctum). Fechas en formato ISO `AAAA-MM-DD`; los errores incluyen un mensaje en español y un `codigo` estable *(SOL-15)*.
-- **Sistemas externos:** ninguno en la primera versión.
+- **Sistemas externos:** solo el servidor de correo saliente (SMTP) para los avisos de RF-18; se configura con `MAIL_*` en el `.env` del backend.
 - **Base de datos:** PostgreSQL, accedida solo por el backend.
 
 ### 5.4 Interfaces de comunicación
 - **HTTP/HTTPS:** HTTP en el entorno de desarrollo y HTTPS en producción.
 - **TCP/IP:** aplicable a la comunicación cliente-servidor (navegador ↔ Apache/Laravel).
 - **Seguridad de comunicaciones:** autenticación de la API y control de acceso por rol.
-- **Restricciones de red:** sin comunicaciones con sistemas externos.
+- **Restricciones de red:** la única comunicación externa es el envío de correo (SMTP, preferentemente con TLS) desde el servidor del backend.
 
 ---
 ## 6. OTROS REQUERIMIENTOS
@@ -416,6 +427,7 @@ Entorno nacional en español: interfaz y mensajes en español, fechas mostradas 
 | Fecha de generación | Auto | |
 | Estado | Auto | Activa / Invalidada. Se invalida al corregir la fecha de vencimiento o al renovar (RN-04, SOL-11); se conserva como histórico |
 | Fecha de actualización | Auto | Última transferencia o invalidación |
+| Fecha del aviso por correo | Auto | Vacía hasta que se envía el correo; se escribe una sola vez (RF-18, RN-15) |
 | Leída | — | **Fuera de la v1** (SOL-14) |
 
 #### 6.4.7 Historial de estados *(inferencia necesaria para RF-10)*
@@ -474,7 +486,7 @@ Entorno nacional en español: interfaz y mensajes en español, fechas mostradas 
 | Requisito | Inspección | Prueba | Demostración | Análisis |
 |-----------|------------|--------|--------------|----------|
 | RF-01 a RF-12 | ✓ | ✓ | ✓ | ✓ |
-| RF-13 a RF-17 | ✓ | ✓ | ✓ | ✓ |
+| RF-13 a RF-18 | ✓ | ✓ | ✓ | ✓ |
 | RNF-02, RNF-06, RNF-08 | ✓ | ✓ | — | ✓ |
 | RNF-01 | ✓ | Prueba de carga en el servidor | — | ✓ |
 | RNF-03 | ✓ | Monitoreo continuo con Uptime Kuma (7.3) | ✓ | ✓ |
@@ -499,7 +511,8 @@ Formato: **DADO QUE... CUANDO... ENTONCES...**
 - **RF-14:** DADO QUE el administrador crea un tipo de documento nuevo, CUANDO un usuario SEG registra un documento, ENTONCES puede seleccionar ese tipo; un tipo inactivo no aparece para nuevos registros.
 - **RF-15:** DADO QUE un usuario SEG es responsable de un documento, CUANDO modifica sus datos con valores válidos, ENTONCES el sistema guarda los cambios, recalcula el estado si cambió la fecha y registra la modificación en el historial; si cambió la fecha de vencimiento, invalida las alertas pendientes que ya no corresponden y reinicia la programación de alertas, y si se guarda la misma fecha no reinicia las alertas.
 - **RF-16:** DADO QUE el administrador desactiva un usuario SEG, CUANDO ese usuario intenta iniciar sesión, ENTONCES el acceso es denegado y no puede ser asignado como responsable. DADO QUE un usuario SEG tiene documentos asignados, CUANDO el administrador intenta desactivarlo, ENTONCES el sistema no completa la desactivación hasta que sus documentos se reasignen.
-- **RF-17:** DADO QUE un SEG es responsable de un documento, CUANDO sube un PDF de 2 MB, ENTONCES la copia queda asociada al documento con su huella SHA-256, el historial registra "Digitalización" y el Supervisor puede descargarla. DADO QUE se sube un archivo de otro formato o de más de 10 MB, ENTONCES se rechaza. DADO QUE el archivo ya fue subido al mismo documento, ENTONCES se rechaza como duplicado.
+- **RF-17:** DADO QUE un SEG es responsable de un documento, CUANDO sube un PDF de 2 MB, ENTONCES la copia queda asociada al documento con su huella SHA-256, el historial registra "Digitalización" y el Supervisor puede descargarla. DADO QUE se sube un archivo de otro formato o de más de 10 MB, ENTONCES se rechaza. DADO QUE el archivo ya fue subido al mismo documento, ENTONCES se rechaza como duplicado. DADO QUE un usuario puede ver el documento, CUANDO abre la vista previa de una copia, ENTONCES la ve en la misma pantalla sin descargarla.
+- **RF-18:** DADO QUE un documento de Ana vence en 15 días, CUANDO se ejecuta la revisión diaria, ENTONCES se genera la alerta de 15 días y Ana recibe un correo con el documento, el cliente, la fecha y los días restantes; si la revisión se repite el mismo día, no recibe un segundo correo; si el servidor de correo falla, la alerta se genera igual y el correo se envía en la siguiente revisión.
 
 ### 7.3 Cómo se mide RNF-03 (disponibilidad)
 
@@ -566,6 +579,7 @@ Un mes tiene unos 26 días hábiles de lunes a sábado × 12 horas = **312 horas
 | Errores de registro sin corrección | Mantener datos correctos | Modificación de documentos | RF-15 | 7.2 RF-15 | Prueba de modificación e historial |
 | Personal que deja la empresa | Mantener usuarios y clientes actualizados | Gestión de usuarios y clientes | RF-16 | 7.2 RF-16 | Prueba de desactivación |
 | Documentos físicos sin respaldo | Conservar una copia digital de cada documento | Digitalización | RF-17 | 7.2 RF-17 | Prueba de subida, descarga e integridad |
+| Alertas que nadie ve si no entra al sistema | Avisar al responsable aunque no inicie sesión | Avisos por correo | RF-18 | 7.2 RF-18 | Prueba de envío único y de reintento |
 
 **Trazabilidad:** Problema → Objetivo → Funcionalidad → Requisito → Criterio → Verificación
 
@@ -625,6 +639,7 @@ Siguen por definir, sin efecto en la funcionalidad: el hardware y el servidor de
 | RF-15 | Functional | Modificación de documentos | ALTA | Definido | Errores de registro sin corrección |
 | RF-16 | Functional | Edición y activación/desactivación de usuarios y clientes | ALTA | Definido | Personal que deja la empresa |
 | RF-17 | Functional | Digitalización de documentos (copias de respaldo) | ALTA | Definido (v0.9) | Documentos físicos sin respaldo |
+| RF-18 | Functional | Avisos por correo de las alertas de vencimiento | MEDIA | Definido (v1.1) | Alertas que nadie ve si no entra al sistema |
 | RNF-01 | Non-functional | Rendimiento de consultas y revisión diaria | IMPORTANTE | Definido (v0.8) | - |
 | RNF-02 | Non-functional | RBAC en interfaz y API | CRÍTICA | Definido | - |
 | RNF-03 | Non-functional | Disponibilidad en horario laboral y revisión diaria | IMPORTANTE | Definido (v0.8) | - |
@@ -731,6 +746,19 @@ Origen: revisión del Segundo Parcial (2026-12-08). No cambia ningún requisito;
 | 2 | `GET /up` comprueba también PostgreSQL; la revisión diaria avisa al monitor al terminar (`MONITOR_REVISION_URL`) | 7.3 |
 | 3 | Las notas de decisiones SOL-01 a SOL-16 se movieron de `docs/bdd/` a `docs/agentes/` (ver `docs/bdd/HISTORIAL_CAMBIOS_BDD.md`) | 12.1 a 12.4 |
 | 4 | HU-011 y HU-012 (8 SP) se dividieron en partes de 2 a 5 SP en `docs/historias-usuario.md`; los requisitos RF-11 y RF-12 no cambian | — |
+
+### 12.6 Control de cambios (v1.0 → v1.1)
+
+Origen: "Ideas para mejorar tu sistema" de la revisión del Segundo Parcial (2026-12-08). El estudiante pidió implementarlas todas (2026-12-09), incluido el correo, aunque contradice "sin integraciones externas": se registra como SOL-17.
+
+| # | Cambio | Sección |
+|---|---|---|
+| 1 | Nuevo RF-18 y RN-15: avisos por correo de las alertas (SOL-17). Se admite el correo saliente como única integración externa | 1.2, 2.4, 3, 3.3, 5.3, 5.4 |
+| 2 | RF-05: búsqueda rápida (también por nombre o CI/NIT del cliente) y panel de inicio con los documentos que vencen en 7 días | 3, 5.1 |
+| 3 | RF-17: vista previa de la copia digital en la misma pantalla | 3, RN-14 |
+| 4 | Nueva columna `alertas.correo_enviado_at` | 6.4, `database/schema.sql` |
+
+**PRD v1.1 — ESTADO: APROBADO (2026-12-09)**
 
 **PRD v1.0 — ESTADO: APROBADO (2026-12-08)**
 Historias de usuario: HU-001 a HU-017 en `docs/historias-usuario.md` (HU-011 y HU-012 divididas). Trazabilidad: `docs/trazabilidad.md`.

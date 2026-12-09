@@ -19,6 +19,39 @@
       </div>
     </div>
 
+    <!-- HU-019: documentos que vencen en los próximos 7 días -->
+    <q-card flat bordered class="q-mb-lg">
+      <q-card-section class="row items-center">
+        <div class="text-subtitle1 text-weight-medium">
+          {{ auth.esSeg ? 'Mis documentos que vencen esta semana' : 'Documentos que vencen esta semana' }}
+        </div>
+        <q-badge v-if="semana.length" color="negative" class="q-ml-sm">{{ semana.length }}</q-badge>
+      </q-card-section>
+      <q-separator />
+      <q-list v-if="semana.length" separator>
+        <q-item v-for="d in semana" :key="d.id" clickable :to="{ name: 'documento', params: { id: d.id } }">
+          <q-item-section avatar>
+            <q-avatar :color="d.dias_restantes <= 2 ? 'negative' : 'warning'" text-color="white" size="36px">
+              {{ d.dias_restantes }}
+            </q-avatar>
+          </q-item-section>
+          <q-item-section>
+            <q-item-label>{{ d.codigo }} · {{ d.nombre }}</q-item-label>
+            <q-item-label caption>
+              {{ d.cliente }}<template v-if="!auth.esSeg"> · Responsable: {{ d.responsable }}</template>
+            </q-item-label>
+          </q-item-section>
+          <q-item-section side>
+            <q-item-label>{{ fecha(d.fecha_vencimiento) }}</q-item-label>
+            <q-item-label caption>{{ textoDias(d.dias_restantes) }}</q-item-label>
+          </q-item-section>
+        </q-item>
+      </q-list>
+      <q-card-section v-else class="text-grey-7 text-body2">
+        Ningún documento vence en los próximos 7 días.
+      </q-card-section>
+    </q-card>
+
     <div class="row q-col-gutter-md">
       <div class="col-12 col-md-6">
         <q-card flat bordered>
@@ -70,10 +103,12 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { api } from '@/boot/api'
 import { error } from '@/utils/notificar'
+import { fecha, textoDias } from '@/utils/formato'
 
 const auth = useAuthStore()
 const router = useRouter()
 const resumen = ref(null)
+const semana = computed(() => resumen.value?.vencen_esta_semana ?? [])
 
 const tarjetas = computed(() => {
   const d = resumen.value?.documentos ?? {}

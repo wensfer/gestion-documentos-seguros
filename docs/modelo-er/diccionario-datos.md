@@ -121,7 +121,7 @@ Una **corrección** de fechas (RF-15) no crea filas en esta tabla (RN-12, SOL-03
 
 ## 6. `alertas`
 
-No se elimina. Solo cambian `destinatario_id` (transferencia de pendientes al reasignar) y `estado` (invalidación al corregir el vencimiento). Modelo Eloquent: `Alerta`.
+No se elimina. Solo cambian `destinatario_id` (transferencia de pendientes al reasignar), `estado` (invalidación al corregir el vencimiento) y `correo_enviado_at` (una sola vez, al avisar por correo). Modelo Eloquent: `Alerta`.
 
 | Columna | Tipo | Nulo | Por defecto | Restricciones | Descripción | Origen |
 |---|---|---|---|---|---|---|
@@ -133,6 +133,7 @@ No se elimina. Solo cambian `destinatario_id` (transferencia de pendientes al re
 | `updated_at` | `TIMESTAMP(0)` | Sí | — | | Última transferencia o invalidación | SOL-02, SOL-03 |
 | `estado` | `VARCHAR(10)` | No | `'ACTIVA'` | `CHECK IN ('ACTIVA','INVALIDADA')` | INVALIDADA: ciclo anulado por una corrección efectiva del vencimiento (SOL-03) o cerrado por una renovación (SOL-11). Nunca vuelve a ACTIVA | RN-04, SOL-03, SOL-11 |
 | `destinatario_id` | `BIGINT` | No | — | FK → `users.id` | Responsable actual mientras la alerta está pendiente | RN-05, SOL-02 |
+| `correo_enviado_at` | `TIMESTAMP(0)` | Sí | — | | Fecha y hora del aviso por correo al destinatario. NULL = todavía no se avisó; la revisión diaria envía los pendientes y reintenta los fallidos | RF-18, RN-15, SOL-17 |
 
 **Alerta pendiente:** `estado = 'ACTIVA'` y `fecha_vencimiento_ciclo = documentos.fecha_vencimiento` (ciclo actual).
 
@@ -143,6 +144,7 @@ No se elimina. Solo cambian `destinatario_id` (transferencia de pendientes al re
 
 Reglas de proceso (Laravel):
 - **Revisión diaria (RN-06, SOL-04):** si 0 ≤ días ≤ 30, generar la alerta del umbral más urgente alcanzado (el menor de 30/15/7 que sea ≥ días) si no existe activa en el ciclo. No se generan umbrales menos urgentes ya superados ni alertas para vencidos.
+- **Aviso por correo (RF-18, RN-15, SOL-17):** al final de la revisión diaria, enviar el correo de cada alerta pendiente con `correo_enviado_at` NULL cuyo destinatario esté activo, y guardar la fecha del envío. Un fallo del correo no detiene la revisión.
 - **Reasignación (RN-05, SOL-02):** actualizar `destinatario_id` de las alertas pendientes en la misma transacción que `documentos.responsable_id` y el evento `REASIGNACION`.
 - **Corrección del vencimiento (RN-04, RN-12, SOL-03):** si la fecha cambia, poner `INVALIDADA` las alertas pendientes del ciclo anterior en la misma transacción que la modificación. Si la fecha no cambia, no hacer nada.
 - **Renovación (RN-04, RN-12, SOL-11):** en la misma transacción que crea el registro de `renovaciones`, poner `INVALIDADA` las alertas `ACTIVA` del ciclo que se cierra.

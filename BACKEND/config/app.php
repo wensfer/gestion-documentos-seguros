@@ -54,6 +54,9 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Dirección de la SPA (Quasar): enlaces de los avisos por correo (RF-18).
+    'frontend_url' => env('FRONTEND_URL', 'http://localhost:9000'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

@@ -93,3 +93,13 @@ Característica: Digitalizar documentos
       Cuando "admin@aseguradora.com" intenta eliminar la copia "poliza-firmada.pdf"
       Entonces la operación no existe
       Y el documento "DOC-0001" tiene 1 copia digital
+
+  Regla: La copia se puede ver en la misma pantalla del documento (v1.0)
+
+    @BDD-017-09 @CA-09 @RN-02 @positivo @prioridad-media
+    Escenario: BDD-017-09 Vista previa sin descargar el archivo
+      Dado que el documento "DOC-0001" tiene la copia digital "poliza-firmada.pdf"
+      Cuando "carla@aseguradora.com" abre la vista previa de la copia "poliza-firmada.pdf"
+      Entonces ve el archivo "poliza-firmada.pdf" dentro de la pantalla, sin descargarlo
+      Pero "luis@aseguradora.com" no puede abrir la vista previa
+

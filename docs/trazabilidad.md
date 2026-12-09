@@ -1,6 +1,6 @@
 # Trazabilidad entre artefactos
 
-Conecta los requisitos del PRD (`docs/PRD.md`, v1.0), las historias de usuario (`docs/historias-usuario.md`), las entidades del modelo ER (`docs/modelo-er/`, `database/schema.sql`) y los escenarios BDD (`features/`).
+Conecta los requisitos del PRD (`docs/PRD.md`, v1.1), las historias de usuario (`docs/historias-usuario.md`), las entidades del modelo ER (`docs/modelo-er/`, `database/schema.sql`) y los escenarios BDD (`features/`).
 
 La matriz detallada a nivel de criterio de aceptación y regla de negocio (CA ↔ RN ↔ escenario ↔ caso de prueba) está en `docs/bdd/MATRIZ_TRAZABILIDAD_BDD.md`.
 
@@ -12,7 +12,7 @@ La matriz detallada a nivel de criterio de aceptación y regla de negocio (CA �
 | **RF-02** Registro de clientes | HU-002 | `clientes` | `clientes/HU-002-registrar-cliente.feature`: "BDD-002-01 Registrar un cliente natural" |
 | **RF-03** Registro de documentos con tipo, cliente y responsable | HU-003, HU-014 | `documentos`, `tipos_documento`, `clientes`, `users`, `historial_documentos` | `documentos/HU-003-registrar-documento.feature`: "BDD-003-01 El Personal de seguros registra una póliza y queda como responsable" *(ejecutado con Cucumber)* |
 | **RF-04** Fechas de vigencia y vencimiento | HU-004 | `documentos` | `documentos/HU-004-registrar-fechas-vigencia-vencimiento.feature`: "BDD-004-01 Aceptar fechas coherentes" |
-| **RF-05** Consulta con filtros | HU-005 | `documentos`, `clientes`, `tipos_documento`, `users` | `consultas/HU-005-consultar-documentos.feature`: "BDD-005-01 Filtrar por estado" |
+| **RF-05** Consulta con filtros, búsqueda rápida y panel de inicio | HU-005, HU-019 | `documentos`, `clientes`, `tipos_documento`, `users` | `consultas/HU-005-consultar-documentos.feature`: "BDD-005-01 Filtrar por estado", "BDD-005-12 Buscar con un solo texto" *(ejecutado con Cucumber)*; `consultas/HU-019-panel-de-inicio.feature`: "BDD-019-02 Mis documentos que vencen esta semana" *(ejecutado)* |
 | **RF-06** Cálculo automático del estado | HU-006 | `documentos`, `historial_documentos` | `control-vigencia/HU-006-clasificar-documentos-estado.feature`: "BDD-006-01 Clasificar el documento según los días restantes" *(ejecutado con Cucumber)* |
 | **RF-07** Identificar umbrales 30/15/7 y vencidos | HU-007 | `documentos`, `alertas` | `control-vigencia/HU-007-identificar-documentos-proximos-vencer.feature`: "BDD-007-01 Identificar un documento en un umbral exacto" |
 | **RF-08** Alertas de vencimiento sin duplicados | HU-008 | `alertas`, `documentos`, `users` | `alertas/HU-008-generar-alertas-vencimiento.feature`: "BDD-008-01 Generar la alerta del umbral para el responsable", "BDD-008-03 No duplicar una alerta del mismo ciclo" *(ejecutados con Cucumber)* |
@@ -24,7 +24,8 @@ La matriz detallada a nivel de criterio de aceptación y regla de negocio (CA �
 | **RF-14** Gestión de tipos de documento | HU-014 | `tipos_documento` | `configuracion/HU-014-gestionar-tipos-documento.feature`: "BDD-014-02 Crear un tipo de documento" |
 | **RF-15** Modificación de documentos | HU-015 | `documentos`, `historial_documentos`, `alertas` | `documentos/HU-015-modificar-documento.feature`: "BDD-015-01 Corregir el número de póliza", "BDD-015-10 Corregir el vencimiento invalida las alertas pendientes y reinicia la programación" |
 | **RF-16** Edición y desactivación de usuarios y clientes | HU-016 | `users`, `clientes` | `usuarios/HU-016-editar-desactivar-usuarios-clientes.feature`: "BDD-016-06 Desactivar un usuario" |
-| **RF-17** Digitalización de documentos (copias de respaldo) | HU-017 | `archivos_documento`, `documentos`, `historial_documentos`, `users` | `documentos/HU-017-digitalizar-documentos.feature`: "BDD-017-01 Subir una copia en PDF" *(ejecutado con Cucumber)*, "BDD-017-05 Rechazar el mismo archivo dos veces" |
+| **RF-17** Digitalización de documentos (copias de respaldo) | HU-017 | `archivos_documento`, `documentos`, `historial_documentos`, `users` | `documentos/HU-017-digitalizar-documentos.feature`: "BDD-017-01 Subir una copia en PDF" *(ejecutado con Cucumber)*, "BDD-017-05 Rechazar el mismo archivo dos veces", "BDD-017-09 Vista previa sin descargar el archivo" *(ejecutado)* |
+| **RF-18** Avisos por correo de las alertas | HU-018 | `alertas` (`correo_enviado_at`), `users` | `alertas/HU-018-avisar-por-correo.feature`: "BDD-018-01 La revisión diaria envía el correo de la alerta al responsable", "BDD-018-02 Repetir la revisión el mismo día no reenvía el correo" *(ejecutados con Cucumber)* |
 
 ## 2. Requisitos no funcionales
 
@@ -50,7 +51,7 @@ La matriz detallada a nivel de criterio de aceptación y regla de negocio (CA �
 | `tipos_documento` | RF-03, RF-14 |
 | `documentos` | RF-03 a RF-07, RF-09, RF-11, RF-13, RF-15 |
 | `renovaciones` | RF-09, RF-10, RF-11 |
-| `alertas` | RF-07, RF-08, RF-09, RF-13, RF-15 |
+| `alertas` | RF-07, RF-08, RF-09, RF-13, RF-15, RF-18 |
 | `historial_documentos` | RF-06, RF-10, RF-13, RF-15, RF-17 |
 | `archivos_documento` | RF-17 |
 
@@ -62,7 +63,7 @@ La matriz detallada a nivel de criterio de aceptación y regla de negocio (CA �
 | HU-002 | Must | `clientes/HU-002-registrar-cliente.feature` | 8 |
 | HU-003 | Must | `documentos/HU-003-registrar-documento.feature` | 12 |
 | HU-004 | Must | `documentos/HU-004-registrar-fechas-vigencia-vencimiento.feature` | 5 |
-| HU-005 | Should | `consultas/HU-005-consultar-documentos.feature` | 11 |
+| HU-005 | Should | `consultas/HU-005-consultar-documentos.feature` | 13 |
 | HU-006 | Must | `control-vigencia/HU-006-clasificar-documentos-estado.feature` | 4 |
 | HU-007 | Must | `control-vigencia/HU-007-identificar-documentos-proximos-vencer.feature` | 7 |
 | HU-008 | Must | `alertas/HU-008-generar-alertas-vencimiento.feature` | 9 |
@@ -74,11 +75,13 @@ La matriz detallada a nivel de criterio de aceptación y regla de negocio (CA �
 | HU-014 | Should | `configuracion/HU-014-gestionar-tipos-documento.feature` | 8 |
 | HU-015 | Should | `documentos/HU-015-modificar-documento.feature` | 12 |
 | HU-016 | Should | `usuarios/HU-016-editar-desactivar-usuarios-clientes.feature` | 14 |
-| HU-017 | Must | `documentos/HU-017-digitalizar-documentos.feature` | 8 |
-| **Total** | | 17 archivos | **153** |
+| HU-017 | Must | `documentos/HU-017-digitalizar-documentos.feature` | 9 |
+| HU-018 | Could | `alertas/HU-018-avisar-por-correo.feature` | 4 |
+| HU-019 | Should | `consultas/HU-019-panel-de-inicio.feature` | 3 |
+| **Total** | | 19 archivos | **163** |
 
 ### 3.3 Resultado
 
-- **Requisitos sin historia:** ninguno (RF-01 a RF-17 y RNF-01 a RNF-08).
+- **Requisitos sin historia:** ninguno (RF-01 a RF-18 y RNF-01 a RNF-08).
 - **Historias sin escenario:** ninguna. Las historias *Must* y las restantes tienen escenarios de caso feliz y de error o borde; las partes de HU-011 y HU-012 se identifican por etiqueta.
 - **Entidades sin requisito:** ninguna. Las tablas técnicas de Laravel (`sessions`, `cache`, `jobs`, `personal_access_tokens`…) no son entidades del negocio y no forman parte del modelo ER (ver `docs/modelo-er/diccionario-datos.md`).

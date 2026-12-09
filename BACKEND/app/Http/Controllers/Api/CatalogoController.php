@@ -61,6 +61,25 @@ class CatalogoController extends Controller
                 Documento::ESTADO_VENCIDO => (int) ($conteo[Documento::ESTADO_VENCIDO] ?? 0),
                 'total' => (int) $conteo->sum(),
             ],
+            // HU-019: documentos que vencen en los próximos 7 días (hoy incluido).
+            // El SEG ve los suyos ("mis documentos"); ADM y SUPER, todos.
+            'vencen_esta_semana' => Documento::query()->visiblesPara($usuario)
+                ->whereDate('fecha_vencimiento', '>=', now()->toDateString())
+                ->whereDate('fecha_vencimiento', '<=', now()->addDays(7)->toDateString())
+                ->with(['cliente', 'responsable'])
+                ->orderBy('fecha_vencimiento')
+                ->orderBy('codigo')
+                ->limit(20)
+                ->get()
+                ->map(fn (Documento $d) => [
+                    'id' => $d->id,
+                    'codigo' => $d->codigo,
+                    'nombre' => $d->nombre,
+                    'cliente' => $d->cliente?->nombre_razon_social,
+                    'responsable' => $d->responsable?->nombreCompleto(),
+                    'fecha_vencimiento' => $d->fecha_vencimiento->format('Y-m-d'),
+                    'dias_restantes' => Documento::diasRestantes($d->fecha_vencimiento, now()),
+                ]),
             'alertas_pendientes' => AlertaController::visibles($usuario)->pendientes()->count(),
             'alertas_por_umbral' => collect(Alerta::UMBRALES)->mapWithKeys(fn (int $umbral) => [
                 $umbral => AlertaController::visibles($usuario)->pendientes()->where('umbral', $umbral)->count(),

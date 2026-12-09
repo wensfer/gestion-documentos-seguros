@@ -25,7 +25,8 @@ if (BASE === 'backend') {
 const DOCUMENTOS_RUTA = path.join(BACKEND, 'storage', 'app', 'bdd-documentos');
 // Fecha fija de los escenarios ("Dado que hoy es 01/12/2026"): la leen la API y el fixture.
 const BDD_RELOJ = path.join(BACKEND, 'storage', 'framework', 'bdd-hoy.txt');
-const ENTORNO = { ...process.env, DB_CONNECTION: 'pgsql', DB_DATABASE: BASE, APP_ENV: 'testing', DOCUMENTOS_RUTA, BDD_RELOJ };
+// MAIL_MAILER=array: los avisos por correo (RF-18) no salen del equipo ni ensucian el log de desarrollo.
+const ENTORNO = { ...process.env, DB_CONNECTION: 'pgsql', DB_DATABASE: BASE, APP_ENV: 'testing', DOCUMENTOS_RUTA, BDD_RELOJ, MAIL_MAILER: 'array' };
 
 const CLAVE_POR_DEFECTO = 'Secreta123';
 
@@ -179,10 +180,11 @@ class MundoSeguros extends World {
     return Number(this.fixture('contar', { tabla }));
   }
 
-  fixture(accion, datos) {
+  /** Ejecuta features/support/fixture.php; entornoExtra cambia variables solo para esa llamada. */
+  fixture(accion, datos, entornoExtra = {}) {
     return execFileSync('php', [path.join(__dirname, 'fixture.php'), accion], {
       cwd: RAIZ,
-      env: ENTORNO,
+      env: { ...ENTORNO, ...entornoExtra },
       input: JSON.stringify(datos ?? null),
       stdio: ['pipe', 'pipe', 'pipe'],
       encoding: 'utf8',

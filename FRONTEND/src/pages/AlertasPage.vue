@@ -75,6 +75,8 @@ const columnas = [
   { name: 'dias', label: 'Días restantes', field: r => r.documento?.dias_restantes, format: textoDias, align: 'left' },
   { name: 'destinatario', label: 'Destinatario', field: 'destinatario', align: 'left' },
   { name: 'generada', label: 'Generada', field: 'created_at', format: fechaHora, align: 'left' },
+  // RF-18: aviso por correo al destinatario
+  { name: 'correo', label: 'Correo', field: 'correo_enviado_at', format: v => v ? `Enviado ${fechaHora(v)}` : 'Pendiente', align: 'left' },
   { name: 'estado', label: 'Estado', field: 'estado', align: 'left' }
 ]
 

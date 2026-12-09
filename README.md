@@ -28,7 +28,7 @@ Sistema web que centraliza los documentos de seguros (pólizas, certificados, do
 ├── database/
 │   ├── schema.sql               ← DDL completo (PostgreSQL 18)
 │   └── seed.sql                 ← datos de prueba realistas
-├── features/                    ← 17 archivos .feature (153 escenarios en español) + pasos de Cucumber.js
+├── features/                    ← 19 archivos .feature (163 escenarios en español) + pasos de Cucumber.js
 ├── package.json · cucumber.js   ← ejecución de los escenarios BDD
 ├── BACKEND/                     ← API REST (Laravel 12, PHP 8.2)
 └── FRONTEND/                    ← interfaz web (Vue 3 + Quasar 2)
@@ -73,7 +73,7 @@ npm install
 npx quasar dev
 ```
 
-La revisión diaria de vencimientos se ejecuta con `php artisan schedule:work` (desarrollo) o a mano con `php artisan documentos:revisar-vencimientos`. Más detalle en `BACKEND/README.md` y `FRONTEND/README.md`.
+La revisión diaria de vencimientos se ejecuta con `php artisan schedule:work` (desarrollo) o a mano con `php artisan documentos:revisar-vencimientos`. Al terminar envía por correo los avisos de las alertas nuevas (RF-18): con `MAIL_MAILER=log` (valor de `.env.example`) los correos se escriben en `BACKEND/storage/logs/laravel.log`; en producción se configura `MAIL_MAILER=smtp` y los `MAIL_*` del servidor de correo, y `FRONTEND_URL` para el enlace del correo. Más detalle en `BACKEND/README.md` y `FRONTEND/README.md`.
 
 ### 3. Escenarios BDD
 
@@ -81,10 +81,11 @@ Necesita una base PostgreSQL **de pruebas** (`backend_test` por defecto), porque
 
 ```bash
 npm install
-npm run bdd:verificar        # analiza los 153 escenarios con el parser de Gherkin (dry-run)
+npm run bdd:verificar        # analiza los 163 escenarios con el parser de Gherkin (dry-run)
 npm run bdd:login            # inicio de sesión (HU-012) contra la API real
 npm run bdd:digitalizacion   # digitalización de documentos (HU-017) contra la API real
 npm run bdd:must             # historias Must centrales: registro (HU-003), estado (HU-006), alertas (HU-008) y renovación (HU-009)
+npm run bdd:mejoras          # correo (HU-018), panel (HU-019), búsqueda rápida (BDD-005-12/13) y vista previa (BDD-017-09)
 npm run bdd             # todos; los pasos sin definición se informan como "undefined"
 ```
 
