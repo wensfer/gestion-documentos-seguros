@@ -203,3 +203,33 @@ Totales: 163 escenarios (221 ejecuciones). Ejecutados con Cucumber contra la API
 
 Cambios de soporte: el entorno BDD usa `MAIL_MAILER=array`; `fixture()` acepta variables de entorno por llamada (BDD-018-03 simula el servidor de correo caído); `existen los documentos:` acepta columnas opcionales (`vigencia`, `tipo`, `cliente`, `estado`).
 
+
+---
+
+## 2026-12-09 — Pasos de Cucumber para todas las historias
+
+**Origen:** punto 1 de "Pero te falta…" de la revisión (`WENDY - mejoras.md`): solo HU-003, 006, 008, 009, 012 (inicio de sesión) y 017 tenían pasos; los demás `.feature` quedaban *undefined*.
+
+Se implementaron los pasos de las 12 historias que faltaban (142 ejecuciones, 318 pasos distintos). Resultado de `npm run bdd` contra la API real y PostgreSQL (`backend_test`): **221 ejecuciones y 1 236 pasos, todas pasan**.
+
+| Historia | Archivo de pasos |
+|---|---|
+| HU-001, HU-002, HU-016 | `administracion.steps.js` (nuevo) |
+| HU-014 | `tipos.steps.js` (nuevo) |
+| HU-004, HU-015 | `modificacion.steps.js` (nuevo) |
+| HU-013 | `reasignacion.steps.js` (nuevo) |
+| HU-007 | `vigencia.steps.js` (nuevo) |
+| HU-011 | `reportes.steps.js` (nuevo) |
+| HU-005 (filtros), HU-010 | `consultas.steps.js` |
+| HU-012 (menú, permisos en la API, sesión, contraseñas) | `seguridad.steps.js` |
+
+Cambios de soporte:
+
+- **`features/support/fixture.php`:** nuevas acciones `historial` (documento con eventos en fecha y hora dadas, HU-010), `renovacion` (HU-011), `vencimiento` y `clave` (la contraseña tal como se guardó, para comprobar que es un hash); `revision` acepta documentos que fallan (BDD-007-04, igual que `RevisionVencimientosTest`); `usuarios` y `cliente` aceptan CI y CI/NIT. Cuando el escenario no fija la vigencia, `documento` la adelanta hasta no chocar con la unicidad tipo + cliente + fechas de la base.
+- **`features/support/ayudantes.js`** (nuevo): edición de usuarios, clientes y documentos e instantáneas para "conserva sus datos".
+- **Reloj de prueba:** `BDD_RELOJ` acepta también fecha y hora (`AppServiceProvider`), para el bloqueo de 15 minutos y la expiración de la sesión a las 8 horas.
+- **"el sistema deniega el acceso":** en el inicio de sesión sigue siendo un 422 sin token; en las demás operaciones (detalle, historial o reporte no permitido) es un 403.
+
+Cambio en el backend: el 404 de un documento inexistente responde "Documento no encontrado." (HU-010 CA-07); los demás registros siguen con "El registro solicitado no existe.". Las 96 pruebas PHPUnit pasan.
+
+Nota técnica: Cucumber aplica el tipo `{fecha}` a cualquier grupo de una expresión regular con su mismo patrón, así que los pasos escritos como expresión regular capturan las fechas con `[0-9]{2}/[0-9]{2}/[0-9]{4}`.

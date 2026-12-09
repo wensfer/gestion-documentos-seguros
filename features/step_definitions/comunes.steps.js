@@ -34,7 +34,7 @@ Given('(que )(el usuario ){string} con rol {string} ha iniciado sesión', async 
 Given('existen los clientes:', function (tabla) {
   this.prepararBase();
   for (const fila of tabla.hashes()) {
-    this.fixture('cliente', { nombre: fila.cliente, estado: fila.estado });
+    this.fixture('cliente', { nombre: fila.cliente, estado: fila.estado, ci_nit: fila['CI/NIT'] });
   }
 });
 

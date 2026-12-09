@@ -117,6 +117,7 @@ class MundoSeguros extends World {
       contraseña: u['contraseña'] || CLAVE_POR_DEFECTO,
       rol: u.rol,
       estado: u.estado || 'Activo',
+      ci: u.CI || undefined,
     }));
     this.fixture('usuarios', usuarios);
     for (const u of usuarios) {
@@ -160,6 +161,22 @@ class MundoSeguros extends World {
     this.hoy = iso(fecha);
     // Los tokens tienen vencimiento (Sanctum): al mover el reloj se vuelve a iniciar sesión.
     this.tokens = {};
+  }
+
+  /** Fija fecha y hora exactas (AAAA-MM-DD HH:MM:SS): bloqueo de 15 min y sesión de 8 h (HU-012). */
+  fijarMomento(fechaHora) {
+    this.prepararBase();
+    this.fixture('hoy', { fecha: fechaHora });
+    this.hoy = fechaHora.slice(0, 10);
+    this.momento = fechaHora;
+  }
+
+  /** Snapshot de un registro para comprobar después que "conserva sus datos". */
+  async guardarInstantanea(clave, ruta) {
+    const token = await this.tokenAdministrador();
+    await this.api('GET', ruta, undefined, token);
+    if (this.respuesta.status !== 200) throw new Error(`No se pudo leer ${ruta} (${this.respuesta.status})`);
+    this.instantaneas = { ...this.instantaneas, [clave]: { ruta, datos: this.cuerpo.data } };
   }
 
   /** ids actuales de usuarios, clientes, tipos y documentos. */
@@ -211,6 +228,7 @@ class MundoSeguros extends World {
   async api(metodo, ruta, cuerpo, token) {
     const headers = { Accept: 'application/json', 'Content-Type': 'application/json' };
     if (token) headers.Authorization = `Bearer ${token}`;
+    this.ultimaRuta = ruta;
     this.respuesta = await fetch(`${API}${ruta}`, {
       method: metodo,
       headers,

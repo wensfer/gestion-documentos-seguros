@@ -83,30 +83,35 @@ BDD_DB=otra_base npm run bdd   # otra base de pruebas
 **Estado (2026-12-09):**
 
 1. **Sintaxis con el parser oficial:** realizada. `npm run bdd:verificar` analiza los 163 escenarios (221 ejecuciones al expandir los `Ejemplos`) sin errores ni pasos ambiguos.
-2. **Definiciones de pasos:** implementadas y en verde contra la API real (80 ejecuciones, 470 pasos):
+2. **Definiciones de pasos:** implementadas para las 19 historias y en verde contra la API real: **221 ejecuciones y 1 236 pasos, todas pasan** (`npm run bdd`, 2026-12-09, unos 34 minutos porque la base se reinicia en cada escenario).
 
-   | Historia | Comando | Ejecuciones | Pasos |
-   |---|---|---|---|
-   | HU-003 Registrar documento | `npm run bdd:must` | 13 | 106 |
-   | HU-006 Calcular el estado | `npm run bdd:must` | 9 | 42 |
-   | HU-008 Generar alertas | `npm run bdd:must` | 12 | 65 |
-   | HU-009 Registrar renovación | `npm run bdd:must` | 15 | 96 |
-   | HU-012 Inicio de sesión (BDD-012-01 a 04) | `npm run bdd:login` | 5 | 18 |
-   | HU-017 Digitalizar documentos (BDD-017-01 a 08) | `npm run bdd:digitalizacion` | 14 | 77 |
-   | Mejoras v1.1: HU-018 correo, HU-019 panel, BDD-005-12/13 búsqueda, BDD-017-09 vista previa | `npm run bdd:mejoras` | 12 | 66 |
+   | Archivo de pasos | Historias |
+   |---|---|
+   | `comunes.steps.js` | Fecha fija, sesión y catálogos (todas) |
+   | `administracion.steps.js` | HU-001, HU-002, HU-016 y la edición "cambia el … de … a …" |
+   | `tipos.steps.js` | HU-014 |
+   | `documentos.steps.js` | HU-003, HU-006, HU-009 |
+   | `modificacion.steps.js` | HU-004, HU-015 |
+   | `reasignacion.steps.js` | HU-013 |
+   | `consultas.steps.js` | HU-005, HU-010, HU-019 |
+   | `vigencia.steps.js` | HU-007 |
+   | `alertas.steps.js` | HU-008, HU-018 |
+   | `reportes.steps.js` | HU-011 |
+   | `seguridad.steps.js` | HU-012 |
+   | `digitalizacion.steps.js` | HU-017 |
 
-   Los pasos están en `features/step_definitions/` (`comunes`, `documentos`, `alertas`, `consultas`, `seguridad`, `digitalizacion`). Los correos de los escenarios usan el transporte `array` (no salen del equipo). "Dado que hoy es 01/12/2026" fija la fecha de la API y de la revisión diaria mediante `BDD_RELOJ` (solo en `APP_ENV=testing`). El resto de los `.feature` aún no tiene pasos: Cucumber los informa como *undefined* y genera el esqueleto de código.
-3. **Cobertura del comportamiento:** cada escenario está verificado además por pruebas PHPUnit del backend (`BACKEND/tests`, 85 pruebas), vinculadas en `HISTORIAL_CAMBIOS_BDD.md`.
+   Los correos de los escenarios usan el transporte `array` (no salen del equipo). "Dado que hoy es 01/12/2026" fija la fecha de la API y de la revisión diaria mediante `BDD_RELOJ` (solo en `APP_ENV=testing`); también acepta fecha y hora, para el bloqueo de 15 minutos y la sesión de 8 horas (HU-012). El menú por rol y la redirección al inicio de sesión (HU-012) se comprueban sobre la configuración de la SPA (`router/routes.js`, `router/index.js`, menú de `MainLayout.vue`) y, cuando la función tiene consulta propia, también contra la API.
+3. **Cobertura del comportamiento:** cada escenario está verificado además por pruebas PHPUnit del backend (`BACKEND/tests`, 96 pruebas), vinculadas en `HISTORIAL_CAMBIOS_BDD.md`.
 
 ## Estado de los artefactos
 
 | Artefacto | Estado |
 |---|---|
-| 19 archivos `.feature` (163 escenarios) | ACTUALIZADO · sintaxis validada con Cucumber · pasos de HU-003, 006, 008, 009, 012 (inicio de sesión), 017, 018, 019 y la búsqueda de HU-005 implementados |
+| 19 archivos `.feature` (163 escenarios) | ACTUALIZADO · sintaxis validada con Cucumber · pasos implementados para todas las historias |
 | BDD_GHERKIN.md | ACTUALIZADO |
 | MATRIZ_TRAZABILIDAD_BDD.md | ACTUALIZADO |
 | CASOS_PRUEBA_BDD.md | ACTUALIZADO (regenerado desde los `.feature`) |
 | HALLAZGOS_BDD.md | ACTUALIZADO (decisiones y nuevas inconsistencias) |
 | HISTORIAL_CAMBIOS_BDD.md | ACTUALIZADO |
-| Definiciones de pasos | PARCIAL: 6 historias, incluidas las *Must* centrales |
-| Ejecución de pruebas | EJECUTADO: 80 ejecuciones, todas pasan (2026-12-09) |
+| Definiciones de pasos | COMPLETO: 19 historias |
+| Ejecución de pruebas | EJECUTADO: 221 ejecuciones (1 236 pasos), todas pasan (2026-12-09) |

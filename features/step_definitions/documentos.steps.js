@@ -251,7 +251,7 @@ When('el sistema calcula su estado', async function () {
 });
 
 When(/^se ejecuta la revisión diaria$/, function () {
-  this.resumenRevision = JSON.parse(this.fixture('revision'));
+  this.resumenRevision = JSON.parse(this.fixture('revision', { fallan: this.documentosQueFallan ?? [] }));
 });
 
 Then(/^el estado de "([^"]*)" (?:es|sigue siendo) "([^"]*)"$/, async function (codigo, estado) {
@@ -312,6 +312,7 @@ Given('existen los documentos:', function (tabla) {
       responsable: f.responsable,
       tipo: f.tipo,
       cliente: f.cliente,
+      numero_poliza: f['número de póliza'],
       vigencia,
       vencimiento,
       estado: f.estado ? ESTADOS[f.estado] : undefined,
@@ -436,4 +437,4 @@ Then('la renovación queda registrada con el usuario {string}', function (usuari
   assert.equal(this.cuerpo.renovacion.usuario, usuario);
 });
 
-module.exports = { sumarDias, crearDocumento, verDocumento, historial };
+module.exports = { sumarDias, crearDocumento, verDocumento, historial, registrar, renovaciones, dmy };

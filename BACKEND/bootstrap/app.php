@@ -56,9 +56,13 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
 
-            $mensaje = $e->getPrevious() instanceof ModelNotFoundException
-                ? 'El registro solicitado no existe.'
-                : 'Recurso no encontrado.';
+            $previa = $e->getPrevious();
+            $mensaje = match (true) {
+                // HU-010 CA-07: "documento no encontrado".
+                $previa instanceof ModelNotFoundException && $previa->getModel() === \App\Models\Documento::class => 'Documento no encontrado.',
+                $previa instanceof ModelNotFoundException => 'El registro solicitado no existe.',
+                default => 'Recurso no encontrado.',
+            };
 
             return response()->json(['message' => $mensaje, 'codigo' => 'NO_ENCONTRADO'], 404);
         });

@@ -116,7 +116,7 @@ Una hoja por artefacto. Cada hoja dice qué es, las cifras, las decisiones que h
 |---|---|
 | Archivos `.feature` | 19, uno por historia |
 | Escenarios | 163, con etiquetas `@HU`, `@CA`, `@RN`, `@BDD-HHH-NN` |
-| Ejecutados con pasos implementados | 80 ejecuciones en verde: HU-003, HU-006, HU-008, HU-009 (las *Must* centrales), HU-012 (inicio de sesión), HU-017, HU-018, HU-019 y la búsqueda de HU-005 |
+| Ejecutados con pasos implementados | Las 19 historias: 221 ejecuciones y 1 236 pasos en verde contra la API real (2026-12-09) |
 
 **Cómo funciona la ejecución:** `npm run bdd` levanta la API Laravel con una base de pruebas (`backend_test`, nunca la de desarrollo), reinicia la base en cada escenario y fija la fecha ("Dado que hoy es 01/12/2026") con `BDD_RELOJ`, que solo actúa en el entorno de pruebas. Los pasos llaman a la API por HTTP, igual que el frontend.
 

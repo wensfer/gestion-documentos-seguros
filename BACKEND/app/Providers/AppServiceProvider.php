@@ -35,8 +35,10 @@ class AppServiceProvider extends ServiceProvider
      * Reloj de los escenarios BDD ("Dado que hoy es 01/12/2026").
      *
      * Solo actúa en el entorno "testing" y cuando BDD_RELOJ apunta a un archivo
-     * con una fecha AAAA-MM-DD; en desarrollo y producción no hace nada. Así la
-     * API, la revisión diaria y los fixtures usan la misma fecha de referencia.
+     * con una fecha AAAA-MM-DD (se toma a las 12:00) o con fecha y hora
+     * AAAA-MM-DD HH:MM:SS (bloqueo de inicio de sesión y expiración de la sesión,
+     * HU-012); en desarrollo y producción no hace nada. Así la API, la revisión
+     * diaria y los fixtures usan la misma fecha de referencia.
      */
     private function fijarFechaDePrueba(): void
     {
@@ -48,6 +50,8 @@ class AppServiceProvider extends ServiceProvider
         $fecha = trim((string) file_get_contents($archivo));
         if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $fecha)) {
             Carbon::setTestNow(Carbon::parse($fecha.' 12:00:00'));
+        } elseif (preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $fecha)) {
+            Carbon::setTestNow(Carbon::parse($fecha));
         }
     }
 }

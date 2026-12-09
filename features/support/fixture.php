@@ -10,7 +10,11 @@
  *   php features/support/fixture.php tipos      < json     ([{tipo, requiere, estado}])
  *   php features/support/fixture.php documento  < json     ({codigo, responsable, ...}) escribe el id
  *   php features/support/fixture.php alerta     < json     ({codigo, umbral, ciclo, destinatario?, estado?})
- *   php features/support/fixture.php revision              (revisión diaria con la fecha fija)
+ *   php features/support/fixture.php revision   < json     ({fallan?: [código]}) revisión diaria con la fecha fija
+ *   php features/support/fixture.php historial  < json     ({codigo, responsable, vigencia, vencimiento, estado, eventos}) HU-010
+ *   php features/support/fixture.php renovacion < json     ({codigo, anteriores, nuevas, usuario, fecha}) HU-011
+ *   php features/support/fixture.php vencimiento < json    ({codigo, vencimiento}) cambia la fecha guardada sin historial
+ *   php features/support/fixture.php clave      < json     ({correo}) escribe la contraseña tal como está almacenada
  *   php features/support/fixture.php ids                   (JSON: ids de usuarios, clientes, tipos y documentos)
  *   php features/support/fixture.php contar     < json     ({tabla}) escribe el total de filas
  *
@@ -22,10 +26,12 @@ use App\Models\Alerta;
 use App\Models\Cliente;
 use App\Models\Documento;
 use App\Models\HistorialDocumento;
+use App\Models\Renovacion;
 use App\Models\TipoDocumento;
 use App\Models\User;
 use App\Services\RevisionVencimientosService;
 use Illuminate\Contracts\Console\Kernel;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -112,6 +118,14 @@ switch ($accion) {
         $vigencia = isset($datos['vigencia'])
             ? Carbon::parse($datos['vigencia'])->startOfDay()
             : $vencimiento->copy()->subYear();
+        // Varios documentos del escenario con el mismo tipo, cliente y vencimiento
+        // (p. ej. "4 documentos asignados") chocarían con la unicidad de la base:
+        // si el escenario no fijó la vigencia, se adelanta un día hasta que sea única.
+        if (! isset($datos['vigencia'])) {
+            while (Documento::existeDuplicado($tipo->id, $cliente->id, $vigencia, $vencimiento)) {
+                $vigencia->subDay();
+            }
+        }
         $calculado = Documento::calcularEstado($vencimiento, now());
         $estado = match ($datos['estado'] ?? null) {
             null => $calculado,
@@ -165,7 +179,116 @@ switch ($accion) {
 
     case 'revision':
         // La misma revisión diaria que programa routes/console.php, con "hoy" fijo.
-        echo json_encode(app(RevisionVencimientosService::class)->ejecutar(now())) . "\n";
+        // "fallan": documentos con datos inválidos (BDD-007-04). Se simula el error
+        // igual que RevisionVencimientosTest: la revisión debe omitirlos y seguir.
+        $fallan = Documento::query()->whereIn('codigo', $datos['fallan'] ?? [])->pluck('id')->all();
+        $servicio = $fallan === []
+            ? app(RevisionVencimientosService::class)
+            : new class($fallan) extends RevisionVencimientosService
+            {
+                public function __construct(private array $fallan) {}
+
+                public function revisarDocumento(Documento $documento, CarbonInterface $hoy): array
+                {
+                    if (in_array($documento->id, $this->fallan, true)) {
+                        throw new RuntimeException('Datos inválidos (escenario BDD)');
+                    }
+
+                    return parent::revisarDocumento($documento, $hoy);
+                }
+            };
+        $resumen = $servicio->ejecutar(now());
+        $resumen['omitidos'] = Documento::query()->whereKey($resumen['errores'])->pluck('codigo')->all();
+        echo json_encode($resumen) . "\n";
+        exit(0);
+
+    case 'historial':
+        // HU-010: documento con una trayectoria ya ocurrida, con fecha y hora de cada evento.
+        // eventos: [{fecha_hora, evento, estado_anterior?, estado_nuevo?, usuario? (correo; null = Sistema),
+        //            renovacion?: {vigencia_anterior, vencimiento_anterior, vigencia_nueva, vencimiento_nueva},
+        //            responsable_anterior?, responsable_nuevo? (correos)}]
+        $responsable = usuarioPorCorreo($datos['responsable']);
+        $cliente = clientePorNombre($datos['cliente'] ?? null);
+        $tipo = TipoDocumento::query()->where('nombre', $datos['tipo'] ?? 'Certificado de seguro')->firstOrFail();
+
+        $documento = DB::transaction(function () use ($datos, $responsable, $cliente, $tipo) {
+            $primero = Carbon::parse($datos['eventos'][0]['fecha_hora']);
+            $documento = (new Documento())->forceFill([
+                'codigo' => $datos['codigo'],
+                'nombre' => 'Documento ' . $datos['codigo'],
+                'tipo_documento_id' => $tipo->id,
+                'cliente_id' => $cliente->id,
+                'fecha_vigencia' => $datos['vigencia'],
+                'fecha_vencimiento' => $datos['vencimiento'],
+                'estado' => $datos['estado'],
+                'responsable_id' => $responsable->id,
+                'registrado_por_id' => $responsable->id,
+            ]);
+            $documento->created_at = $primero;
+            $documento->save();
+
+            foreach ($datos['eventos'] as $ev) {
+                $momento = Carbon::parse($ev['fecha_hora']);
+                $usuarioId = isset($ev['usuario']) ? usuarioPorCorreo($ev['usuario'])->id : null;
+                $renovacionId = null;
+                if (isset($ev['renovacion'])) {
+                    $r = $ev['renovacion'];
+                    $renovacion = (new Renovacion())->forceFill([
+                        'documento_id' => $documento->id,
+                        'fecha_vigencia_anterior' => $r['vigencia_anterior'],
+                        'fecha_vencimiento_anterior' => $r['vencimiento_anterior'],
+                        'fecha_vigencia_nueva' => $r['vigencia_nueva'],
+                        'fecha_vencimiento_nueva' => $r['vencimiento_nueva'],
+                        'usuario_id' => $usuarioId,
+                        'created_at' => $momento,
+                    ]);
+                    $renovacion->save();
+                    $renovacionId = $renovacion->id;
+                }
+                $evento = new HistorialDocumento([
+                    'documento_id' => $documento->id,
+                    'evento' => $ev['evento'],
+                    'estado_anterior' => $ev['estado_anterior'] ?? null,
+                    'estado_nuevo' => $ev['estado_nuevo'] ?? null,
+                    'renovacion_id' => $renovacionId,
+                    'responsable_anterior_id' => isset($ev['responsable_anterior']) ? usuarioPorCorreo($ev['responsable_anterior'])->id : null,
+                    'responsable_nuevo_id' => isset($ev['responsable_nuevo']) ? usuarioPorCorreo($ev['responsable_nuevo'])->id : null,
+                    'usuario_id' => $usuarioId,
+                ]);
+                $evento->created_at = $momento;
+                $evento->save();
+            }
+
+            return $documento;
+        });
+        echo $documento->id . "\n";
+        exit(0);
+
+    case 'renovacion':
+        // HU-011: renovación ya registrada en una fecha dada. El documento queda con las nuevas fechas.
+        $documento = Documento::query()->where('codigo', $datos['codigo'])->firstOrFail();
+        $renovacion = (new Renovacion())->forceFill([
+            'documento_id' => $documento->id,
+            'fecha_vigencia_anterior' => $datos['anteriores'][0],
+            'fecha_vencimiento_anterior' => $datos['anteriores'][1],
+            'fecha_vigencia_nueva' => $datos['nuevas'][0],
+            'fecha_vencimiento_nueva' => $datos['nuevas'][1],
+            'usuario_id' => usuarioPorCorreo($datos['usuario'])->id,
+            'created_at' => Carbon::parse($datos['fecha'] . ' 10:00:00'),
+        ]);
+        $renovacion->save();
+        echo $renovacion->id . "\n";
+        exit(0);
+
+    case 'vencimiento':
+        // Estado de partida de un escenario (BDD-015-12): la fecha ya estaba corregida.
+        $documento = Documento::query()->where('codigo', $datos['codigo'])->firstOrFail();
+        $documento->forceFill(['fecha_vencimiento' => $datos['vencimiento']])->save();
+        break;
+
+    case 'clave':
+        // BDD-001-07: la contraseña tal como quedó en la base (debe ser un hash).
+        echo DB::table('users')->where('email', mb_strtolower($datos['correo']))->value('password') . "\n";
         exit(0);
 
     case 'ids':
@@ -195,7 +318,7 @@ switch ($accion) {
             $usuario->forceFill([
                 'nombres' => $nombres,
                 'apellidos' => $apellidos,
-                'ci' => $usuario->ci ?? 'BDD' . substr(md5($correo), 0, 8),
+                'ci' => $fila['ci'] ?? $usuario->ci ?? 'BDD' . substr(md5($correo), 0, 8),
                 'email' => $correo,
                 'password' => $fila['contraseña'],
                 'rol' => strtoupper($fila['rol']),
@@ -206,6 +329,12 @@ switch ($accion) {
 
     case 'cliente':
         $cliente = clientePorNombre($datos['nombre']);
+        if (isset($datos['ci_nit'])) {
+            $cliente->ci_nit = $datos['ci_nit'];
+        }
+        if (isset($datos['tipo'])) {
+            $cliente->tipo_cliente = $datos['tipo'];
+        }
         $cliente->forceFill([
             'email' => $datos['correo'] ?? $cliente->email,
             'estado' => mb_strtoupper($datos['estado'] ?? 'Activo') === 'INACTIVO' ? 'INACTIVO' : 'ACTIVO',

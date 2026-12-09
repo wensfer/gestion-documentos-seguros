@@ -86,12 +86,12 @@ npm run bdd:login            # inicio de sesión (HU-012) contra la API real
 npm run bdd:digitalizacion   # digitalización de documentos (HU-017) contra la API real
 npm run bdd:must             # historias Must centrales: registro (HU-003), estado (HU-006), alertas (HU-008) y renovación (HU-009)
 npm run bdd:mejoras          # correo (HU-018), panel (HU-019), búsqueda rápida (BDD-005-12/13) y vista previa (BDD-017-09)
-npm run bdd             # todos; los pasos sin definición se informan como "undefined"
+npm run bdd             # todos: 221 ejecuciones de las 19 historias (unos 34 minutos)
 ```
 
 ### 4. Pruebas del backend
 
 ```bash
 cd BACKEND
-php artisan test        # 85 pruebas (SQLite en memoria)
+php artisan test        # 96 pruebas (SQLite en memoria)
 ```
