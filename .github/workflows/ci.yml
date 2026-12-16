@@ -147,7 +147,7 @@ jobs:
           (cd src/frontend && npm audit --package-lock-only --json > ../../reports/npm-audit-frontend.json) || true
           npm audit --package-lock-only --json > reports/npm-audit-raiz.json || true
       - name: Trivy (dependencias, configuración e IaC)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           scanners: vuln,misconfig
@@ -198,7 +198,7 @@ jobs:
           for i in $(seq 1 60); do curl -fsS http://localhost:8080/up && break; sleep 3; done
           curl -fsS http://localhost:8080/up
       - name: Trivy (imagen de la API)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: gestion-documentos/backend:local
           severity: HIGH,CRITICAL
