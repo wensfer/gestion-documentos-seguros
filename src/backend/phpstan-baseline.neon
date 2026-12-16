@@ -1,0 +1,661 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:pendientes\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Api/AlertaController.php
+
+		-
+			message: '#^Instanceof between Laravel\\Sanctum\\PersonalAccessToken and Laravel\\Sanctum\\PersonalAccessToken will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nombre_razon_social\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/CatalogoController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:pendientes\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Http/Controllers/Api/CatalogoController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:nombreCompleto\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Api/CatalogoController.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/CatalogoController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Documento\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Api/CatalogoController.php
+
+		-
+			message: '#^Parameter \#1 \$vencimiento of static method App\\Models\\Documento\:\:diasRestantes\(\) expects Carbon\\CarbonInterface, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/CatalogoController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$cliente\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Api/ReporteController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$responsable\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Api/ReporteController.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AlertaResource\:\:\$correo_enviado_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AlertaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AlertaResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AlertaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AlertaResource\:\:\$destinatario\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AlertaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AlertaResource\:\:\$documento\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AlertaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AlertaResource\:\:\$estado\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AlertaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AlertaResource\:\:\$fecha_vencimiento_ciclo\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/AlertaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AlertaResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AlertaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AlertaResource\:\:\$umbral\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AlertaResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\AlertaResource\:\:estaActiva\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/AlertaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ArchivoDocumentoResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ArchivoDocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ArchivoDocumentoResource\:\:\$descripcion\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ArchivoDocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ArchivoDocumentoResource\:\:\$documento_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ArchivoDocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ArchivoDocumentoResource\:\:\$hash_sha256\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ArchivoDocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ArchivoDocumentoResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ArchivoDocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ArchivoDocumentoResource\:\:\$nombre_original\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ArchivoDocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ArchivoDocumentoResource\:\:\$tamano_bytes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ArchivoDocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ArchivoDocumentoResource\:\:\$tipo_mime\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ArchivoDocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ArchivoDocumentoResource\:\:\$usuario\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ArchivoDocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ClienteResource\:\:\$ci_nit\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ClienteResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ClienteResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ClienteResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ClienteResource\:\:\$direccion\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ClienteResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ClienteResource\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ClienteResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ClienteResource\:\:\$estado\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ClienteResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ClienteResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ClienteResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ClienteResource\:\:\$nombre_razon_social\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ClienteResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ClienteResource\:\:\$telefono\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ClienteResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ClienteResource\:\:\$tipo_cliente\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ClienteResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DocumentoResource\:\:\$cliente\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Resources/DocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DocumentoResource\:\:\$cliente_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DocumentoResource\:\:\$codigo\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DocumentoResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DocumentoResource\:\:\$estado\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DocumentoResource\:\:\$fecha_vencimiento\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/DocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DocumentoResource\:\:\$fecha_vigencia\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DocumentoResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DocumentoResource\:\:\$nombre\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DocumentoResource\:\:\$numero_poliza\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DocumentoResource\:\:\$observaciones\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DocumentoResource\:\:\$registradoPor\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/DocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DocumentoResource\:\:\$responsable\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/DocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DocumentoResource\:\:\$responsable_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DocumentoResource\:\:\$tipoDocumento\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Resources/DocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DocumentoResource\:\:\$tipo_documento_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DocumentoResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HistorialResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HistorialResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HistorialResource\:\:\$detalle\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HistorialResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HistorialResource\:\:\$estado_anterior\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HistorialResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HistorialResource\:\:\$estado_nuevo\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HistorialResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HistorialResource\:\:\$evento\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HistorialResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HistorialResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HistorialResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HistorialResource\:\:\$renovacion\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HistorialResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HistorialResource\:\:\$responsableAnterior\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HistorialResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HistorialResource\:\:\$responsableNuevo\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HistorialResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HistorialResource\:\:\$usuario\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HistorialResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\RenovacionResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/RenovacionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\RenovacionResource\:\:\$documento\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Resources/RenovacionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\RenovacionResource\:\:\$documento_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/RenovacionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\RenovacionResource\:\:\$fecha_vencimiento_anterior\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/RenovacionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\RenovacionResource\:\:\$fecha_vencimiento_nueva\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/RenovacionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\RenovacionResource\:\:\$fecha_vigencia_anterior\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/RenovacionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\RenovacionResource\:\:\$fecha_vigencia_nueva\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/RenovacionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\RenovacionResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/RenovacionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\RenovacionResource\:\:\$observaciones\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/RenovacionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\RenovacionResource\:\:\$usuario\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/RenovacionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\TipoDocumentoResource\:\:\$estado\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/TipoDocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\TipoDocumentoResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/TipoDocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\TipoDocumentoResource\:\:\$nombre\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/TipoDocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\TipoDocumentoResource\:\:\$requiere_numero_poliza\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/TipoDocumentoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UsuarioResource\:\:\$apellidos\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UsuarioResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UsuarioResource\:\:\$ci\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UsuarioResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UsuarioResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UsuarioResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UsuarioResource\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UsuarioResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UsuarioResource\:\:\$estado\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UsuarioResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UsuarioResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UsuarioResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UsuarioResource\:\:\$nombres\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UsuarioResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UsuarioResource\:\:\$rol\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UsuarioResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UsuarioResource\:\:\$telefono\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UsuarioResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\UsuarioResource\:\:nombreCompleto\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/UsuarioResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$cliente\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Mail/AlertaVencimientoMail.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$codigo\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Mail/AlertaVencimientoMail.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$fecha_vencimiento\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Mail/AlertaVencimientoMail.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Mail/AlertaVencimientoMail.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:nombreCompleto\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Mail/AlertaVencimientoMail.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:activas\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Alerta.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 1
+			path: app/Providers/AppServiceProvider.php
+
+		-
+			message: '#^Parameter \#1 \$documento of method App\\Services\\EstadoDocumentoService\:\:actualizar\(\) expects App\\Models\\Documento, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/EstadoDocumentoService.php
+
+		-
+			message: '#^Parameter \#1 \$vencimiento of static method App\\Models\\Documento\:\:calcularEstado\(\) expects Carbon\\CarbonInterface, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/EstadoDocumentoService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:pendientes\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/ModificacionDocumentoService.php
+
+		-
+			message: '#^Cannot call method lte\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/ModificacionDocumentoService.php
+
+		-
+			message: '#^Parameter \#1 \$vencimiento of static method App\\Models\\Documento\:\:calcularEstado\(\) expects Carbon\\CarbonInterface, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/ModificacionDocumentoService.php
+
+		-
+			message: '#^Parameter \#3 \$vigencia of static method App\\Models\\Documento\:\:existeDuplicado\(\) expects Carbon\\CarbonInterface, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/ModificacionDocumentoService.php
+
+		-
+			message: '#^Parameter \#4 \$vencimiento of static method App\\Models\\Documento\:\:existeDuplicado\(\) expects Carbon\\CarbonInterface, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/ModificacionDocumentoService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:pendientes\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/ReasignacionResponsableService.php
+
+		-
+			message: '#^Parameter \#1 \$documento of method App\\Services\\ReasignacionResponsableService\:\:reasignar\(\) expects App\\Models\\Documento, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/ReasignacionResponsableService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:pendientes\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/RenovacionDocumentoService.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Services/RenovacionDocumentoService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/RevisionVencimientosService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:nombreCompleto\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/RevisionVencimientosService.php
+
+		-
+			message: '#^Parameter \#1 \$vencimiento of static method App\\Models\\Documento\:\:calcularEstado\(\) expects Carbon\\CarbonInterface, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/RevisionVencimientosService.php
+
+		-
+			message: '#^Parameter \#1 \$vencimiento of static method App\\Models\\Documento\:\:diasRestantes\(\) expects Carbon\\CarbonInterface, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/RevisionVencimientosService.php

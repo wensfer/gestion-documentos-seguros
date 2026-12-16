@@ -1,0 +1,12 @@
+# Análisis estático del backend (calidad: mantenibilidad / fiabilidad).
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - phpstan-baseline.neon
+
+parameters:
+    level: 5
+    paths:
+        - app
+        - routes
+        - database/seeders
+    tmpDir: storage/framework/phpstan
