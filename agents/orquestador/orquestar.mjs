@@ -62,10 +62,10 @@ function log (texto) {
   appendFileSync(join(EVID, 'orquestador.log'), linea + '\n')
 }
 
-/** Ejecuta un comando y devuelve { codigo, salida }. Nunca usa la salida de un agente como comando. */
+/** Ejecuta un comando y devuelve { codigo, salida (stdout + stderr), stdout }. Los reportes JSON se leen solo de stdout: los avisos de stderr los corrompen. Nunca usa la salida de un agente como comando. */
 function ejecutar (comando, argumentos, { cwd = RAIZ, env = {}, shell = false } = {}) {
   const r = spawnSync(comando, argumentos, { cwd, env: { ...process.env, ...env }, encoding: 'utf8', shell, maxBuffer: 256 * 1024 * 1024 })
-  return { codigo: r.status ?? 1, salida: (r.stdout || '') + (r.stderr || '') }
+  return { codigo: r.status ?? 1, salida: (r.stdout || '') + (r.stderr || ''), stdout: r.stdout || '' }
 }
 
 const git = (...a) => ejecutar('git', a)
@@ -234,12 +234,12 @@ function medir () {
   const bdd = ejecutar('node', [join(RAIZ, 'node_modules', '@cucumber', 'cucumber', 'bin', 'cucumber.js'), '--tags', tags, '--format', `json:${relative(RAIZ, r('cucumber.json')).replace(/\\/g, '/')}`, '--format', 'summary'], { cwd: RAIZ })
   writeFileSync(r('cucumber.txt'), redactar(bdd.salida.slice(-6000)))
 
-  writeFileSync(r('phpstan.json'), ejecutar('php', ['vendor/bin/phpstan', 'analyse', '--no-progress', '--memory-limit=1G', '--error-format=json'], { cwd: BACKEND }).salida.replace(/^[^{]*/, ''))
+  writeFileSync(r('phpstan.json'), ejecutar('php', ['vendor/bin/phpstan', 'analyse', '--no-progress', '--memory-limit=1G', '--error-format=json'], { cwd: BACKEND }).stdout.replace(/^[^{]*/, ''))
   const eslint = ejecutar('node', [join(RAIZ, 'src', 'frontend', 'node_modules', 'eslint', 'bin', 'eslint.js'), 'src', '-f', 'json'], { cwd: join(RAIZ, 'src', 'frontend') })
-  writeFileSync(r('eslint.json'), eslint.salida.slice(eslint.salida.indexOf('[')))
-  writeFileSync(r('composer-audit.json'), ejecutar('composer', ['audit', '--format=json'], { cwd: BACKEND, shell: true }).salida.replace(/^[^{]*/, ''))
-  writeFileSync(r('npm-audit-frontend.json'), ejecutar('npm', ['audit', '--json'], { cwd: join(RAIZ, 'src', 'frontend'), shell: true }).salida.replace(/^[^{]*/, ''))
-  writeFileSync(r('npm-audit-raiz.json'), ejecutar('npm', ['audit', '--json'], { cwd: RAIZ, shell: true }).salida.replace(/^[^{]*/, ''))
+  writeFileSync(r('eslint.json'), eslint.stdout.slice(eslint.stdout.indexOf('[')))
+  writeFileSync(r('composer-audit.json'), ejecutar('composer', ['audit', '--format=json'], { cwd: BACKEND, shell: true }).stdout.replace(/^[^{]*/, ''))
+  writeFileSync(r('npm-audit-frontend.json'), ejecutar('npm', ['audit', '--json'], { cwd: join(RAIZ, 'src', 'frontend'), shell: true }).stdout.replace(/^[^{]*/, ''))
+  writeFileSync(r('npm-audit-raiz.json'), ejecutar('npm', ['audit', '--json'], { cwd: RAIZ, shell: true }).stdout.replace(/^[^{]*/, ''))
   ejecutar('npx', ['--yes', 'jscpd@4', 'src/backend/app', 'src/backend/routes', 'src/frontend/src', '--min-tokens', '70', '--reporters', 'json', '--output', r('jscpd').replace(/\\/g, '/'), '--silent'], { shell: true })
   const semgrep = ejecutar('semgrep', ['scan', '--config', 'p/owasp-top-ten', '--config', 'p/php', '--config', 'p/javascript', '--config', 'p/secrets', '--metrics=off', '--json', '-o', r('semgrep.json'), '-q', 'src/backend/app', 'src/backend/routes', 'src/backend/config', 'src/frontend/src'], { env: { PYTHONUTF8: '1' } })
   if (semgrep.codigo !== 0 && !existsSync(r('semgrep.json'))) log('   (Semgrep no disponible en este equipo: lo ejecuta el pipeline)')
