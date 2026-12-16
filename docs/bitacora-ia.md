@@ -68,7 +68,12 @@ Los agentes son instrucciones de sistema reutilizables escritas para el proyecto
 
 ### Proyecto Final: decisiones de la estudiante sobre el trabajo de los agentes
 
-Se registran en el punto de control PC-3 de cada historia (`evidencia/HU-0xx/decisiones-humanas.md`) y se resumen en `evidencia/casos/decision-humana.md`. *(Pendiente de completar por la estudiante con su decisión y su justificación.)*
+Se registran en el punto de control PC-3 de cada historia (`evidencia/HU-0xx/decisiones-humanas.md`) y se resumen en `evidencia/casos/decision-humana.md`.
+
+| Historia | Lo que decidieron los agentes | Lo que decidió la estudiante | Justificación (en sus palabras) |
+|---|---|---|---|
+| HU-021 | Los tres revisores aprobaron la iteración 2 con el middleware registrado en `AppServiceProvider` | **Devolverla** y aprobarla en la iteración 3 | "la devolví para que el middleware quede registrado en un solo lugar" |
+| HU-022 | Los tres revisores aprobaron la iteración 1 | Aprobarla | "ok la apruebo" (siguiendo la recomendación del asistente) |
 
 ## 5. Cómo se controló lo que produjo la IA
 
