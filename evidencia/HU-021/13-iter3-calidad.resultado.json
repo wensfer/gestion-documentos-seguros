@@ -1,0 +1,132 @@
+{
+  "n": "13",
+  "rol": "calidad",
+  "iteracion": 3,
+  "modelo": "sonnet",
+  "inicio": "2026-12-16T14:49:57.314Z",
+  "segundos": 31,
+  "costo_usd": 0.1525436,
+  "turnos": 18,
+  "error": false,
+  "permisos_denegados": [],
+  "salida": {
+    "veredicto": "APROBADO",
+    "motivo": "Las siete métricas medidas cumplen su umbral. Pasan los 25 escenarios BDD (incluidos BDD-021-01 a 04) y las 134 pruebas PHPUnit, según el quality gate. El diff es pequeño y cohesivo: la lógica nueva está en un solo middleware con pruebas de integración. No encontré problemas serios de mantenibilidad. Las métricas que solo se miden en el pipeline quedan SIN_DATOS; en particular, el DAST (SE-04) y la configuración de nginx no se han verificado en local.",
+    "metricas": [
+      {
+        "id": "AF-01",
+        "resultado": 100,
+        "umbral": ">= 100 %",
+        "estado": "CUMPLE",
+        "comentario": "25/25 escenarios, incluidos los de HU-021."
+      },
+      {
+        "id": "AF-02",
+        "resultado": 100,
+        "umbral": ">= 100 %",
+        "estado": "CUMPLE",
+        "comentario": "134 pruebas, 0 fallidas."
+      },
+      {
+        "id": "FI-01",
+        "resultado": null,
+        "umbral": ">= 70 %",
+        "estado": "SIN_DATOS",
+        "comentario": "Cobertura: se mide en CI."
+      },
+      {
+        "id": "FI-02",
+        "resultado": null,
+        "umbral": ">= 100 %",
+        "estado": "SIN_DATOS",
+        "comentario": "E2E: se mide en el pipeline."
+      },
+      {
+        "id": "MA-01",
+        "resultado": 1.5,
+        "umbral": "< 3 %",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "MA-02",
+        "resultado": 0,
+        "umbral": "<= 0 avisos",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "MA-03",
+        "resultado": 0,
+        "umbral": "<= 0 errores",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "SE-01",
+        "resultado": 0,
+        "umbral": "<= 0 hallazgos",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "SE-02",
+        "resultado": 0,
+        "umbral": "<= 0 paquetes",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "SE-03",
+        "resultado": null,
+        "umbral": "<= 0 secretos",
+        "estado": "SIN_DATOS",
+        "comentario": "Gitleaks: se ejecuta en el pipeline."
+      },
+      {
+        "id": "SE-04",
+        "resultado": null,
+        "umbral": "<= 0 alertas",
+        "estado": "SIN_DATOS",
+        "comentario": "ZAP: se ejecuta en el pipeline."
+      },
+      {
+        "id": "EF-01",
+        "resultado": null,
+        "umbral": "< 500 ms",
+        "estado": "SIN_DATOS",
+        "comentario": "k6: se mide en CI."
+      },
+      {
+        "id": "EF-02",
+        "resultado": null,
+        "umbral": "< 1 %",
+        "estado": "SIN_DATOS",
+        "comentario": "k6: se mide en CI."
+      },
+      {
+        "id": "US-01",
+        "resultado": null,
+        "umbral": "<= 0 violaciones",
+        "estado": "SIN_DATOS",
+        "comentario": "axe-core: se mide en el pipeline."
+      },
+      {
+        "id": "US-02",
+        "resultado": null,
+        "umbral": ">= 90 puntos",
+        "estado": "SIN_DATOS",
+        "comentario": "Lighthouse: se mide en el pipeline."
+      }
+    ],
+    "observaciones": [
+      "Menor. `features/step_definitions/cabeceras.steps.js:35-39`: el paso `la respuesta no trae la cabecera {string} con {string}` exige que la cabecera no exista, sea cual sea el valor. El segundo parámetro solo aparece en el mensaje, así que el texto del paso promete menos de lo que comprueba. Convendría que el escenario BDD-021-04 usara `la respuesta no trae la cabecera \"X-Frame-Options\"`, que ya está definido, y eliminar este paso.",
+      "Menor. En BDD-021-04 se inicia sesión dos veces: en `Dado que \"Ana Pérez\" ha iniciado sesión` y otra vez dentro del nuevo paso de `digitalizacion.steps.js:149-155`, que llama a `iniciarSesion`.",
+      "Menor. BDD-021-04 solo comprueba `frame-ancestors 'self'`, no el origen de `FRONTEND_URL` que piden RN-03 y CA-04. Lo cubre la prueba de integración `test_la_vista_previa_solo_admite_marcos_del_sitio_y_de_la_spa`.",
+      "Menor. `src/frontend/docker/nginx.conf:18-28`: las respuestas de `/api` que genera nginx sin llegar a Laravel (por ejemplo, 413 por `client_max_body_size` o 502 con el backend caído) ya no heredan nosniff, X-Frame-Options, Referrer-Policy ni CSP. RN-01 pide las cabeceras en todas las respuestas de `/api`, así que conviene que una persona decida si ese caso debe cubrirse.",
+      "Menor. El cambio de `nginx.conf` no tiene ninguna prueba automática en el diff. Su efecto (cabeceras sin duplicar detrás del proxy) hay que confirmarlo en el pipeline con Docker, E2E y ZAP."
+    ],
+    "observaciones_para_desarrollador": [
+      "Simplificar BDD-021-04 con el paso `la respuesta no trae la cabecera {string}` y borrar la variante con `con {string}`.",
+      "Evitar el inicio de sesión repetido en BDD-021-04.",
+      "Evaluar si las respuestas de error de nginx en `/api` (413, 502) deben llevar cabeceras de seguridad.",
+      "Comprobar en el pipeline las cabeceras detrás de nginx, incluida la vista previa."
+    ],
+    "alertas_inyeccion": []
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "n": "14",
+  "rol": "documentacion",
+  "iteracion": 3,
+  "modelo": "sonnet",
+  "inicio": "2026-12-16T14:51:05.693Z",
+  "segundos": 43,
+  "costo_usd": 0.3780116,
+  "turnos": 24,
+  "error": false,
+  "permisos_denegados": [],
+  "salida": {
+    "resumen": "Documenté HU-021 (aprobada en el PC-3, iteración 3).\n\n- **Trazabilidad:** la fila RNF-10 tiene pruebas, commits, veredictos, hallazgos y estado. El PR queda \"pendiente\". Incluí `92a8178` (registro en `bootstrap/app.php` y cabeceras de nginx), que no está en la lista de commits de agentes pero sí en el historial de la rama.\n- **ADR:** creé ADR-007 porque se agregó un middleware transversal.\n- **OpenAPI:** no hay operaciones nuevas. Documenté las cabeceras de seguridad y la excepción de la vista previa.\n- **ASVS:** corregí la referencia del control 8.1.1, de BDD-021-02 a BDD-021-03 (SEC-HU-021-3, informativo). La fila de trazabilidad lo cuenta entre los hallazgos abiertos de la revisión; ya está corregido en la documentación.\n\nPendiente, según la evidencia:\n- **Errores de nginx:** las respuestas 413, 502 y 504 de `/api` salen sin las cabeceras de RN-01 (SEC-HU-021-1, baja).\n- **Verificación:** nginx y el DAST con ZAP (SE-04) no se han comprobado en local.\n- **HSTS:** la API no lo envía (SEC-HU-021-2, informativo).\n- **ID repetido:** el comentario de `nginx.conf` cita SEC-HU-021-5, pero el hallazgo de duplicación figura como SEC-HU-021-1 en la revisión de la iteración 2. En la iteración 3, ese mismo ID designa los errores de nginx.",
+    "archivos_modificados": [
+      "docs/trazabilidad.md",
+      "docs/arquitectura/adr/ADR-007-cabeceras-seguridad-middleware-global.md",
+      "docs/arquitectura/adr/README.md",
+      "docs/arquitectura/openapi.yaml",
+      "docs/seguridad/asvs.md"
+    ],
+    "adr_creados": [
+      "ADR-007-cabeceras-seguridad-middleware-global.md"
+    ],
+    "propuesta_readme": "En la tabla de entregables del README.md, agregar al final de la fila de arquitectura o de seguridad:\n\n\"Cabeceras de seguridad en la API (HU-021, RNF-10): middleware global de Laravel; la única excepción de marcos es la vista previa de la copia digital. Ver [ADR-007](docs/arquitectura/adr/ADR-007-cabeceras-seguridad-middleware-global.md).\"",
+    "alertas_inyeccion": []
+  }
+}

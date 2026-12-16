@@ -1,0 +1,191 @@
+{
+  "n": "04",
+  "rol": "seguridad",
+  "iteracion": 1,
+  "modelo": "opus",
+  "inicio": "2026-12-16T14:08:17.579Z",
+  "segundos": 94,
+  "costo_usd": 0.7599632,
+  "turnos": 37,
+  "error": false,
+  "permisos_denegados": [
+    {
+      "herramienta": "Grep",
+      "entrada": "{\"pattern\":\"trustProxies|TrustProxies|HttpCache|UriSigner|hasValidSignature|SESSION_DRIVER|temporarySignedRoute|->ip\\\\(\\\\)|RateLimiter|MapRequestPayload|getClientOriginal|isValid\\\\(\",\"path\":\"D:\\\\PROY_"
+    },
+    {
+      "herramienta": "Read",
+      "entrada": "{\"file_path\":\"D:\\\\PROY_AGENTES\\\\src\\\\backend\\\\vendor\\\\symfony\\\\http-foundation\\\\FileBag.php\",\"offset\":20}"
+    },
+    {
+      "herramienta": "Grep",
+      "entrada": "{\"pattern\":\"is_uploaded_file|function isValid|function getRealPath|function move|copy\\\\(\",\"path\":\"D:\\\\PROY_AGENTES\\\\src\\\\backend\\\\vendor\\\\symfony\\\\http-foundation\\\\File\\\\UploadedFile.php\",\"output_mode"
+    },
+    {
+      "herramienta": "Grep",
+      "entrada": "{\"pattern\":\"isValid\\\\(\\\\)|isValidFileInstance|instanceof UploadedFile\",\"path\":\"D:\\\\PROY_AGENTES\\\\src\\\\backend\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Validation\",\"output_mode\":\"content\",\"-C\":2}"
+    }
+  ],
+  "salida": {
+    "veredicto": "RECHAZADO",
+    "motivo": "El código de HU-021 es correcto: no encontré en el diff ningún hallazgo CRITICA, ALTA ni MEDIA. El rechazo se debe al SCA. composer-audit.json informa 7 avisos altos en Symfony 7.4.26 y el quality gate falla en SE-02 (7, umbral 0). Uno de ellos, CVE-2026-149603 (FileBag), afecta al componente que procesa las subidas, y la API expone una subida de archivos con descarga posterior. No hay mitigación ni excepción documentada, así que aplica la regla de rechazo por hallazgo ALTA. El diff no toca composer.lock: la deuda es previa a la historia y los avisos se publicaron hoy (2026-12-16). La corrección es actualizar symfony/* a 7.4.27 o superior. Los agentes no pueden instalar dependencias, por lo que debe hacerlo una persona; después hay que repetir las mediciones. No es necesario reescribir el middleware. Límite de la revisión: la guardia bloquea vendor/, por lo que la explotabilidad de los CVE se evaluó con el título del aviso, la versión instalada y el código de la aplicación, sin prueba de explotación.",
+    "hallazgos": [
+      {
+        "id": "SEC-HU-021-1",
+        "severidad": "ALTA",
+        "titulo": "symfony/http-foundation 7.4.26 vulnerable a CVE-2026-149603 (FileBag), con un endpoint de subida expuesto",
+        "archivo": "src/backend/composer.lock",
+        "linea": 4003,
+        "descripcion": "El aviso indica que peticiones multipart manipuladas hacen que FileBag cree archivos subidos que apuntan a cualquier archivo del servidor. La versión instalada (7.4.26) está en el rango afectado (<7.4.27). La API recibe archivos en POST /api/documentos/{documento}/archivos (routes/api.php:63) y DigitalizacionDocumentoService.php:39 y 49 lee y copia la ruta del UploadedFile; luego el contenido se puede descargar. Un SEG o ADM autenticado podría intentar leer archivos del servidor. La validación de extensión y MIME (PDF, JPG, PNG) en ArchivoDocumentoRequest.php:23-27 reduce el alcance, porque un archivo de texto como .env no debería pasarla, pero quedarían expuestos archivos de esos tipos, por ejemplo copias digitales de otros documentos si se conoce su ruta. No se probó la explotación y vendor/ no se pudo leer. Es una vulnerabilidad previa, no introducida por el diff.",
+        "recomendacion": "Que una persona ejecute `composer update \"symfony/*\" --with-dependencies` para llegar a 7.4.27 o superior, repita composer audit, PHPUnit y BDD, y registre el hallazgo en docs/seguridad/hallazgos.md. Conviene hacerlo en main y luego integrar main en la rama.",
+        "fuente": "SCA",
+        "cwe": "CWE-1395, CWE-73",
+        "owasp_top10": "A03:2025",
+        "asvs": "14.2.1",
+        "stride": "Information disclosure",
+        "es_falso_positivo": false
+      },
+      {
+        "id": "SEC-HU-021-2",
+        "severidad": "MEDIA",
+        "titulo": "symfony/mime 7.4.26 con tres avisos altos de agotamiento de recursos al generar correos",
+        "archivo": "src/backend/composer.lock",
+        "linea": 4289,
+        "descripcion": "CVE-2026-149604 (UTF-8 inválido agota la memoria), CVE-2026-149605 (nombres para mostrar manipulados) y CVE-2026-149606 (espacios largos en cabeceras). La herramienta los califica como altos. El componente se usa: RevisionVencimientosService.php:85 envía correos con el nombre completo del destinatario y AlertaVencimientoMail.php:32 pone el código del documento en el asunto. Se baja a MEDIA porque el nombre del destinatario solo lo edita un ADM (routes/api.php:33-34), nombres y apellidos tienen un máximo de 100 caracteres cada uno (UsuarioRequest.php:45-46) y el envío ocurre en la revisión de vencimientos, no en una petición anónima. El impacto sería detener el envío de alertas. Es previo al diff.",
+        "recomendacion": "Se corrige con la misma actualización de symfony/* a 7.4.27 o superior (SEC-HU-021-1).",
+        "fuente": "SCA",
+        "cwe": "CWE-1395, CWE-400",
+        "owasp_top10": "A03:2025",
+        "asvs": "14.2.1",
+        "stride": "Denial of service",
+        "es_falso_positivo": false
+      },
+      {
+        "id": "SEC-HU-021-3",
+        "severidad": "INFORMATIVA",
+        "titulo": "Avisos altos de Symfony en funciones que la aplicación no usa",
+        "archivo": "src/backend/composer.lock",
+        "linea": 4086,
+        "descripcion": "CVE-2026-149628 (UriSigner), CVE-2026-151726 (PdoSessionHandler) y CVE-2026-149617 (HttpCache/ESI) son altos según la herramienta. La versión instalada está afectada, pero src/backend/app no contiene usos de UriSigner, rutas firmadas, PdoSessionHandler ni HttpCache, y la API se autentica con token Bearer. Se marcan como falso positivo solo en cuanto a explotabilidad en este contexto; siguen contando en SE-02.",
+        "recomendacion": "No suprimirlos: desaparecen con la actualización de SEC-HU-021-1.",
+        "fuente": "SCA",
+        "cwe": "CWE-1395",
+        "owasp_top10": "A03:2025",
+        "asvs": "14.2.1",
+        "stride": "Tampering",
+        "es_falso_positivo": true
+      },
+      {
+        "id": "SEC-HU-021-4",
+        "severidad": "INFORMATIVA",
+        "titulo": "Otros avisos medios y bajos de Symfony 7.4.26",
+        "archivo": "src/backend/composer.lock",
+        "linea": 3688,
+        "descripcion": "composer audit informa además avisos medios y bajos en error-handler, http-foundation, http-kernel, mailer, mime y routing. Los de IP en cabeceras reenviadas (CVE-2026-149622 y CVE-2026-149602) requieren proxies de confianza, que bootstrap/app.php no configura. Los de HttpCache no aplican porque no se usa. El resto no se analizó uno por uno.",
+        "recomendacion": "Actualizar symfony/* a 7.4.27 o superior y confirmar que composer audit queda en 0.",
+        "fuente": "SCA",
+        "cwe": "CWE-1395",
+        "owasp_top10": "A03:2025",
+        "asvs": "14.2.1",
+        "stride": "Tampering",
+        "es_falso_positivo": false
+      },
+      {
+        "id": "SEC-HU-021-5",
+        "severidad": "BAJA",
+        "titulo": "En Docker, nginx agrega sus propias cabeceras a /api y anula la excepción de la vista previa",
+        "archivo": "src/backend/app/Http/Middleware/CabecerasSeguridad.php",
+        "linea": 36,
+        "descripcion": "El middleware quita X-Frame-Options y permite 'self' y FRONTEND_URL en la vista previa. Pero en src/frontend/docker/nginx.conf:18-24 el bloque `location /api/` no define add_header, por lo que hereda los del servidor (líneas 11-16): X-Frame-Options DENY y una CSP con frame-ancestors 'none'. nginx los añade a los del backend y el navegador aplica la política más estricta. Con ese despliegue, un marco directo a /api/archivos/{id}/vista quedaría bloqueado, en contra de RN-03, y el resto de /api lleva cabeceras duplicadas. Falla hacia el lado seguro y la SPA no se afecta, porque muestra la copia con una URL blob: (ArchivosDocumento.vue:141). Las pruebas no lo detectan porque no pasan por nginx. Es una conclusión por lectura de la configuración, no medida en el contenedor.",
+        "recomendacion": "En `location /api/`, usar proxy_hide_header no sirve para esto: conviene declarar ahí un add_header propio (por ejemplo Permissions-Policy) para cortar la herencia y dejar que la API defina X-Frame-Options, CSP, nosniff y Referrer-Policy. Comprobarlo con una petición a través del puerto 8080.",
+        "fuente": "REVISION_MANUAL",
+        "cwe": "CWE-1021",
+        "owasp_top10": "A02:2025",
+        "asvs": "14.4.7",
+        "stride": "Spoofing",
+        "es_falso_positivo": false
+      },
+      {
+        "id": "SEC-HU-021-6",
+        "severidad": "INFORMATIVA",
+        "titulo": "La matriz ASVS cita un escenario equivocado para Cache-Control",
+        "archivo": "docs/seguridad/asvs.md",
+        "linea": 112,
+        "descripcion": "El control 8.1.1 cita BDD-021-02 como evidencia de Cache-Control: no-store, pero ese escenario comprueba X-Powered-By. El correcto es BDD-021-03. Además, 8.2.1 (línea 113) indica `no-store, private`, mientras que el middleware fija `no-store`.",
+        "recomendacion": "Corregir la referencia a BDD-021-03 y ajustar el valor documentado al que realmente devuelve la API.",
+        "fuente": "REVISION_MANUAL",
+        "owasp_top10": "A02:2025",
+        "asvs": "8.1.1",
+        "es_falso_positivo": false
+      }
+    ],
+    "controles_verificados": [
+      {
+        "control": "RN-01 / CA-01: cabeceras en todas las respuestas de /api",
+        "estado": "CUMPLE",
+        "evidencia": "CabecerasSeguridad.php:31-41, registrado primero en la pila global (AppServiceProvider.php, boot). Hay pruebas para 200, 401, 403, 404, 405, 422, 500 y preflight CORS; PHPUnit 134 pruebas, 0 fallidas."
+      },
+      {
+        "control": "CA-02: sin X-Powered-By",
+        "estado": "CUMPLE",
+        "evidencia": "CabecerasSeguridad.php:45-48 la quita de la respuesta y de PHP; src/backend/Dockerfile:21 fija expose_php=Off. BDD-021-02 pasa."
+      },
+      {
+        "control": "RN-02 / CA-03, ASVS 8.2.1: no-store en datos autenticados",
+        "estado": "CUMPLE",
+        "evidencia": "CabecerasSeguridad.php:42 se aplica a toda la API, incluido el login que entrega el token. Cubierto por BDD-021-03 y test_el_inicio_de_sesion_no_se_guarda_en_cache."
+      },
+      {
+        "control": "RN-03 / CA-04: marcos de la vista previa solo desde el sitio y la SPA",
+        "estado": "CUMPLE",
+        "evidencia": "Cumple en la API: CabecerasSeguridad.php:27-28 limita la excepción a la ruta archivos.vista con respuesta exitosa. Detrás de nginx la política es más estricta (SEC-HU-021-5)."
+      },
+      {
+        "control": "A05 Inyección: valor de FRONTEND_URL en la CSP",
+        "estado": "CUMPLE",
+        "evidencia": "El valor viene de la configuración, no del usuario, y la expresión regular solo acepta esquema, host y puerto. Se prueban comodines, punto y coma y varios orígenes. El diff no agrega SQL, v-html ni {!! !!}."
+      },
+      {
+        "control": "A01 Control de acceso",
+        "estado": "CUMPLE",
+        "evidencia": "El diff solo da nombre a una ruta existente, que sigue dentro de auth:sanctum y activo; ArchivoDocumentoController.php:57 autoriza con Gate. Se prueban los casos 401 y 403."
+      },
+      {
+        "control": "A07 Autenticación y sesiones",
+        "estado": "NO_APLICA",
+        "evidencia": "El diff no cambia el inicio de sesión, los tokens ni los límites de intentos."
+      },
+      {
+        "control": "A09 Registro y monitoreo",
+        "estado": "NO_APLICA",
+        "evidencia": "El diff no agrega ni modifica registros; tampoco escribe datos sensibles en logs."
+      },
+      {
+        "control": "A10 Manejo de errores",
+        "estado": "CUMPLE",
+        "evidencia": "Los errores de la vista previa conservan DENY y frame-ancestors 'none'; una URL de la SPA inválida deja solo 'self'."
+      },
+      {
+        "control": "SAST (Semgrep)",
+        "estado": "CUMPLE",
+        "evidencia": "semgrep.json: 0 resultados y 0 errores de ejecución."
+      },
+      {
+        "control": "PHPStan y ESLint",
+        "estado": "CUMPLE",
+        "evidencia": "phpstan.json: 0 errores. Quality gate MA-03: 0 errores de ESLint; eslint.json contiene algunas advertencias, que no se analizaron."
+      },
+      {
+        "control": "ASVS 14.2.1 / SE-02: dependencias sin vulnerabilidades altas (Composer)",
+        "estado": "NO_CUMPLE",
+        "evidencia": "composer-audit.json: 7 avisos altos (3 en http-foundation, 1 en http-kernel, 3 en mime). quality-gate.json: SE-02 = 7, FALLA."
+      },
+      {
+        "control": "SCA de npm (frontend y raíz)",
+        "estado": "CUMPLE",
+        "evidencia": "npm-audit-frontend.json y npm-audit-raiz.json: 0 vulnerabilidades."
+      }
+    ],
+    "alertas_inyeccion": []
+  }
+}

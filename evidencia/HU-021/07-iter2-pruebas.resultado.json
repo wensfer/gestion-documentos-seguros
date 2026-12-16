@@ -1,0 +1,76 @@
+{
+  "n": "07",
+  "rol": "pruebas",
+  "iteracion": 2,
+  "modelo": "sonnet",
+  "inicio": "2026-12-16T14:25:19.863Z",
+  "segundos": 64,
+  "costo_usd": 0.1048432,
+  "turnos": 8,
+  "error": false,
+  "permisos_denegados": [
+    {
+      "herramienta": "Bash",
+      "entrada": "{\"command\":\"cat reports/agentes/HU-021/quality-gate.txt; grep -rn \\\"frontend_url\\\" src/backend/config; git diff main --stat; git log --oneline -6; (cd src/backend && php artisan test 2>&1 | tail -40)\""
+    }
+  ],
+  "salida": {
+    "veredicto": "APROBADO",
+    "motivo": "Ejecuté las pruebas en esta iteración: PHPUnit 134/134 (594 aserciones) y BDD @HU-021 5/5 escenarios (25 pasos). Los cuatro CA están cubiertos con pruebas que comprueban los valores de las cabeceras, incluidos errores (401, 403, 404, 405, 422, 500), preflight CORS, login, los tres roles y la excepción de la vista previa. El quality gate medido por el orquestador figura como APROBADO.",
+    "cobertura_criterios": [
+      {
+        "ca": "CA-01",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-021-01 (2 ejemplos)",
+          "CabecerasSeguridadApiTest::test_las_respuestas_de_error_llevan_las_cabeceras",
+          "CabecerasSeguridadApiTest::test_los_datos_autenticados_llevan_las_cabeceras_y_no_se_guardan_en_cache",
+          "CabecerasSeguridadCasosLimiteApiTest::test_cada_rol_recibe_las_cabeceras",
+          "CabecerasSeguridadCasosLimiteApiTest::test_el_preflight_cors_lleva_las_cabeceras",
+          "CabecerasSeguridadCasosLimiteApiTest::test_un_error_interno_lleva_las_cabeceras"
+        ]
+      },
+      {
+        "ca": "CA-02",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-021-02",
+          "CabecerasSeguridadApiTest::test_la_api_no_revela_la_tecnologia_del_servidor"
+        ]
+      },
+      {
+        "ca": "CA-03",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-021-03",
+          "CabecerasSeguridadApiTest::test_los_datos_autenticados_llevan_las_cabeceras_y_no_se_guardan_en_cache",
+          "CabecerasSeguridadCasosLimiteApiTest::test_el_inicio_de_sesion_no_se_guarda_en_cache"
+        ]
+      },
+      {
+        "ca": "CA-04",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-021-04",
+          "CabecerasSeguridadApiTest::test_la_vista_previa_solo_admite_marcos_del_sitio_y_de_la_spa",
+          "CabecerasSeguridadApiTest::test_un_frontend_url_invalido_no_amplia_los_marcos_permitidos",
+          "CabecerasSeguridadApiTest::test_la_descarga_y_los_errores_de_la_vista_previa_no_admiten_marcos",
+          "CabecerasSeguridadCasosLimiteApiTest::test_la_vista_previa_sin_sesion_no_admite_marcos"
+        ]
+      }
+    ],
+    "resultados": {
+      "phpunit_total": 134,
+      "phpunit_fallidas": 0,
+      "bdd_escenarios": 5,
+      "bdd_fallidos": 0
+    },
+    "pruebas_agregadas": [],
+    "fallos": [],
+    "observaciones_para_desarrollador": [
+      "No bloqueante: BDD-021-04 solo comprueba frame-ancestors 'self'. El origen de FRONTEND_URL se verifica únicamente en PHPUnit.",
+      "Los resultados BDD de este informe (5 escenarios) corresponden solo a @HU-021. Los 25 escenarios del resumen medido son del orquestador y no los volví a ejecutar."
+    ],
+    "alertas_inyeccion": []
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "n": "10",
+  "rol": "desarrollador",
+  "iteracion": 3,
+  "modelo": "opus",
+  "inicio": "2026-12-16T14:40:30.363Z",
+  "segundos": 79,
+  "costo_usd": 0.2702474,
+  "turnos": 18,
+  "error": false,
+  "permisos_denegados": [
+    {
+      "herramienta": "Bash",
+      "entrada": "{\"command\":\"cd /d/PROY_AGENTES; git status --short; git diff main --stat | tail -20; cat src/backend/bootstrap/app.php src/backend/app/Providers/AppServiceProvider.php features/seguridad/HU-021*.featu"
+    }
+  ],
+  "salida": {
+    "resumen": "Iteración 3 de HU-021: se atendieron las observaciones de la revisión humana, sin cambiar el comportamiento de la API.\nEl middleware CabecerasSeguridad queda registrado una sola vez, en bootstrap/app.php; se quitaron el registro y los imports de AppServiceProvider.\nEl paso BDD «la respuesta no trae la cabecera X con Y» ahora exige que la cabecera no esté.\nnginx.conf no se modificó.\nResultados: 134 pruebas PHPUnit y 5 escenarios @HU-021 en verde, y PHPStan sin errores. No se ejecutó la suite BDD completa, que corre el pipeline.",
+    "archivos_modificados": [
+      "src/backend/app/Providers/AppServiceProvider.php",
+      "features/step_definitions/cabeceras.steps.js"
+    ],
+    "criterios_implementados": [
+      {
+        "ca": "CA-01",
+        "como": "El middleware global CabecerasSeguridad, registrado solo en bootstrap/app.php con prepend, pone nosniff, X-Frame-Options DENY, Referrer-Policy y la CSP restrictiva en todo /api, incluidos los errores.",
+        "prueba": "BDD-021-01; CabecerasSeguridadApiTest::test_las_respuestas_de_error_llevan_las_cabeceras; CabecerasSeguridadCasosLimiteApiTest (roles, preflight y error 500)"
+      },
+      {
+        "ca": "CA-02",
+        "como": "El middleware elimina X-Powered-By de la respuesta de Laravel y de las cabeceras que agrega PHP.",
+        "prueba": "BDD-021-02; CabecerasSeguridadApiTest::test_la_api_no_revela_la_tecnologia_del_servidor"
+      },
+      {
+        "ca": "CA-03",
+        "como": "Cache-Control: no-store en todas las respuestas de /api, incluido el inicio de sesión.",
+        "prueba": "BDD-021-03; CabecerasSeguridadApiTest::test_los_datos_autenticados_llevan_las_cabeceras_y_no_se_guardan_en_cache"
+      },
+      {
+        "ca": "CA-04",
+        "como": "La vista previa entregada con éxito usa frame-ancestors 'self' más el origen de FRONTEND_URL y no lleva X-Frame-Options; el paso BDD ahora exige esa ausencia.",
+        "prueba": "BDD-021-04; CabecerasSeguridadApiTest::test_la_vista_previa_solo_admite_marcos_del_sitio_y_de_la_spa"
+      }
+    ],
+    "pruebas_ejecutadas": {
+      "phpunit_total": 134,
+      "phpunit_fallidas": 0,
+      "bdd_escenarios": 5,
+      "bdd_fallidos": 0
+    },
+    "respuesta_a_observaciones": [
+      {
+        "observacion": "1) Registrar el middleware en un solo lugar, bootstrap/app.php, y quitar el de AppServiceProvider.",
+        "accion": "Se quitaron de AppServiceProvider la llamada a prependMiddleware y los imports de CabecerasSeguridad y Kernel. Solo queda el registro de bootstrap/app.php, que ya estaba en la rama y no se modificó. Las pruebas de 401, 404, 405, 500 y preflight siguen en verde con ese único registro."
+      },
+      {
+        "observacion": "2) El paso BDD de X-Frame-Options debe exigir que la cabecera no esté, no solo que no diga DENY.",
+        "accion": "En features/step_definitions/cabeceras.steps.js el paso compara ahora la cabecera con null y muestra el valor recibido si falla. El archivo .feature no se modificó."
+      },
+      {
+        "observacion": "3) nginx.conf ya se corrigió en la rama (SEC-HU-021-5): no modificarlo.",
+        "accion": "No se modificó."
+      }
+    ],
+    "decisiones": [
+      "El paso «la respuesta no trae la cabecera {string} con {string}» es ahora más estricto que su texto: falla si la cabecera está con cualquier valor. El valor del .feature (DENY) solo se usa en el mensaje de error. Si se quiere que el texto coincida, el humano puede cambiar el escenario a «la respuesta no trae la cabecera \"X-Frame-Options\"», paso que ya existe."
+    ],
+    "mensaje_commit": "HU-021: registro único del middleware y paso BDD más estricto\n\n- AppServiceProvider: se quita el registro duplicado de CabecerasSeguridad;\n  queda solo el de bootstrap/app.php, como los demás middleware.\n- Paso BDD «no trae la cabecera X con Y»: exige que la cabecera no esté,\n  porque otro valor (p. ej. SAMEORIGIN) también bloquearía la vista previa\n  en la SPA (RN-03, CA-04).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "alertas_inyeccion": []
+  }
+}
