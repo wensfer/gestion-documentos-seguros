@@ -13,7 +13,7 @@
 -- sistema (RN-01): días = fecha_vencimiento - hoy; > 30 VIGENTE, 0..30
 -- PROXIMO_A_VENCER, < 0 VENCIDO.
 --
--- Contraseña de todos los usuarios: Clave2026 (hash bcrypt, RNF-08).
+-- Los usuarios comparten una contraseña de prueba, guardada solo como hash bcrypt (RNF-08).
 -- Los nombres, CI, NIT y correos son ficticios.
 -- =============================================================================
 
