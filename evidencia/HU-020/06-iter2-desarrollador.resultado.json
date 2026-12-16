@@ -1,0 +1,107 @@
+{
+  "n": "06",
+  "rol": "desarrollador",
+  "iteracion": 2,
+  "modelo": "opus",
+  "inicio": "2026-12-16T14:40:06.748Z",
+  "segundos": 488,
+  "costo_usd": 1.0850012,
+  "turnos": 60,
+  "error": false,
+  "permisos_denegados": [
+    {
+      "herramienta": "Bash",
+      "entrada": "{\"command\":\"ls; cat docker-compose*.yml; find . -name \\\"*nginx*\\\" -not -path \\\"*/node_modules/*\\\" -not -path \\\"*/vendor/*\\\" | xargs cat; find . -iname \\\"Dockerfile*\\\" -not -path \\\"*/node_modules/*\\\" -"
+    },
+    {
+      "herramienta": "Read",
+      "entrada": "{\"file_path\":\"D:\\\\PROY_AGENTES_2\\\\src\\\\backend\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\TrustProxies.php\"}"
+    },
+    {
+      "herramienta": "Grep",
+      "entrada": "{\"pattern\":\"MONITOR|FRONTEND_URL\",\"glob\":\"{*.example,**/.env.example}\",\"output_mode\":\"content\"}"
+    },
+    {
+      "herramienta": "Bash",
+      "entrada": "{\"command\":\"python - <<'E'\\ndef r(p,*prs):\\n    s=open(p,encoding='utf-8',newline='').read(); crlf='\\\\r\\\\n' in s; s=s.replace('\\\\r\\\\n','\\\\n')\\n    for a,b in prs:\\n        assert s.count(a)==1,(p,a); "
+    },
+    {
+      "herramienta": "Edit",
+      "entrada": "{\"file_path\":\"D:\\\\PROY_AGENTES_2\\\\docker-compose.yml\",\"old_string\":\"  MONITOR_REVISION_URL: ${MONITOR_REVISION_URL:-}\\n\",\"new_string\":\"  MONITOR_REVISION_URL: ${MONITOR_REVISION_URL:-}\\n  # HU-020: \\\""
+    },
+    {
+      "herramienta": "Bash",
+      "entrada": "{\"command\":\"cd D:/PROY_AGENTES_2 && git status --short\"}"
+    }
+  ],
+  "salida": {
+    "resumen": "Iteración 2 de HU-020. La API ya puede registrar la IP real del cliente detrás de nginx: los proxies de confianza se configuran con TRUSTED_PROXIES (vacío por defecto) y solo se aceptan X-Forwarded-For y X-Forwarded-Proto.\nPOST /login tiene ahora un límite de 30 peticiones por minuto por IP, y los eventos se depuran a diario con una retención de 365 días (mínimo 30).\nPENDIENTE, NO RESUELTO EN DOCKER: falta declarar TRUSTED_PROXIES en docker-compose.yml. La guardia me impide escribir ese archivo. Hasta que alguien agregue esa línea, SEC-HU-020-1 sigue abierto en Docker: se guardará la IP de nginx y, además, todos los usuarios compartirán el mismo límite de 30 inicios de sesión por minuto.\nPruebas: PHPUnit 147 de 147, BDD @HU-020 y @HU-012 25 de 25, PHPStan sin avisos. No probé el sistema en Docker ni la depuración sobre PostgreSQL (las pruebas PHPUnit usan SQLite).",
+    "archivos_modificados": [
+      "src/backend/config/seguridad.php",
+      "src/backend/app/Providers/AppServiceProvider.php",
+      "src/backend/app/Http/Controllers/Api/AuthController.php",
+      "src/backend/app/Models/EventoSeguridad.php",
+      "src/backend/routes/api.php",
+      "src/backend/routes/console.php",
+      "tests/integration/Api/EventosSeguridadDespliegueApiTest.php"
+    ],
+    "criterios_implementados": [
+      {
+        "ca": "CA-01",
+        "como": "LOGIN_EXITOSO con usuario e IP (iteración 1). La IP es la del cliente cuando la petición llega por un proxy declarado en TRUSTED_PROXIES.",
+        "prueba": "EventosSeguridadApiTest::test_el_inicio_de_sesion_exitoso_registra_usuario_ip_metodo_ruta_y_fecha; EventosSeguridadDespliegueApiTest::test_desde_un_proxy_de_confianza_se_guarda_la_ip_del_cliente y test_desde_un_origen_no_confiable_se_ignora_la_cabecera; BDD @HU-020"
+      },
+      {
+        "ca": "CA-02",
+        "como": "LOGIN_FALLIDO con el correo normalizado y sin la contraseña (iteración 1, sin cambios).",
+        "prueba": "EventosSeguridadApiTest::test_el_inicio_de_sesion_fallido_registra_el_correo_sin_la_contrasena; BDD @HU-020"
+      },
+      {
+        "ca": "CA-03",
+        "como": "LOGIN_BLOQUEADO al intentar durante el bloqueo por correo (iteración 1). El límite nuevo por IP es independiente y más alto (30 por minuto), así que no lo oculta en el caso del criterio.",
+        "prueba": "EventosSeguridadApiTest::test_el_intento_durante_el_bloqueo_se_registra_como_bloqueado; BDD @HU-020 y @HU-012"
+      },
+      {
+        "ca": "CA-04",
+        "como": "El middleware RegistrarAccesoDenegado guarda usuario, método y ruta (iteración 1), ahora con la IP del cliente detrás de un proxy de confianza.",
+        "prueba": "EventosSeguridadApiTest::test_un_403_por_rol_registra_usuario_metodo_y_ruta; EventosSeguridadDespliegueApiTest::test_el_acceso_denegado_guarda_la_ip_del_cliente; BDD @HU-020"
+      },
+      {
+        "ca": "CA-05",
+        "como": "GET /api/eventos-seguridad solo para ADM, sin rutas de escritura (iteración 1, sin cambios).",
+        "prueba": "EventosSeguridadApiTest::test_solo_el_administrador_consulta_los_eventos y test_la_api_no_permite_modificar_ni_borrar_eventos; BDD @HU-020"
+      }
+    ],
+    "pruebas_ejecutadas": {
+      "phpunit_total": 147,
+      "phpunit_fallidas": 0,
+      "bdd_escenarios": 25,
+      "bdd_fallidos": 0
+    },
+    "decisiones": [
+      "ACCIÓN HUMANA NECESARIA: agregar en docker-compose.yml, dentro de x-backend-env, la línea TRUSTED_PROXIES: \"${TRUSTED_PROXIES:-*}\" y, opcionalmente, EVENTOS_SEGURIDAD_RETENCION_DIAS: ${EVENTOS_SEGURIDAD_RETENCION_DIAS:-365}. Intenté hacerlo y la guardia lo bloqueó porque el archivo está fuera de las rutas permitidas. Debe agregarse antes de desplegar esta versión: sin ella se registra la IP de nginx y el límite de 30 inicios de sesión por minuto se aplica a todos los usuarios juntos.",
+      "El valor '*' solo es seguro mientras el servicio backend no publique puertos. Si hay otro proxy delante de nginx (por ejemplo, para TLS), '*' registraría la IP de ese proxy y habría que ajustar la configuración.",
+      "Los proxies de confianza se configuran en AppServiceProvider y no en bootstrap/app.php, como sugería la observación. La guardia no permite escribir en bootstrap/, y en el proveedor ya está cargada la configuración, por lo que funciona con config:cache.",
+      "Límite de 30 peticiones por minuto por IP en /login (AuthController::MAX_PETICIONES_IP). Cuenta también los inicios exitosos. Conviene revisarlo si muchos usuarios salen por una misma IP (NAT de oficina).",
+      "Las peticiones rechazadas por el límite de IP (429, código LIMITE_PETICIONES) no generan evento, para que la tabla no crezca con ellas. RN-01 no define un tipo para este caso; los intentos anteriores del mismo minuto sí quedan registrados.",
+      "La retención de 365 días es un valor propuesto, no viene de la historia. Un valor configurado menor que 30 se trata como 30, para que un error de configuración no vacíe el registro. La depuración corre a las 02:00 en el programador de tareas, fuera de la API (RN-03).",
+      "Conviene actualizar T-17 en docs/seguridad/modelo-amenazas.md (ya hay límite por IP en /login) y 8.3.x en docs/seguridad/asvs.md (ya hay retención para los eventos de seguridad). No puedo escribir en docs/."
+    ],
+    "respuesta_a_observaciones": [
+      {
+        "observacion": "1. [seguridad] La IP registrada en Docker es la de nginx; hallazgo MEDIA sin mitigación (SEC-HU-020-1)",
+        "accion": "Atendida en el código, PENDIENTE en el despliegue. La API obtiene la IP del cliente cuando el proxy está en TRUSTED_PROXIES, pero no pude declarar la variable en docker-compose.yml (bloqueado por la guardia). El hallazgo no queda cerrado en Docker hasta que se agregue la línea indicada en decisiones."
+      },
+      {
+        "observacion": "2. [SEC-HU-020-1 MEDIA] Configurar trustProxies con valor del despliegue, vacío por defecto, y agregar dos pruebas",
+        "accion": "Hecho en AppServiceProvider con config/seguridad.php: vacío por defecto y solo X-Forwarded-For y X-Forwarded-Proto. Pruebas: (1) proxy de confianza con '*', IP única y lista, también cuando el cliente antepone una IP falsa; (2) origen no confiable, con y sin proxy configurado, donde la cabecera se ignora. Agregué además la IP en ACCESO_DENEGADO y que X-Forwarded-Host no cambie el host. La configuración advierte de no usar rangos privados completos."
+      },
+      {
+        "observacion": "3. [SEC-HU-020-2 BAJA] Crecimiento sin límite de eventos_seguridad desde /login",
+        "accion": "Hecho: middleware throttle:login-ip de 30 peticiones por minuto por IP, con respuesta 429 en español, y depuración diaria con model:prune de los eventos de más de 365 días. Hay pruebas del límite (cambiar de correo no lo evita, otra IP no se ve afectada, se libera al minuto), de la retención y de la programación de la tarea. El límite solo distingue clientes en Docker cuando se declare TRUSTED_PROXIES. T-17 queda por actualizar por un humano, porque no puedo escribir en docs/."
+      }
+    ],
+    "mensaje_commit": "HU-020: IP real tras el proxy, límite por IP y retención\n\n- Proxies de confianza configurables con TRUSTED_PROXIES (vacío por\n  defecto); solo se aceptan X-Forwarded-For y X-Forwarded-Proto\n  (SEC-HU-020-1).\n- POST /login: límite de 30 peticiones por minuto por IP, además del\n  bloqueo por correo de HU-012 (SEC-HU-020-2).\n- Depuración diaria de eventos_seguridad: 365 días de retención, mínimo 30.\n- Pruebas de integración de la IP, el límite y la retención.\n\nPendiente: declarar TRUSTED_PROXIES en docker-compose.yml. Sin esa\nvariable, en Docker se registra la IP de nginx y el límite es común a\ntodos los usuarios.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "alertas_inyeccion": []
+  }
+}

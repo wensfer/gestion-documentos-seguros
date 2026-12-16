@@ -1,0 +1,156 @@
+{
+  "n": "08",
+  "rol": "seguridad",
+  "iteracion": 2,
+  "modelo": "opus",
+  "inicio": "2026-12-16T14:54:01.594Z",
+  "segundos": 69,
+  "costo_usd": 0.6297931999999999,
+  "turnos": 25,
+  "error": false,
+  "permisos_denegados": [
+    {
+      "herramienta": "Read",
+      "entrada": "{\"file_path\":\"D:\\\\PROY_AGENTES_2\\\\src\\\\backend\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\TrustProxies.php\"}"
+    }
+  ],
+  "salida": {
+    "veredicto": "APROBADO",
+    "motivo": "No hay hallazgos CRITICA, ALTA ni MEDIA abiertos. Los dos hallazgos de la iteración 1 están corregidos. SEC-HU-020-1: la IP del cliente se obtiene de X-Forwarded-For solo desde proxies de confianza. El valor por defecto es vacío; docker-compose usa \"*\", válido porque el backend no publica puertos. Hay pruebas contra la falsificación de la cabecera. SEC-HU-020-2: POST /login tiene un límite de 30 peticiones por minuto por IP y los eventos se depuran a los 365 días, con un mínimo de 30. La consulta es solo para ADM y se valida en el servidor, no hay rutas de escritura, no se guardan contraseña, token ni cuerpo, y un fallo del registro no cambia la respuesta. Herramientas: Semgrep 0, composer audit 0, npm audit 0, PHPStan 0 avisos nuevos, quality gate aprobado. Quedan 2 hallazgos BAJA y 2 INFORMATIVA que no bloquean. Alcance: la conclusión sale de leer código, configuración y reportes; no se ejecutó el sistema en Docker. El cambio de docker-compose.yml no aparece en diff.patch, así que se revisó directamente en la rama. La guardia bloqueó la lectura de TrustProxies en vendor; su comportamiento se apoya en las pruebas de integración.",
+    "hallazgos": [
+      {
+        "id": "SEC-HU-020-3",
+        "severidad": "BAJA",
+        "titulo": "Con otro proxy delante de nginx, la IP registrada y el límite por IP vuelven a ser los de ese proxy",
+        "archivo": "docker-compose.yml",
+        "linea": 35,
+        "descripcion": "nginx solo escucha HTTP en el puerto 8080, así que en producción el HTTPS lo termina normalmente otro proxy. Con TRUSTED_PROXIES='*' solo se confía en quien se conecta directamente (nginx), y la última IP que nginx agrega a X-Forwarded-For sería la del proxy TLS. Los eventos guardarían esa IP y todos los usuarios compartirían el límite de 30 inicios de sesión por minuto, con lo que un atacante podría impedir el inicio de sesión a los demás. No afecta al despliegue actual de docker-compose con acceso directo a nginx. El comentario de la variable no advierte este caso.",
+        "recomendacion": "Documentar junto a TRUSTED_PROXIES que, si hay un proxy TLS delante, debe listarse la IP de nginx y la de ese proxy en lugar de '*', o configurar set_real_ip_from y real_ip_header en nginx. Verificar la IP guardada en un evento tras cada despliegue.",
+        "fuente": "REVISION_MANUAL",
+        "cwe": "CWE-348",
+        "owasp_top10": "A02:2025 Security Misconfiguration",
+        "asvs": "7.1.4",
+        "stride": "Repudiation / Denial of service",
+        "es_falso_positivo": false
+      },
+      {
+        "id": "SEC-HU-020-4",
+        "severidad": "BAJA",
+        "titulo": "Un correo muy largo en /login puede provocar un error 500 sin dejar evento",
+        "archivo": "src/backend/app/Http/Controllers/Api/AuthController.php",
+        "linea": 41,
+        "descripcion": "El campo email no tiene longitud máxima. El correo forma parte de la clave del RateLimiter ('login:'+correo) y la columna cache.key es de 255 caracteres, con CACHE_STORE=database en Docker. Si la regla 'email' acepta un correo más largo, en PostgreSQL fallaría RateLimiter::hit (línea 61) antes de registrar LOGIN_FALLIDO: respuesta 500, intento sin evento y una excepción SQL con el correo en el log. No permite entrar ni evitar el bloqueo de una cuenta real, y el límite por IP acota la repetición. La validación y la clave son anteriores a esta historia (HU-012), pero afectan a RN-01. Deducido del código, no reproducido.",
+        "recomendacion": "Agregar 'max:255' (o el máximo de users.email) a la regla del correo, teniendo en cuenta el prefijo 'login:', o usar un hash del correo en la clave del limitador. Agregar una prueba con un correo de más de 255 caracteres sobre PostgreSQL.",
+        "fuente": "REVISION_MANUAL",
+        "cwe": "CWE-1284",
+        "owasp_top10": "A10:2025 Mishandling of Exceptional Conditions",
+        "asvs": "5.1.3",
+        "stride": "Repudiation",
+        "es_falso_positivo": false
+      },
+      {
+        "id": "SEC-HU-020-5",
+        "severidad": "INFORMATIVA",
+        "titulo": "Las peticiones rechazadas por el límite por IP no dejan rastro",
+        "archivo": "src/backend/app/Providers/AppServiceProvider.php",
+        "linea": 65,
+        "descripcion": "Cuando una IP supera 30 peticiones por minuto se responde 429 LIMITE_PETICIONES sin registrar evento ni escribir en el log. Es coherente con RN-01, que no define ese evento, y evita llenar la tabla. Los 30 intentos previos de cada minuto sí quedan registrados, así que el ataque es detectable, pero no se conoce su volumen real.",
+        "recomendacion": "Valorar una única entrada de log o un evento por IP y ventana al alcanzar el límite. Si se quiere como tipo nuevo, requiere ampliar RN-01.",
+        "fuente": "REVISION_MANUAL",
+        "cwe": "CWE-778",
+        "owasp_top10": "A09:2025 Security Logging and Alerting Failures",
+        "asvs": "7.2.1",
+        "stride": "Repudiation",
+        "es_falso_positivo": false
+      },
+      {
+        "id": "SEC-HU-020-6",
+        "severidad": "INFORMATIVA",
+        "titulo": "La documentación de seguridad no coincide con lo implementado",
+        "archivo": "docs/seguridad/asvs.md",
+        "linea": 100,
+        "descripcion": "ASVS 7.1.4 cita como evidencia el 'agente de usuario', que ni RN-02 ni la tabla eventos_seguridad incluyen. El control 8.3.x (línea 119) sigue diciendo que no hay retención automática, aunque ya existe para estos eventos. El modelo de amenazas (T-05 y riesgos residuales) no menciona el nuevo límite por IP en /login.",
+        "recomendacion": "Quitar 'agente de usuario' de 7.1.4, anotar en 8.3.x la retención de eventos_seguridad y agregar el límite por IP a T-05, manteniendo en T-17 que no hay límite global para el resto de la API.",
+        "fuente": "REVISION_MANUAL",
+        "cwe": "CWE-1059",
+        "owasp_top10": "A09:2025 Security Logging and Alerting Failures",
+        "asvs": "7.1.4",
+        "stride": "Repudiation",
+        "es_falso_positivo": false
+      }
+    ],
+    "controles_verificados": [
+      {
+        "control": "A01 / ASVS 4.1.1, 4.3.1: consulta solo del Administrador, validada en la API",
+        "estado": "CUMPLE",
+        "evidencia": "src/backend/routes/api.php:27,36,54 (auth:sanctum, activo, rol:ADM); test_solo_el_administrador_consulta_los_eventos: 401 sin sesión, 403 para SEG y SUPER"
+      },
+      {
+        "control": "ASVS 7.3.3 / RN-03: eventos sin modificación ni borrado desde la API",
+        "estado": "CUMPLE",
+        "evidencia": "Solo existe la ruta GET; test_la_api_no_permite_modificar_ni_borrar_eventos. El único borrado es la tarea programada model:prune con mínimo de 30 días"
+      },
+      {
+        "control": "A05 / ASVS 5.3.4: consultas parametrizadas",
+        "estado": "CUMPLE",
+        "evidencia": "AuthController.php:48 whereRaw con parámetro enlazado; filtro tipo con Rule::in; el DB::statement de la migración es constante; Semgrep 0"
+      },
+      {
+        "control": "ASVS 7.3.1: inyección en logs",
+        "estado": "CUMPLE",
+        "evidencia": "Eventos en columnas separadas; correo y ruta recortados y saneados con mb_scrub; el log de fallo solo lleva tipo, clase y código"
+      },
+      {
+        "control": "A04 / ASVS 7.1.1, 7.1.2: sin contraseña, token ni cuerpo",
+        "estado": "CUMPLE",
+        "evidencia": "RegistroEventosSeguridadService solo toma IP, método y path sin consulta; test_el_acceso_denegado_no_guarda_token_cuerpo_ni_consulta y test_el_bloqueo_de_un_correo_desconocido_no_guarda_la_contrasena"
+      },
+      {
+        "control": "ASVS 7.1.3, 7.2.1, 7.2.2 / A09: eventos de autenticación y acceso denegado",
+        "estado": "CUMPLE",
+        "evidencia": "AuthController.php:51,62,71; RegistrarAccesoDenegado cubre los 403 de middleware y de Policy; BDD 25/25"
+      },
+      {
+        "control": "ASVS 7.1.4: origen real del evento (SEC-HU-020-1)",
+        "estado": "CUMPLE",
+        "evidencia": "AppServiceProvider::configurarProxiesDeConfianza, docker-compose.yml:35, nginx.conf:22; pruebas de proxy de confianza, origen no confiable y X-Forwarded-Host. Ver la salvedad SEC-HU-020-3"
+      },
+      {
+        "control": "A07 / ASVS 2.2.1: fuerza bruta y límite por IP (SEC-HU-020-2)",
+        "estado": "CUMPLE",
+        "evidencia": "Bloqueo por correo conservado (5 intentos, 900 s) y throttle:login-ip de 30 por minuto; test_el_inicio_de_sesion_tiene_un_limite_por_ip"
+      },
+      {
+        "control": "T-06: sin enumeración de usuarios por mensajes",
+        "estado": "CUMPLE",
+        "evidencia": "El mensaje genérico no cambia y la búsqueda del usuario se hace siempre, antes de comprobar el bloqueo (AuthController.php:48-67)"
+      },
+      {
+        "control": "A10 / ASVS 7.4.1: fallo del registro sin estado inseguro ni fuga",
+        "estado": "CUMPLE",
+        "evidencia": "Captura de Throwable en el servicio; test_un_fallo_al_registrar_no_cambia_la_respuesta"
+      },
+      {
+        "control": "ASVS 5.1.2: asignación masiva",
+        "estado": "CUMPLE",
+        "evidencia": "$fillable explícito en EventoSeguridad y sin ningún endpoint que cree eventos con datos de la petición"
+      },
+      {
+        "control": "T-17: consulta paginada con tope",
+        "estado": "CUMPLE",
+        "evidencia": "por_pagina entre 1 y 200 e índices por created_at y por tipo con created_at"
+      },
+      {
+        "control": "SAST y SCA",
+        "estado": "CUMPLE",
+        "evidencia": "semgrep.json sin resultados ni errores; composer-audit.json sin avisos; npm audit raíz y frontend con 0 vulnerabilidades"
+      },
+      {
+        "control": "ASVS 3.4.x: cookies de sesión",
+        "estado": "NO_APLICA",
+        "evidencia": "La API usa token Bearer y el cambio no agrega cookies"
+      }
+    ],
+    "alertas_inyeccion": []
+  }
+}

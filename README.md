@@ -13,7 +13,7 @@ El Proyecto Final agrega al sistema del Segundo Parcial: arquitectura documentad
 
 | Punto del enunciado | Dónde está |
 |---|---|
-| 3.1 Arquitectura | [`docs/arquitectura/c4.md`](docs/arquitectura/c4.md) (niveles 1, 2 y 3), [`docs/arquitectura/adr/`](docs/arquitectura/adr/) (6 ADR), [`docs/arquitectura/openapi.yaml`](docs/arquitectura/openapi.yaml) |
+| 3.1 Arquitectura | [`docs/arquitectura/c4.md`](docs/arquitectura/c4.md) (niveles 1, 2 y 3), [`docs/arquitectura/adr/`](docs/arquitectura/adr/) (8 ADR), [`docs/arquitectura/openapi.yaml`](docs/arquitectura/openapi.yaml) |
 | 3.2 Implementación | `src/backend`, `src/frontend`; historias Must con BDD en verde; [`.env.example`](.env.example) (nunca `.env`) |
 | 3.3 Seguridad | [`docs/seguridad/`](docs/seguridad/): `modelo-amenazas.md` (DFD + STRIDE), `asvs.md`, `owasp-top10.md`, `owasp-llm-top10.md`, `hallazgos.md` (SEC-01 corregido: `e2f98da` → `fdeaa58`) |
 | 3.4 Calidad | [`docs/calidad/modelo-calidad.md`](docs/calidad/modelo-calidad.md) (métrica, herramienta, umbral, resultado y pirámide de pruebas), [`docs/calidad/umbrales.json`](docs/calidad/umbrales.json) |

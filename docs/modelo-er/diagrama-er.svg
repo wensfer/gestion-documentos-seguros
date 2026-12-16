@@ -14,7 +14,7 @@
 </style>
 <rect width="2040" height="1264" fill="#ffffff"/>
 <text class="title" x="40" y="44">Modelo entidad-relación — Gestión y seguimiento de documentos en aseguradoras</text>
-<text class="sub" x="40" y="68">PostgreSQL · convenciones Laravel · fuente: PRD v1.0, HU-001 a HU-019, database/schema.sql · todas las FK: ON DELETE RESTRICT</text>
+<text class="sub" x="40" y="68">PostgreSQL · convenciones Laravel · fuente: PRD v1.2, HU-001 a HU-022, database/schema.sql · todas las FK: ON DELETE RESTRICT</text>
 <g class="rels">
 <polyline points="420.0,257.0 560.0,257.0" fill="none"/>
 <line x1="428.0" y1="264.0" x2="428.0" y2="250.0"/>
@@ -119,6 +119,13 @@
 <line x1="1072.0" y1="1105.0" x2="1072.0" y2="1119.0"/>
 <circle cx="1061.0" cy="1112.0" r="5" fill="#fff"/>
 <text class="rl" x="1000.0" y="1105" text-anchor="middle">renovacion_id</text>
+<polyline points="1460.0,235.0 1560.0,235.0 1560.0,986.0 1620.0,986.0" fill="none"/>
+<line x1="1468.0" y1="242.0" x2="1468.0" y2="228.0"/>
+<circle cx="1479.0" cy="235.0" r="5" fill="#fff"/>
+<line x1="1608.0" y1="986.0" x2="1620.0" y2="978.0"/>
+<line x1="1608.0" y1="986.0" x2="1620.0" y2="986.0"/>
+<line x1="1608.0" y1="986.0" x2="1620.0" y2="994.0"/>
+<circle cx="1601.0" cy="986.0" r="5" fill="#fff"/>
 </g>
 <g class="tbl">
 <rect x="40" y="120" width="380" height="304" rx="6" fill="#EAF1F8" stroke="#1F4E79" stroke-width="1.6"/>
@@ -454,6 +461,7 @@
 </g>
 <text class="rl" x="1085.0" y="503.0" text-anchor="middle">documento_id</text>
 <text class="rl" x="1610.0" y="89.0" text-anchor="middle">usuario_id (subió)</text>
+<text class="rl" x="1553.0" y="760.0" text-anchor="middle" transform="rotate(-90 1553.0 760.0)">usuario_id (evento)</text>
 <g class="tbl">
 <rect x="1620" y="480" width="380" height="320" rx="6" fill="#FBF3E4" stroke="#8A5A00" stroke-width="1.6"/>
 <path d="M1620,518 V486 a6,6 0 0 1 6,-6 H1994 a6,6 0 0 1 6,6 V518 Z" fill="#8A5A00"/>
@@ -495,5 +503,38 @@
 <text class="ft" x="1630" y="754" xml:space="preserve">tipo_mime ∈ {PDF, JPEG, PNG} · tamaño ≤ 10 MB</text>
 <text class="ft" x="1630" y="772" xml:space="preserve">UQ (documento_id, hash_sha256)</text>
 <text class="ft" x="1630" y="790" xml:space="preserve">no se modifica ni se elimina (RN-14)</text>
+</g>
+<g class="tbl">
+<rect x="1620" y="860" width="380" height="276" rx="6" fill="#FBF3E4" stroke="#8A5A00" stroke-width="1.6"/>
+<path d="M1620,898 V866 a6,6 0 0 1 6,-6 H1994 a6,6 0 0 1 6,6 V898 Z" fill="#8A5A00"/>
+<text class="th" x="1810.0" y="885" text-anchor="middle">eventos_seguridad</text>
+<rect x="1628" y="902.0" width="26" height="14" rx="3" fill="#B71C1C"/>
+<text class="kb" x="1641" y="912.5" text-anchor="middle">PK</text>
+<text class="cn pk" x="1662" y="913.5">id</text>
+<text class="ct" x="1990" y="913.5" text-anchor="end">BIGINT</text>
+<rect x="1621" y="920" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<text class="cn" x="1662" y="935.5">tipo</text>
+<text class="ct" x="1990" y="935.5" text-anchor="end">VARCHAR(20)</text>
+<rect x="1628" y="946.0" width="26" height="14" rx="3" fill="#1565C0"/>
+<text class="kb" x="1641" y="956.5" text-anchor="middle">FK</text>
+<text class="cn" x="1662" y="957.5">usuario_id</text>
+<text class="ct" x="1990" y="957.5" text-anchor="end">BIGINT NULL</text>
+<rect x="1621" y="964" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<text class="cn" x="1662" y="979.5">correo</text>
+<text class="ct" x="1990" y="979.5" text-anchor="end">VARCHAR(255) NULL</text>
+<text class="cn" x="1662" y="1001.5">ip</text>
+<text class="ct" x="1990" y="1001.5" text-anchor="end">VARCHAR(45) NULL</text>
+<rect x="1621" y="1008" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<text class="cn" x="1662" y="1023.5">metodo</text>
+<text class="ct" x="1990" y="1023.5" text-anchor="end">VARCHAR(10)</text>
+<text class="cn" x="1662" y="1045.5">ruta</text>
+<text class="ct" x="1990" y="1045.5" text-anchor="end">VARCHAR(255)</text>
+<rect x="1621" y="1052" width="378" height="22" fill="#ffffff" opacity="0.55"/>
+<text class="cn" x="1662" y="1067.5">created_at</text>
+<text class="ct" x="1990" y="1067.5" text-anchor="end">TIMESTAMP(0)</text>
+<line x1="1620" y1="1074" x2="2000" y2="1074" stroke="#8A5A00" stroke-width="1" stroke-dasharray="3 3"/>
+<text class="ft" x="1630" y="1090" xml:space="preserve">tipo ∈ {LOGIN_EXITOSO, LOGIN_FALLIDO,</text>
+<text class="ft" x="1630" y="1108" xml:space="preserve">         LOGIN_BLOQUEADO, ACCESO_DENEGADO}</text>
+<text class="ft" x="1630" y="1126" xml:space="preserve">solo inserción · se depura por retención (RNF-09)</text>
 </g>
 </svg>

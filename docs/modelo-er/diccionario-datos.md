@@ -21,6 +21,7 @@ Convenciones: `TIMESTAMP(0)` = `TIMESTAMP(0) WITHOUT TIME ZONE`. Valores de domi
 | `alertas` | Histórico (no se elimina; cambia estado y destinatario) | Alertas de vencimiento a 30, 15 y 7 días | RF-07, RF-08 |
 | `historial_documentos` | Histórico inmutable | Eventos de cada documento | RF-10 |
 | `archivos_documento` | Histórico inmutable | Copias digitales (PDF, JPG, PNG) que respaldan cada documento | RF-17 |
+| `eventos_seguridad` | Registro (solo inserción; depurado por retención) | Inicios de sesión, bloqueos y accesos denegados | RNF-09 |
 
 ---
 
@@ -190,6 +191,23 @@ Copias digitales de respaldo (RF-17, RN-14, SOL-16). Inmutable: sin `updated_at`
 
 Índices: `uq_archivos_documento_documento_hash (documento_id, hash_sha256)` también lista las copias de un documento; `idx_archivos_documento_usuario_id (usuario_id)` para la FK.
 
+## 9. `eventos_seguridad`
+
+Eventos de seguridad (RNF-09, HU-020). Solo inserción: sin `updated_at`; la API no los modifica ni los borra. La tarea diaria `model:prune` depura los que superan la retención (365 días por defecto, mínimo 30). Modelo Eloquent: `EventoSeguridad`. Se crea con la migración `2026_12_16_000001`.
+
+| Columna | Tipo | Nulo | Por defecto | Restricciones | Descripción | Origen |
+|---|---|---|---|---|---|---|
+| `id` | `BIGINT` | No | autoincremental | PK | Identificador | HU-020 |
+| `tipo` | `VARCHAR(20)` | No | — | `CHECK IN ('LOGIN_EXITOSO','LOGIN_FALLIDO','LOGIN_BLOQUEADO','ACCESO_DENEGADO')` (`ck_eventos_seguridad_tipo`) | Tipo de evento | RN-01 de HU-020 |
+| `usuario_id` | `BIGINT` | Sí | — | FK → `users.id` | Nulo si el correo intentado no es de ningún usuario | RN-02 de HU-020 |
+| `correo` | `VARCHAR(255)` | Sí | — | | Correo intentado, en minúsculas | RN-02 de HU-020 |
+| `ip` | `VARCHAR(45)` | Sí | — | | IP del cliente | RN-02 de HU-020 |
+| `metodo` | `VARCHAR(10)` | No | — | | Método HTTP | RN-02 de HU-020 |
+| `ruta` | `VARCHAR(255)` | No | — | | Ruta sin parámetros de consulta | RN-02 de HU-020 |
+| `created_at` | `TIMESTAMP(0)` | No | `CURRENT_TIMESTAMP` | | Fecha y hora del evento | RN-02 de HU-020 |
+
+Índices: `idx_eventos_seguridad_created_at`, `idx_eventos_seguridad_tipo_created_at (tipo, created_at)` e `idx_eventos_seguridad_usuario_id`.
+
 ## Relaciones
 
 | Relación | Cardinalidad | FK |
@@ -204,6 +222,7 @@ Copias digitales de respaldo (RF-17, RN-14, SOL-16). Inmutable: sin `updated_at`
 | `users` → `archivos_documento` (subió) | 1 : 0..N | `archivos_documento.usuario_id` |
 | `users` → `renovaciones` / `alertas` / `historial_documentos` | 1 : 0..N | `usuario_id`, `destinatario_id`, `responsable_*_id`, `usuario_id` |
 | `renovaciones` → `historial_documentos` | 1 : 0..1 | `historial_documentos.renovacion_id` |
+| `users` → `eventos_seguridad` | 1 : 0..N | `eventos_seguridad.usuario_id` (opcional) |
 
 ## Tablas técnicas de Laravel (no forman parte del modelo de negocio)
 
