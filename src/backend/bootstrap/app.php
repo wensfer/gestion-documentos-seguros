@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\ReglaNegocioException;
+use App\Http\Middleware\CabecerasSeguridad;
 use App\Http\Middleware\EnsureRol;
 use App\Http\Middleware\EnsureUsuarioActivo;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -21,6 +22,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // HU-021: el primero de la pila global, para cubrir también las respuestas de error.
+        $middleware->prepend(CabecerasSeguridad::class);
+
         $middleware->alias([
             'rol' => EnsureRol::class,
             'activo' => EnsureUsuarioActivo::class,
