@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UsuarioRequest;
 use App\Http\Resources\UsuarioResource;
+use App\Models\EventoSeguridad;
 use App\Models\User;
+use App\Services\RegistroEventosSeguridadService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -20,12 +22,15 @@ use Laravel\Sanctum\PersonalAccessToken;
  *   dato es incorrecto ni si el usuario está inactivo.
  * - 5 intentos fallidos por correo bloquean el acceso durante 15 minutos.
  * - El token expira a las 8 horas (config/sanctum.php).
+ * - Cada inicio exitoso, fallido o bloqueado queda como evento de seguridad (HU-020).
  */
 class AuthController extends Controller
 {
     public const MAX_INTENTOS = 5;
 
     public const BLOQUEO_SEGUNDOS = 900;
+
+    public function __construct(private RegistroEventosSeguridadService $eventos) {}
 
     public function login(Request $request): JsonResponse
     {
@@ -37,7 +42,10 @@ class AuthController extends Controller
         $email = mb_strtolower(trim($datos['email']));
         $clave = 'login:'.$email;
 
+        $usuario = User::query()->whereRaw('LOWER(email) = ?', [$email])->first();
+
         if (RateLimiter::tooManyAttempts($clave, self::MAX_INTENTOS)) {
+            $this->eventos->registrar(EventoSeguridad::LOGIN_BLOQUEADO, $request, $usuario, $email);
             $minutos = (int) ceil(RateLimiter::availableIn($clave) / 60);
 
             return response()->json([
@@ -46,10 +54,9 @@ class AuthController extends Controller
             ], 429);
         }
 
-        $usuario = User::query()->whereRaw('LOWER(email) = ?', [$email])->first();
-
         if (! $usuario || ! Hash::check($datos['password'], $usuario->password) || ! $usuario->estaActivo()) {
             RateLimiter::hit($clave, self::BLOQUEO_SEGUNDOS);
+            $this->eventos->registrar(EventoSeguridad::LOGIN_FALLIDO, $request, $usuario, $email);
 
             throw ValidationException::withMessages([
                 'email' => 'Credenciales incorrectas o usuario sin acceso.',
@@ -58,6 +65,7 @@ class AuthController extends Controller
 
         RateLimiter::clear($clave);
         $token = $usuario->createToken('spa')->plainTextToken;
+        $this->eventos->registrar(EventoSeguridad::LOGIN_EXITOSO, $request, $usuario, $email);
 
         return response()->json([
             'token' => $token,

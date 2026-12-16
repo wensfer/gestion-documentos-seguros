@@ -6,9 +6,11 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CatalogoController;
 use App\Http\Controllers\Api\ClienteController;
 use App\Http\Controllers\Api\DocumentoController;
+use App\Http\Controllers\Api\EventoSeguridadController;
 use App\Http\Controllers\Api\ReporteController;
 use App\Http\Controllers\Api\TipoDocumentoController;
 use App\Http\Controllers\Api\UsuarioController;
+use App\Http\Middleware\RegistrarAccesoDenegado;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -20,7 +22,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login'])->name('login');
 
-Route::middleware(['auth:sanctum', 'activo'])->group(function () {
+// RegistrarAccesoDenegado (HU-020) va antes que "activo" y "rol" para ver todos los 403 del grupo.
+Route::middleware(['auth:sanctum', RegistrarAccesoDenegado::class, 'activo'])->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::put('/me/password', [AuthController::class, 'cambiarContrasena']);
@@ -45,6 +48,9 @@ Route::middleware(['auth:sanctum', 'activo'])->group(function () {
         Route::patch('tipos-documento/{tipo}/desactivar', [TipoDocumentoController::class, 'desactivar']);
 
         Route::post('documentos/reasignacion-masiva', [DocumentoController::class, 'reasignarTodos']);
+
+        // HU-020 RN-03: solo lectura, sin rutas para modificar ni borrar.
+        Route::get('eventos-seguridad', [EventoSeguridadController::class, 'index']);
     });
 
     // Documentos: el detalle de permisos lo decide DocumentoPolicy.
