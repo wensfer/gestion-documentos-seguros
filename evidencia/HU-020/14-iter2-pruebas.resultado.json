@@ -1,0 +1,86 @@
+{
+  "n": "14",
+  "rol": "pruebas",
+  "iteracion": 2,
+  "modelo": "sonnet",
+  "inicio": "2026-12-16T18:53:32.396Z",
+  "segundos": 90,
+  "costo_usd": 0.24120229999999998,
+  "turnos": 12,
+  "error": false,
+  "permisos_denegados": [
+    {
+      "herramienta": "Bash",
+      "entrada": "{\"command\":\"ls reports/agentes/HU-020/ && wc -c reports/agentes/HU-020/diff.patch && git diff --stat main...HEAD && cat features/seguridad/HU-020-registrar-eventos-seguridad.feature && git status --sh"
+    }
+  ],
+  "salida": {
+    "veredicto": "APROBADO",
+    "motivo": "Ejecuté las pruebas: 147 de 147 en PHPUnit y 5 de 5 escenarios BDD de @HU-020 (22 pasos), lo que coincide con lo medido por el orquestador. Los cinco CA están cubiertos por BDD y PHPUnit, con comprobaciones de comportamiento y de datos que no deben guardarse (contraseña, token, cuerpo y parámetros de consulta). No agregué pruebas porque no encontré un hueco importante en los criterios de aceptación.",
+    "cobertura_criterios": [
+      {
+        "ca": "CA-01",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-020-01",
+          "EventosSeguridadApiTest::test_el_inicio_de_sesion_exitoso_registra_usuario_ip_metodo_ruta_y_fecha",
+          "EventosSeguridadDespliegueApiTest::test_desde_un_proxy_de_confianza_se_guarda_la_ip_del_cliente"
+        ]
+      },
+      {
+        "ca": "CA-02",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-020-02",
+          "EventosSeguridadApiTest::test_el_inicio_de_sesion_fallido_registra_el_correo_sin_la_contrasena",
+          "EventosSeguridadApiTest::test_el_intento_con_un_correo_desconocido_se_registra_sin_usuario",
+          "EventosSeguridadApiTest::test_el_intento_de_un_usuario_inactivo_se_registra_como_fallido"
+        ]
+      },
+      {
+        "ca": "CA-03",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-020-03",
+          "EventosSeguridadApiTest::test_el_intento_durante_el_bloqueo_se_registra_como_bloqueado",
+          "EventosSeguridadBordesApiTest::test_el_bloqueo_de_un_correo_desconocido_no_guarda_la_contrasena"
+        ]
+      },
+      {
+        "ca": "CA-04",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-020-04",
+          "EventosSeguridadApiTest::test_un_403_por_rol_registra_usuario_metodo_y_ruta",
+          "EventosSeguridadApiTest::test_un_403_de_la_policy_tambien_se_registra",
+          "EventosSeguridadApiTest::test_las_respuestas_que_no_son_403_no_registran_acceso_denegado",
+          "EventosSeguridadBordesApiTest::test_el_acceso_denegado_no_guarda_token_cuerpo_ni_consulta"
+        ]
+      },
+      {
+        "ca": "CA-05",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-020-05",
+          "EventosSeguridadApiTest::test_solo_el_administrador_consulta_los_eventos",
+          "EventosSeguridadApiTest::test_la_consulta_ordena_filtra_y_pagina",
+          "EventosSeguridadApiTest::test_la_api_no_permite_modificar_ni_borrar_eventos",
+          "EventosSeguridadBordesApiTest::test_la_consulta_limita_la_pagina_y_expone_solo_los_datos_del_evento"
+        ]
+      }
+    ],
+    "resultados": {
+      "phpunit_total": 147,
+      "phpunit_fallidas": 0,
+      "bdd_escenarios": 5,
+      "bdd_fallidos": 0
+    },
+    "pruebas_agregadas": [],
+    "fallos": [],
+    "observaciones_para_desarrollador": [
+      "No bloqueante (RN-01): las peticiones que rechaza el límite por IP (429 LIMITE_PETICIONES) no crean ningún evento, y en el diff no vi que se escriban en el log. Una ráfaga desde una IP queda visible solo por los primeros 30 intentos de cada minuto. Conviene decidir si ese comportamiento debe documentarse o dejar alguna señal.",
+      "Los 25 escenarios BDD del resumen medido no los volví a ejecutar en su totalidad: solo corrí los 5 de @HU-020, como indican mis instrucciones."
+    ],
+    "alertas_inyeccion": []
+  }
+}

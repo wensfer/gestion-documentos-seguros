@@ -1,0 +1,100 @@
+{
+  "n": "02",
+  "rol": "pruebas",
+  "iteracion": 1,
+  "modelo": "sonnet",
+  "inicio": "2026-12-16T14:24:42.177Z",
+  "segundos": 131,
+  "costo_usd": 0.2343145,
+  "turnos": 23,
+  "error": false,
+  "permisos_denegados": [
+    {
+      "herramienta": "Read",
+      "entrada": "{\"file_path\":\"~\\\\.claude\\\\projects\\\\D--PROY-AGENTES-2\\\\feccd6f3-9fa4-44f9-b83a-8f760741364e\\\\tool-results\\\\b81f2cfpl.txt\"}"
+    },
+    {
+      "herramienta": "Bash",
+      "entrada": "{\"command\":\"head -c 15000 reports/agentes/HU-020/diff.patch\"}"
+    },
+    {
+      "herramienta": "Bash",
+      "entrada": "{\"command\":\"tail -c +15001 reports/agentes/HU-020/diff.patch\"}"
+    },
+    {
+      "herramienta": "Bash",
+      "entrada": "{\"command\":\"cat features/seguridad/HU-020-*.feature reports/agentes/HU-020/quality-gate.json; ls src/backend/tests/* tests tests/* 2>/dev/null | head -60\"}"
+    }
+  ],
+  "salida": {
+    "veredicto": "APROBADO",
+    "motivo": "Las 140 pruebas de PHPUnit (503 aserciones) y los 5 escenarios de @HU-020 (22 pasos) pasan. Los cinco CA están cubiertos por un escenario BDD y por PHPUnit, y las pruebas comprueban lo que se guarda y lo que no debe guardarse. No ejecuté la suite BDD completa; la medición del orquestador indica 25 escenarios sin fallos. En la primera ejecución falló una prueba mía que esperaba 403 para un usuario inactivo. La expectativa era errónea, porque RN-11 responde 401, y la corregí. No se tocaron las pruebas existentes ni el código de producción.",
+    "cobertura_criterios": [
+      {
+        "ca": "CA-01",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-020-01",
+          "EventosSeguridadApiTest::test_el_inicio_de_sesion_exitoso_registra_usuario_ip_metodo_ruta_y_fecha"
+        ]
+      },
+      {
+        "ca": "CA-02",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-020-02",
+          "EventosSeguridadApiTest::test_el_inicio_de_sesion_fallido_registra_el_correo_sin_la_contrasena",
+          "EventosSeguridadApiTest::test_el_intento_con_un_correo_desconocido_se_registra_sin_usuario",
+          "EventosSeguridadApiTest::test_el_intento_de_un_usuario_inactivo_se_registra_como_fallido"
+        ]
+      },
+      {
+        "ca": "CA-03",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-020-03",
+          "EventosSeguridadApiTest::test_el_intento_durante_el_bloqueo_se_registra_como_bloqueado",
+          "EventosSeguridadBordesApiTest::test_el_bloqueo_de_un_correo_desconocido_no_guarda_la_contrasena"
+        ]
+      },
+      {
+        "ca": "CA-04",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-020-04",
+          "EventosSeguridadApiTest::test_un_403_por_rol_registra_usuario_metodo_y_ruta",
+          "EventosSeguridadApiTest::test_un_403_de_la_policy_tambien_se_registra",
+          "EventosSeguridadBordesApiTest::test_el_acceso_denegado_no_guarda_token_cuerpo_ni_consulta"
+        ]
+      },
+      {
+        "ca": "CA-05",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-020-05",
+          "EventosSeguridadApiTest::test_solo_el_administrador_consulta_los_eventos",
+          "EventosSeguridadApiTest::test_la_api_no_permite_modificar_ni_borrar_eventos",
+          "EventosSeguridadBordesApiTest::test_la_consulta_limita_la_pagina_y_expone_solo_los_datos_del_evento"
+        ]
+      }
+    ],
+    "resultados": {
+      "phpunit_total": 140,
+      "phpunit_fallidas": 0,
+      "bdd_escenarios": 5,
+      "bdd_fallidos": 0
+    },
+    "pruebas_agregadas": [
+      "tests/integration/Api/EventosSeguridadBordesApiTest.php::test_el_401_de_un_usuario_inactivo_no_se_registra_como_acceso_denegado",
+      "tests/integration/Api/EventosSeguridadBordesApiTest.php::test_el_acceso_denegado_no_guarda_token_cuerpo_ni_consulta",
+      "tests/integration/Api/EventosSeguridadBordesApiTest.php::test_el_bloqueo_de_un_correo_desconocido_no_guarda_la_contrasena",
+      "tests/integration/Api/EventosSeguridadBordesApiTest.php::test_la_consulta_limita_la_pagina_y_expone_solo_los_datos_del_evento"
+    ],
+    "fallos": [],
+    "observaciones_para_desarrollador": [
+      "No bloqueante: cada petición a /api/login durante el bloqueo inserta una fila en eventos_seguridad, y en el diff no vi un límite por IP. Un atacante podría hacer crecer la tabla sin tope; conviene valorar un límite por IP o una política de retención.",
+      "No bloqueante: la restricción CHECK del tipo solo se crea en PostgreSQL y no agregué una prueba específica para ella."
+    ],
+    "alertas_inyeccion": []
+  }
+}

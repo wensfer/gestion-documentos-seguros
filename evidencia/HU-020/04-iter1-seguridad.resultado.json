@@ -1,0 +1,144 @@
+{
+  "n": "04",
+  "rol": "seguridad",
+  "iteracion": 1,
+  "modelo": "opus",
+  "inicio": "2026-12-16T14:38:30.883Z",
+  "segundos": 66,
+  "costo_usd": 0.5854576,
+  "turnos": 23,
+  "error": false,
+  "permisos_denegados": [],
+  "salida": {
+    "veredicto": "RECHAZADO",
+    "motivo": "Hay un hallazgo MEDIA sin mitigación ni justificación documentada (SEC-HU-020-1). En el despliegue Docker, la API está detrás de nginx y no configura proxies de confianza, así que $request->ip() devuelve la IP interna del contenedor nginx en todos los eventos. La IP de origen que exigen RN-02, CA-01 y ASVS 7.1.4 queda inservible para investigar intentos de acceso indebido, que es el objetivo de la historia. Las pruebas no lo detectan porque llaman a la API directamente desde 127.0.0.1. El resto del cambio es correcto: la consulta es solo para ADM y se valida en el servidor, no hay rutas de escritura, no se guardan contraseña, token ni cuerpo, las consultas están parametrizadas y un fallo del registro no altera la respuesta. Las herramientas no reportan hallazgos (Semgrep 0, composer audit 0, npm audit 0, PHPStan 0 avisos nuevos, quality gate aprobado). Los demás hallazgos son BAJA o INFORMATIVA y no bloquean. La conclusión sale de leer el código y la configuración; no se ejecutó el sistema en Docker.",
+    "hallazgos": [
+      {
+        "id": "SEC-HU-020-1",
+        "severidad": "MEDIA",
+        "titulo": "La IP registrada es la del proxy nginx, no la del cliente",
+        "archivo": "src/backend/app/Services/RegistroEventosSeguridadService.php",
+        "linea": 30,
+        "descripcion": "El evento guarda $request->ip(). En el despliegue definido en docker-compose.yml, el único acceso a la API es nginx (src/frontend/docker/nginx.conf:19-23), que envía X-Forwarded-For y X-Real-IP. bootstrap/app.php:23-28 no llama a trustProxies, no hay otra configuración de proxies de confianza en el repositorio y la imagen del backend no activa mod_remoteip. Por eso Laravel ignora esas cabeceras y devuelve REMOTE_ADDR, la IP interna del contenedor nginx, igual para todos los usuarios y atacantes. El registro no permite distinguir el origen de una fuerza bruta ni atribuir un LOGIN_FALLIDO de un correo desconocido, lo que deja parcial la mitigación de T-14 (repudio). PHPUnit y BDD pasan porque acceden sin proxy y esperan 127.0.0.1.",
+        "recomendacion": "Configurar en bootstrap/app.php $middleware->trustProxies(at: ..., headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO), con el valor de 'at' tomado de la configuración del despliegue y vacío por defecto. En Docker puede usarse '*' porque el backend no publica puertos y solo nginx lo alcanza: Laravel confía entonces solo en el par inmediato. No confiar en rangos privados completos: un cliente de la red interna podría falsificar su IP con X-Forwarded-For. Agregar dos pruebas: (1) desde un proxy de confianza con X-Forwarded-For se guarda la IP del cliente, incluso si este antepone un valor falso; (2) desde un origen no confiable la cabecera se ignora.",
+        "fuente": "REVISION_MANUAL",
+        "cwe": "CWE-223",
+        "owasp_top10": "A09:2025",
+        "asvs": "7.1.4",
+        "stride": "Repudiation",
+        "es_falso_positivo": false
+      },
+      {
+        "id": "SEC-HU-020-2",
+        "severidad": "BAJA",
+        "titulo": "Crecimiento sin límite de eventos_seguridad desde un endpoint sin autenticación",
+        "archivo": "src/backend/app/Http/Controllers/Api/AuthController.php",
+        "linea": 59,
+        "descripcion": "Cada POST /api/login con formato válido inserta una fila (LOGIN_FALLIDO en la línea 59 o LOGIN_BLOQUEADO en la 48). El bloqueo es por correo, así que rotar correos lo evita, y los intentos ya bloqueados también insertan. Un cliente no autenticado puede llenar la tabla y ocultar eventos relevantes entre ruido. No hay límite por IP ni política de retención. El modelo de amenazas acepta la falta de límite global (T-17) para uso interno, pero ese análisis no contempla esta escritura persistente sin autenticación.",
+        "recomendacion": "Agregar un límite por IP a la ruta /login (middleware throttle), después de corregir SEC-HU-020-1: antes de eso todos los usuarios compartirían la IP del proxy y el mismo límite. Definir además una retención, por ejemplo una tarea programada que depure eventos antiguos fuera de la API. Si se acepta el riesgo, documentarlo en T-17.",
+        "fuente": "REVISION_MANUAL",
+        "cwe": "CWE-770",
+        "owasp_top10": "A06:2025",
+        "asvs": "2.2.1",
+        "stride": "Denial of service",
+        "es_falso_positivo": false
+      },
+      {
+        "id": "SEC-HU-020-3",
+        "severidad": "INFORMATIVA",
+        "titulo": "La evidencia ASVS afirma que se registra el agente de usuario y no es así",
+        "archivo": "src/backend/app/Models/EventoSeguridad.php",
+        "linea": 40,
+        "descripcion": "docs/seguridad/asvs.md (7.1.4) declara como evidencia 'usuario/correo, IP, agente de usuario, fecha', pero ni el modelo ni la migración guardan el agente de usuario. El código es coherente con RN-02, que no lo pide; el documento es el incorrecto. También están cruzadas las referencias BDD: 7.1.1 cita BDD-020-04 y corresponde BDD-020-02; 7.2.2 cita BDD-020-05 y corresponde BDD-020-04.",
+        "recomendacion": "Corregir las evidencias de 7.1.1, 7.1.4 y 7.2.2 en docs/seguridad/asvs.md. No agregar la columna salvo que se cambie RN-02.",
+        "fuente": "REVISION_MANUAL",
+        "owasp_top10": "A09:2025",
+        "asvs": "7.1.4",
+        "stride": "Repudiation",
+        "es_falso_positivo": false
+      },
+      {
+        "id": "SEC-HU-020-4",
+        "severidad": "INFORMATIVA",
+        "titulo": "Posible enumeración de usuarios por tiempo de respuesta (preexistente)",
+        "archivo": "src/backend/app/Http/Controllers/Api/AuthController.php",
+        "linea": 57,
+        "descripcion": "Si el correo no existe, la condición termina antes de Hash::check y no se calcula bcrypt, por lo que la respuesta puede ser más rápida que con un correo existente. El mensaje es genérico, pero el tiempo puede revelar si la cuenta existe (T-06). Esta línea no la modifica HU-020, así que no influye en el veredicto. No se midió la diferencia.",
+        "recomendacion": "En otra historia, ejecutar Hash::check contra un hash ficticio con el mismo costo cuando el usuario no exista.",
+        "fuente": "REVISION_MANUAL",
+        "cwe": "CWE-208",
+        "owasp_top10": "A07:2025",
+        "stride": "Information disclosure",
+        "es_falso_positivo": false
+      }
+    ],
+    "controles_verificados": [
+      {
+        "control": "ASVS 4.1.1 / A01 - Control de acceso en el servidor",
+        "estado": "CUMPLE",
+        "evidencia": "routes/api.php:53: GET eventos-seguridad dentro de auth:sanctum, activo y rol:ADM. La prueba test_solo_el_administrador_consulta_los_eventos cubre 401 sin sesión, 403 para SEG y SUPER, y 200 para ADM."
+      },
+      {
+        "control": "ASVS 5.3.4 / A05 - Consultas parametrizadas",
+        "estado": "CUMPLE",
+        "evidencia": "AuthController.php:45 usa whereRaw con parámetro enlazado; EventoSeguridadController usa Eloquent y valida tipo con Rule::in y por_pagina entre 1 y 200. Semgrep: 0 resultados y 0 errores."
+      },
+      {
+        "control": "ASVS 7.1.1 - Sin credenciales ni tokens en el registro",
+        "estado": "CUMPLE",
+        "evidencia": "RegistroEventosSeguridadService.php solo toma IP, método y path() sin parámetros de consulta. Lo comprueban BDD-020-02 y EventosSeguridadBordesApiTest (token, cuerpo y consulta)."
+      },
+      {
+        "control": "ASVS 7.1.3 / 7.2.1 / 7.2.2 - Eventos de autenticación y accesos denegados",
+        "estado": "CUMPLE",
+        "evidencia": "AuthController.php:48,59,68 y RegistrarAccesoDenegado, aplicado a todo el grupo autenticado (routes/api.php:26). Hay pruebas para el 403 por rol y por DocumentoPolicy."
+      },
+      {
+        "control": "ASVS 7.1.4 - Información suficiente para investigar",
+        "estado": "NO_CUMPLE",
+        "evidencia": "Detrás de nginx la IP guardada es la del proxy: bootstrap/app.php no configura trustProxies. Ver SEC-HU-020-1."
+      },
+      {
+        "control": "ASVS 7.3.1 - Protección contra inyección en el registro",
+        "estado": "CUMPLE",
+        "evidencia": "Los datos se guardan en columnas separadas, saneados con mb_scrub y recortados a 255. El log de error solo recibe tipo, clase y código de la excepción."
+      },
+      {
+        "control": "ASVS 7.3.3 - Registro protegido contra modificación",
+        "estado": "CUMPLE",
+        "evidencia": "Solo existe la ruta GET. test_la_api_no_permite_modificar_ni_borrar_eventos comprueba 405 y 404."
+      },
+      {
+        "control": "ASVS 5.1.2 - Asignación masiva",
+        "estado": "CUMPLE",
+        "evidencia": "EventoSeguridad define $fillable y solo el servicio crea eventos, con campos explícitos y no con datos directos de la petición."
+      },
+      {
+        "control": "ASVS 2.2.1 / A07 - Bloqueo por intentos y mensaje genérico",
+        "estado": "CUMPLE",
+        "evidencia": "AuthController.php:47-64 conserva 5 intentos y 900 s de bloqueo, y el mensaje genérico. Buscar el usuario antes del bloqueo no cambia el contenido de la respuesta."
+      },
+      {
+        "control": "ASVS 8.3.4 - Datos personales mínimos en respuestas",
+        "estado": "CUMPLE",
+        "evidencia": "EventoSeguridadResource expone campos explícitos y, del usuario, solo id, nombre y email."
+      },
+      {
+        "control": "A10 - Manejo de condiciones excepcionales",
+        "estado": "CUMPLE",
+        "evidencia": "El servicio captura Throwable: un fallo al guardar mantiene el 403 o 422 y se anota sin datos personales (test_un_fallo_al_registrar_no_cambia_la_respuesta)."
+      },
+      {
+        "control": "A03 - Dependencias (SCA)",
+        "estado": "CUMPLE",
+        "evidencia": "composer-audit.json sin avisos; npm-audit-frontend.json y npm-audit-raiz.json con 0 vulnerabilidades. El diff no cambia dependencias."
+      },
+      {
+        "control": "ASVS 4.2.2 - CSRF",
+        "estado": "NO_APLICA",
+        "evidencia": "La API usa token Bearer sin cookies de sesión y la operación nueva es de solo lectura."
+      }
+    ],
+    "alertas_inyeccion": []
+  }
+}

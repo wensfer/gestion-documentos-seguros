@@ -1,0 +1,154 @@
+{
+  "n": "15",
+  "rol": "seguridad",
+  "iteracion": 2,
+  "modelo": "opus",
+  "inicio": "2026-12-16T18:55:02.811Z",
+  "segundos": 77,
+  "costo_usd": 0.7169034,
+  "turnos": 25,
+  "error": false,
+  "permisos_denegados": [
+    {
+      "herramienta": "Read",
+      "entrada": "{\"file_path\":\"D:\\\\PROY_AGENTES_2\\\\src\\\\backend\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\TrustProxies.php\"}"
+    },
+    {
+      "herramienta": "Grep",
+      "entrada": "{\"pattern\":\"mb_strlen|TooLong|function isValid\",\"path\":\"D:\\\\PROY_AGENTES_2\\\\src\\\\backend\\\\vendor\\\\egulias\\\\email-validator\\\\src\",\"output_mode\":\"content\",\"head_limit\":40}"
+    }
+  ],
+  "salida": {
+    "veredicto": "APROBADO",
+    "motivo": "No hay hallazgos CRITICA, ALTA ni MEDIA. Los dos hallazgos de la iteración 1 están corregidos. SEC-HU-020-1: se confía solo en X-Forwarded-For y X-Forwarded-Proto del proxy inmediato, vacío por defecto y \"*\" en Docker, donde el backend no publica puertos; hay pruebas con cabecera falsificada y con origen no confiable. SEC-HU-020-2: hay un límite de 30 peticiones por minuto e IP en /login y una depuración diaria con retención mínima de 30 días. La consulta exige sesión y rol ADM en la API, no hay rutas de escritura, no se guardan contraseña, token, cuerpo ni parámetros de consulta, y el SQL va parametrizado. Las herramientas no reportan hallazgos: Semgrep 0, composer audit 0, npm audit 0 y PHPStan 0; el quality gate está aprobado. Quedan 2 hallazgos BAJA y 2 INFORMATIVA que no bloquean. Límites de la revisión: se basa en leer código, configuración y reportes; no se ejecutó el sistema en Docker ni se pudo leer el código de vendor, protegido por la guardia.",
+    "hallazgos": [
+      {
+        "id": "SEC-HU-020-3",
+        "severidad": "BAJA",
+        "titulo": "Con un terminador TLS delante de nginx, la IP y el límite de login pasarían a ser compartidos",
+        "archivo": "docker-compose.yml",
+        "linea": 35,
+        "descripcion": "La documentación prevé HTTPS en producción, pero nginx.conf solo escucha HTTP en 8080, por lo que se necesitaría un terminador TLS o balanceador delante. En ese caso nginx agrega a X-Forwarded-For la IP del terminador y, con TRUSTED_PROXIES='*', Laravel confía solo en nginx. Todos los eventos guardarían la IP del terminador. Además, el límite login-ip (AppServiceProvider.php:63) sería común a todos los usuarios: un solo atacante con 30 peticiones por minuto impediría iniciar sesión al resto. El mismo efecto aparece si Docker reescribe la IP de origen al publicar el puerto. No afecta a la topología versionada en el repositorio y la variable es configurable, por eso es BAJA.",
+        "recomendacion": "Documentar junto a TRUSTED_PROXIES que, con un proxy adicional, se deben listar las IP concretas de nginx y del terminador en lugar de '*', o configurar real_ip en nginx con set_real_ip_from limitado a la IP del terminador. Comprobar la IP registrada en el despliegue real antes de producción.",
+        "fuente": "REVISION_MANUAL",
+        "cwe": "CWE-348",
+        "owasp_top10": "A02:2025",
+        "asvs": "7.1.4",
+        "stride": "Repudiation / Denial of service",
+        "es_falso_positivo": false
+      },
+      {
+        "id": "SEC-HU-020-4",
+        "severidad": "BAJA",
+        "titulo": "Un correo muy largo puede provocar un error 500 y no dejar LOGIN_FALLIDO",
+        "archivo": "src/backend/app/Http/Controllers/Api/AuthController.php",
+        "linea": 61,
+        "descripcion": "El campo email se valida sin longitud máxima (línea 41) y forma parte de la clave del RateLimiter. En Docker la caché usa la base de datos y cache.key es una columna string de 255 caracteres. Si la regla 'email' acepta un correo más largo, RateLimiter::hit fallaría al insertar la clave en PostgreSQL, antes de llamar a registrar() en la línea 62: el cliente recibiría un 500 y el intento no quedaría registrado. El recorte a 255 del servicio no llega a ejecutarse. No permite entrar a ninguna cuenta y el límite por IP sigue activo. La falta de máximo es anterior a esta historia, pero ahora deja un hueco en el registro. Se deduce del código; no se reprodujo.",
+        "recomendacion": "Agregar 'max:255' o un valor menor que deje margen para el prefijo de la clave (por ejemplo 'max:200') a la regla de email en login, o usar un hash del correo como clave del limitador. Agregar una prueba con un correo de más de 255 caracteres que espere 422.",
+        "fuente": "REVISION_MANUAL",
+        "cwe": "CWE-1284",
+        "owasp_top10": "A10:2025",
+        "asvs": "5.1.3",
+        "stride": "Repudiation",
+        "es_falso_positivo": false
+      },
+      {
+        "id": "SEC-HU-020-5",
+        "severidad": "INFORMATIVA",
+        "titulo": "El rechazo por límite de IP no deja evento de seguridad",
+        "archivo": "src/backend/app/Providers/AppServiceProvider.php",
+        "linea": 63,
+        "descripcion": "Las peticiones que superan el límite login-ip reciben 429 sin generar ningún evento. Es coherente con el objetivo de no llenar la tabla y RN-01 no lo exige. Las primeras 30 peticiones de cada minuto sí quedan registradas, así que el ataque es visible, pero el Administrador no sabe que el límite se activó ni cuántos intentos se descartaron.",
+        "recomendacion": "Opcional: registrar un único aviso por IP y minuto cuando se active el límite, o dejar documentada la decisión en el modelo de amenazas (T-05 y T-17).",
+        "fuente": "REVISION_MANUAL",
+        "cwe": "CWE-778",
+        "owasp_top10": "A09:2025",
+        "asvs": "7.2.1",
+        "stride": "Repudiation",
+        "es_falso_positivo": false
+      },
+      {
+        "id": "SEC-HU-020-6",
+        "severidad": "INFORMATIVA",
+        "titulo": "La documentación de seguridad no coincide con lo implementado",
+        "archivo": "src/backend/database/migrations/2026_12_16_000001_create_eventos_seguridad_table.php",
+        "linea": 19,
+        "descripcion": "docs/seguridad/asvs.md (control 7.1.4) afirma que el evento guarda el agente de usuario, pero la tabla no tiene esa columna y RN-02 no la pide. El control se cumple con usuario, correo, IP, método, ruta y fecha; la evidencia escrita es inexacta. Además, 8.3.x dice que no hay ninguna política de retención y T-17 no menciona el nuevo límite por IP de /login.",
+        "recomendacion": "Corregir la evidencia de 7.1.4 y actualizar 8.3.x (retención de eventos) y T-05/T-17 (límite por IP) en la documentación.",
+        "fuente": "REVISION_MANUAL",
+        "owasp_top10": "A09:2025",
+        "asvs": "7.1.4",
+        "stride": "Repudiation",
+        "es_falso_positivo": false
+      }
+    ],
+    "controles_verificados": [
+      {
+        "control": "A01 / ASVS 4.1.1 y 4.3.1: consulta de eventos solo para ADM, validada en la API",
+        "estado": "CUMPLE",
+        "evidencia": "routes/api.php:27,36,54 (auth:sanctum, activo, rol:ADM); EnsureRol.php:20; test_solo_el_administrador_consulta_los_eventos"
+      },
+      {
+        "control": "ASVS 7.3.3 / RN-03: eventos sin modificación ni borrado desde la API",
+        "estado": "CUMPLE",
+        "evidencia": "Solo existe GET eventos-seguridad (routes/api.php:54); test_la_api_no_permite_modificar_ni_borrar_eventos. El borrado es solo por la tarea de retención"
+      },
+      {
+        "control": "A05 / ASVS 5.3.4: consultas parametrizadas",
+        "estado": "CUMPLE",
+        "evidencia": "AuthController.php:48 usa whereRaw con parámetro enlazado; el filtro tipo usa Rule::in; el DB::statement de la migración es constante; Semgrep 0 resultados"
+      },
+      {
+        "control": "ASVS 7.1.1 y 7.1.2 / RN-02: sin contraseña, token, cuerpo ni parámetros de consulta",
+        "estado": "CUMPLE",
+        "evidencia": "RegistroEventosSeguridadService guarda solo tipo, usuario, correo, IP, método y path(); test_el_acceso_denegado_no_guarda_token_cuerpo_ni_consulta"
+      },
+      {
+        "control": "ASVS 7.1.3, 7.2.1 y 7.2.2 / RN-01: eventos de autenticación y de acceso denegado",
+        "estado": "CUMPLE",
+        "evidencia": "AuthController.php:51,62,71; RegistrarAccesoDenegado cubre los 403 de rol y de Policy; 25 escenarios BDD y 147 pruebas PHPUnit sin fallos. Excepción marginal en SEC-HU-020-4"
+      },
+      {
+        "control": "ASVS 7.1.4: IP real del cliente (SEC-HU-020-1 de la iteración 1)",
+        "estado": "CUMPLE",
+        "evidencia": "AppServiceProvider.php:49-53, docker-compose.yml:35, nginx.conf:22; EventosSeguridadDespliegueApiTest cubre proxy confiable, cabecera falsificada y origen no confiable. Ver SEC-HU-020-3 para otras topologías"
+      },
+      {
+        "control": "ASVS 7.3.1: inyección en el registro",
+        "estado": "CUMPLE",
+        "evidencia": "Columnas separadas con enlace de parámetros, mb_scrub y recorte a 255; el log de error solo recibe tipo, clase y código de la excepción"
+      },
+      {
+        "control": "A07 / ASVS 2.2.1: fuerza bruta y crecimiento de la tabla (SEC-HU-020-2 de la iteración 1)",
+        "estado": "CUMPLE",
+        "evidencia": "Bloqueo por correo conservado (AuthController.php:50) y throttle:login-ip (routes/api.php:24); model:prune diario con mínimo de 30 días; pruebas del límite y de la depuración"
+      },
+      {
+        "control": "T-06: mensajes genéricos sin enumeración de usuarios",
+        "estado": "CUMPLE",
+        "evidencia": "AuthController.php:64-66 mantiene el mismo mensaje; el bloqueo responde igual exista o no el correo"
+      },
+      {
+        "control": "A10 / ASVS 4.1.5: un fallo del registro no altera la decisión de acceso ni filtra detalles",
+        "estado": "CUMPLE",
+        "evidencia": "try/catch en RegistroEventosSeguridadService; test_un_fallo_al_registrar_no_cambia_la_respuesta"
+      },
+      {
+        "control": "A02: cabeceras de proxy limitadas, sin X-Forwarded-Host",
+        "estado": "CUMPLE",
+        "evidencia": "AppServiceProvider.php:49; test_el_proxy_de_confianza_no_permite_cambiar_el_host"
+      },
+      {
+        "control": "SCA: dependencias sin vulnerabilidades conocidas",
+        "estado": "CUMPLE",
+        "evidencia": "composer-audit.json sin avisos; npm-audit-frontend.json y npm-audit-raiz.json con total 0"
+      },
+      {
+        "control": "XSS en la interfaz (v-html)",
+        "estado": "NO_APLICA",
+        "evidencia": "El diff no modifica el frontend; la API responde JSON"
+      }
+    ],
+    "alertas_inyeccion": []
+  }
+}

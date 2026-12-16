@@ -1,0 +1,29 @@
+{
+  "n": "17",
+  "rol": "documentacion",
+  "iteracion": 2,
+  "modelo": "sonnet",
+  "inicio": "2026-12-16T19:04:56.788Z",
+  "segundos": 62,
+  "costo_usd": 0.4787543,
+  "turnos": 37,
+  "error": false,
+  "permisos_denegados": [],
+  "salida": {
+    "resumen": "Documentación de HU-020 actualizada en docs/.\n\n- **Trazabilidad:** fila de HU-020 con pruebas, commits, revisiones y estado (PR pendiente). Agregué RNF-09 y la tabla `eventos_seguridad` a las secciones 2 y 3.1. Incluí el commit `7a8a133` (docker-compose), que aparece en la rama pero no en tu lista ni en la evidencia.\n- **ADR:** creé ADR-007 (tabla nueva, middleware transversal, proxies de confianza, límite por IP y retención) y lo agregué al índice.\n- **OpenAPI:** nueva operación `GET /eventos-seguridad` y respuesta 429 `LIMITE_PETICIONES` en `POST /login`.\n- **Otros documentos:** agregué la tabla al diccionario de datos. Según SEC-HU-020-6, corregí ASVS 7.1.4 (no se guarda el agente de usuario), 8.3.x y las amenazas T-05 y T-17.\n\n**Pendiente, sin cambios míos:**\n- `database/schema.sql` y el diagrama ER no incluyen `eventos_seguridad`.\n- No encontré HU-020 en `docs/bdd/MATRIZ_TRAZABILIDAD_BDD.md`.\n- Siguen abiertos SEC-HU-020-3 y 4 (BAJA). El 4 es un posible error 500 con un correo muy largo, sin evento registrado; se deduce del código y no se reprodujo.\n- La revisión no ejecutó el sistema en Docker. Conviene comprobar la IP registrada en el despliegue real.\n- `evidencia/HU-020/README.md` todavía muestra la decisión humana como \"(pendiente)\", aunque `decisiones-humanas.md` ya registra la aprobación.\n- No ejecuté pruebas ni validé el YAML de OpenAPI; las cifras 147/147 y 25/25 son las de la evidencia.",
+    "archivos_modificados": [
+      "docs/trazabilidad.md",
+      "docs/arquitectura/adr/ADR-007-registro-eventos-seguridad.md",
+      "docs/arquitectura/adr/README.md",
+      "docs/arquitectura/openapi.yaml",
+      "docs/modelo-er/diccionario-datos.md",
+      "docs/seguridad/asvs.md",
+      "docs/seguridad/modelo-amenazas.md"
+    ],
+    "adr_creados": [
+      "docs/arquitectura/adr/ADR-007-registro-eventos-seguridad.md"
+    ],
+    "propuesta_readme": "1. En la fila \"3.1 Arquitectura\", cambiar \"(6 ADR)\" por \"(7 ADR)\".\n\n2. Agregar, en la parte de seguridad:\n\n\"**Eventos de seguridad (HU-020):** el sistema registra los inicios de sesión exitosos y fallidos, los bloqueos y los accesos denegados. Solo el Administrador los consulta (`GET /api/eventos-seguridad`). `POST /api/login` admite 30 peticiones por minuto e IP. Variables: `TRUSTED_PROXIES` (en Docker vale `*`; úsela así solo si el backend no publica puertos; con otro proxy o terminador TLS delante de nginx, indique las IP concretas) y `EVENTOS_SEGURIDAD_RETENCION_DIAS` (365 por defecto, mínimo 30). La depuración corre a diario con el programador de tareas.\"\n\n3. Considerar agregar esas dos variables a `.env.example` (el diff de HU-020 no lo modifica).",
+    "alertas_inyeccion": []
+  }
+}

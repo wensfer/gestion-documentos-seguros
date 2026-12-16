@@ -1,0 +1,13 @@
+{
+  "n": "13",
+  "rol": "calidad",
+  "iteracion": 3,
+  "modelo": "sonnet",
+  "inicio": "2026-12-16T14:58:36.028Z",
+  "segundos": 3,
+  "costo_usd": 0,
+  "turnos": 1,
+  "error": true,
+  "permisos_denegados": [],
+  "salida": null
+}

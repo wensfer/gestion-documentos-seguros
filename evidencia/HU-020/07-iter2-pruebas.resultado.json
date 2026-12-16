@@ -1,0 +1,92 @@
+{
+  "n": "07",
+  "rol": "pruebas",
+  "iteracion": 2,
+  "modelo": "sonnet",
+  "inicio": "2026-12-16T14:52:32.750Z",
+  "segundos": 89,
+  "costo_usd": 0.227125,
+  "turnos": 15,
+  "error": false,
+  "permisos_denegados": [
+    {
+      "herramienta": "Bash",
+      "entrada": "{\"command\":\"git status --short && git log --oneline -8 && ls reports/agentes/HU-020 && cat features/seguridad/HU-020-registrar-eventos-seguridad.feature && wc -l reports/agentes/HU-020/diff.patch && g"
+    },
+    {
+      "herramienta": "Grep",
+      "entrada": "{\"pattern\":\"TRUSTED_PROXIES|X-Forwarded|proxy_pass|fastcgi_pass|schedule:(work|run)\",\"path\":\"D:\\\\PROY_AGENTES_2\",\"glob\":\"!{**/vendor/**,**/node_modules/**,reports/**,**/.env,**/.env.*}\",\"output_mode\":"
+    }
+  ],
+  "salida": {
+    "veredicto": "APROBADO",
+    "motivo": "Ejecuté las pruebas en esta iteración: PHPUnit 147/147 y BDD @HU-020 5/5 escenarios (22 pasos). Los cinco criterios están cubiertos por escenarios BDD y pruebas de integración que comprueban el efecto en la base y en la respuesta, no solo que la petición no falle. No agregué pruebas porque las existentes ya cubren los límites relevantes. Queda un pendiente de despliegue que las pruebas no pueden detectar: docker-compose.yml no define TRUSTED_PROXIES (ver observaciones). Conviene resolverlo antes de publicar.",
+    "cobertura_criterios": [
+      {
+        "ca": "CA-01",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-020-01",
+          "EventosSeguridadApiTest::test_el_inicio_de_sesion_exitoso_registra_usuario_ip_metodo_ruta_y_fecha",
+          "EventosSeguridadDespliegueApiTest::test_desde_un_proxy_de_confianza_se_guarda_la_ip_del_cliente"
+        ]
+      },
+      {
+        "ca": "CA-02",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-020-02",
+          "EventosSeguridadApiTest::test_el_inicio_de_sesion_fallido_registra_el_correo_sin_la_contrasena",
+          "EventosSeguridadApiTest::test_el_intento_con_un_correo_desconocido_se_registra_sin_usuario",
+          "EventosSeguridadApiTest::test_el_intento_de_un_usuario_inactivo_se_registra_como_fallido"
+        ]
+      },
+      {
+        "ca": "CA-03",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-020-03",
+          "EventosSeguridadApiTest::test_el_intento_durante_el_bloqueo_se_registra_como_bloqueado",
+          "EventosSeguridadBordesApiTest::test_el_bloqueo_de_un_correo_desconocido_no_guarda_la_contrasena"
+        ]
+      },
+      {
+        "ca": "CA-04",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-020-04",
+          "EventosSeguridadApiTest::test_un_403_por_rol_registra_usuario_metodo_y_ruta",
+          "EventosSeguridadApiTest::test_un_403_de_la_policy_tambien_se_registra",
+          "EventosSeguridadApiTest::test_las_respuestas_que_no_son_403_no_registran_acceso_denegado",
+          "EventosSeguridadBordesApiTest::test_el_acceso_denegado_no_guarda_token_cuerpo_ni_consulta",
+          "EventosSeguridadDespliegueApiTest::test_el_acceso_denegado_guarda_la_ip_del_cliente"
+        ]
+      },
+      {
+        "ca": "CA-05",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-020-05",
+          "EventosSeguridadApiTest::test_solo_el_administrador_consulta_los_eventos",
+          "EventosSeguridadApiTest::test_la_consulta_ordena_filtra_y_pagina",
+          "EventosSeguridadApiTest::test_la_api_no_permite_modificar_ni_borrar_eventos",
+          "EventosSeguridadBordesApiTest::test_la_consulta_limita_la_pagina_y_expone_solo_los_datos_del_evento"
+        ]
+      }
+    ],
+    "resultados": {
+      "phpunit_total": 147,
+      "phpunit_fallidas": 0,
+      "bdd_escenarios": 5,
+      "bdd_fallidos": 0
+    },
+    "pruebas_agregadas": [],
+    "fallos": [],
+    "observaciones_para_desarrollador": [
+      "CA-01 a CA-04 / RN-02, despliegue: docker-compose.yml no define TRUSTED_PROXIES y config/seguridad.php lo deja vacío por defecto. El Dockerfile y entrypoint.sh del backend tampoco lo definen. Con nginx delante, los eventos guardarían la IP del contenedor frontend y no la del cliente. Se esperaría definirlo en el entorno del backend; '*' sirve solo mientras la API no sea accesible sin pasar por el proxy, como en el compose actual. No revisé los archivos .env ni .env.example.",
+      "Mismo origen: sin TRUSTED_PROXIES, el límite de 30 peticiones por minuto de 'login-ip' se compartiría entre todos los usuarios, y una sola persona podría impedir el inicio de sesión de los demás.",
+      "Menor: las peticiones rechazadas por el límite por IP (429 LIMITE_PETICIONES) no generan ningún evento de seguridad. RN-01 no lo exige, pero un ataque que rote correos quedaría registrado solo hasta el límite de cada minuto."
+    ],
+    "alertas_inyeccion": []
+  }
+}

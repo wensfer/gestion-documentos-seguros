@@ -1,0 +1,95 @@
+{
+  "n": "01",
+  "rol": "desarrollador",
+  "iteracion": 1,
+  "modelo": "opus",
+  "inicio": "2026-12-16T14:09:24.583Z",
+  "segundos": 618,
+  "costo_usd": 1.3575207999999999,
+  "turnos": 71,
+  "error": false,
+  "permisos_denegados": [
+    {
+      "herramienta": "Bash",
+      "entrada": "{\"command\":\"cat features/seguridad/HU-020*.feature; ls features features/* evidencia/HU-020 | head -120; cd src/backend; cat routes/api.php bootstrap/app.php app/Providers/*.php; ls app/* app/Services"
+    },
+    {
+      "herramienta": "Bash",
+      "entrada": "{\"command\":\"cat features/support/*.js; cat features/step_definitions/*HU-012* features/step_definitions/*auth* 2>/dev/null; cat cucumber.js* src/backend/phpunit.xml src/backend/phpstan.neon*; git log "
+    },
+    {
+      "herramienta": "Edit",
+      "entrada": "{\"file_path\":\"D:\\\\PROY_AGENTES_2\\\\src\\\\backend\\\\bootstrap\\\\app.php\",\"old_string\":\"            'activo' => EnsureUsuarioActivo::class,\\n        ]);\\n\",\"new_string\":\"            'activo' => EnsureUsuari"
+    },
+    {
+      "herramienta": "Edit",
+      "entrada": "{\"file_path\":\"D:\\\\PROY_AGENTES_2\\\\src\\\\backend\\\\bootstrap\\\\app.php\",\"old_string\":\"use App\\\\Http\\\\Middleware\\\\EnsureUsuarioActivo;\\n\",\"new_string\":\"use App\\\\Http\\\\Middleware\\\\EnsureUsuarioActivo;\\nuse "
+    },
+    {
+      "herramienta": "Bash",
+      "entrada": "{\"command\":\"cd D:/PROY_AGENTES_2 && git status --short\"}"
+    }
+  ],
+  "salida": {
+    "resumen": "La API registra LOGIN_EXITOSO, LOGIN_FALLIDO, LOGIN_BLOQUEADO y ACCESO_DENEGADO en la nueva tabla eventos_seguridad, con tipo, fecha, usuario si se conoce, correo intentado, IP, método y ruta. La contraseña, el token y el cuerpo de la petición no se guardan.\nEl Administrador los consulta en GET /api/eventos-seguridad, con los más recientes primero, filtro por tipo y paginación. No hay rutas para modificarlos ni borrarlos.\nResultado final: 136 pruebas PHPUnit en verde, 25 escenarios BDD en verde (@HU-020 y @HU-012) y PHPStan sin avisos. No se ejecutó la suite BDD completa.\nSolo se entrega la API: no hay pantalla en el frontend.",
+    "archivos_modificados": [
+      "src/backend/database/migrations/2026_12_16_000001_create_eventos_seguridad_table.php",
+      "src/backend/app/Models/EventoSeguridad.php",
+      "src/backend/app/Services/RegistroEventosSeguridadService.php",
+      "src/backend/app/Http/Middleware/RegistrarAccesoDenegado.php",
+      "src/backend/app/Http/Controllers/Api/EventoSeguridadController.php",
+      "src/backend/app/Http/Controllers/Api/AuthController.php",
+      "src/backend/app/Http/Resources/EventoSeguridadResource.php",
+      "src/backend/routes/api.php",
+      "features/step_definitions/eventos-seguridad.steps.js",
+      "features/support/fixture.php",
+      "tests/integration/Api/EventosSeguridadApiTest.php"
+    ],
+    "criterios_implementados": [
+      {
+        "ca": "CA-01",
+        "como": "AuthController registra LOGIN_EXITOSO con usuario, correo e IP después de emitir el token.",
+        "prueba": "BDD-020-01; test_el_inicio_de_sesion_exitoso_registra_usuario_ip_metodo_ruta_y_fecha"
+      },
+      {
+        "ca": "CA-02",
+        "como": "AuthController registra LOGIN_FALLIDO con el correo en minúsculas. El servicio solo toma de la petición la IP, el método y la ruta.",
+        "prueba": "BDD-020-02; test_el_inicio_de_sesion_fallido_registra_el_correo_sin_la_contrasena; test_el_intento_con_un_correo_desconocido_se_registra_sin_usuario; test_el_intento_de_un_usuario_inactivo_se_registra_como_fallido"
+      },
+      {
+        "ca": "CA-03",
+        "como": "Cada intento rechazado con 429 por el bloqueo temporal registra LOGIN_BLOQUEADO.",
+        "prueba": "BDD-020-03; test_el_intento_durante_el_bloqueo_se_registra_como_bloqueado"
+      },
+      {
+        "ca": "CA-04",
+        "como": "El middleware RegistrarAccesoDenegado, en el grupo autenticado de routes/api.php, registra toda respuesta 403 de esas rutas, venga del rol, de la Policy o de un servicio.",
+        "prueba": "BDD-020-04; test_un_403_por_rol_registra_usuario_metodo_y_ruta; test_un_403_de_la_policy_tambien_se_registra; test_las_respuestas_que_no_son_403_no_registran_acceso_denegado"
+      },
+      {
+        "ca": "CA-05",
+        "como": "GET /api/eventos-seguridad está dentro del grupo rol:ADM y es de solo lectura.",
+        "prueba": "BDD-020-05; test_solo_el_administrador_consulta_los_eventos; test_la_consulta_ordena_filtra_y_pagina; test_la_api_no_permite_modificar_ni_borrar_eventos"
+      }
+    ],
+    "pruebas_ejecutadas": {
+      "phpunit_total": 136,
+      "phpunit_fallidas": 0,
+      "bdd_escenarios": 25,
+      "bdd_fallidos": 0
+    },
+    "decisiones": [
+      "El middleware de los 403 se declara en el grupo autenticado de routes/api.php. Mi primera opción era el grupo global \"api\" en bootstrap/app.php, pero la guardia bloqueó esa escritura por estar fuera de mis rutas permitidas, y no modifiqué el archivo. Hoy la única ruta fuera del grupo es /login, que no responde 403. Una ruta futura fuera del grupo que pueda dar 403 tendría que añadir el middleware.",
+      "Si falla la inserción del evento, la petición conserva su respuesta y se escribe un error en el log sin correo ni IP. La consecuencia es que un inicio de sesión puede completarse sin quedar registrado. Si se prefiere rechazarlo, hay que cambiar RegistroEventosSeguridadService.",
+      "Las peticiones de login con formato inválido (correo mal escrito o campos vacíos) no generan LOGIN_FALLIDO: no llegan a comprobar credenciales, y así no se guarda una contraseña escrita por error en el campo de correo.",
+      "En ACCESO_DENEGADO el campo correo queda en NULL, porque no hay correo intentado. La consulta muestra al usuario con su nombre y correo.",
+      "La búsqueda del usuario en el login se adelantó a la comprobación del bloqueo, para poder asociar el usuario a LOGIN_BLOQUEADO.",
+      "No se creó pantalla en el frontend, porque los CA y los escenarios solo piden la API. Conviene confirmar si el Administrador la necesita.",
+      "Riesgo pendiente: no hay plazo de conservación de los eventos ni límite de intentos por IP (el actual es por correo), así que un atacante sin sesión puede hacer crecer la tabla. Además, detrás de un proxy inverso hay que configurar los proxies de confianza para que la IP registrada sea la del cliente.",
+      "Se añadió la acción de solo lectura \"eventos-seguridad\" a features/support/fixture.php. Los pasos comprueban las filas completas sin iniciar otra sesión, que generaría un evento más."
+    ],
+    "respuesta_a_observaciones": [],
+    "mensaje_commit": "HU-020: registrar y consultar eventos de seguridad\n\n- Tabla eventos_seguridad (solo inserción) con tipo, usuario, correo, IP,\n  método, ruta y fecha; sin contraseña, token ni cuerpo (RN-02).\n- AuthController registra LOGIN_EXITOSO, LOGIN_FALLIDO y LOGIN_BLOQUEADO.\n- Middleware RegistrarAccesoDenegado: registra como ACCESO_DENEGADO los 403\n  de las rutas autenticadas de la API.\n- GET /api/eventos-seguridad solo para ADM, con filtro por tipo y\n  paginación; sin rutas para modificar ni borrar (RN-03).\n- Pasos BDD de HU-020 y pruebas de integración de la API.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "alertas_inyeccion": []
+  }
+}
