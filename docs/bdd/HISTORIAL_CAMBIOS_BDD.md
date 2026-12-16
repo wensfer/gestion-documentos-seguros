@@ -14,7 +14,7 @@
 | `ER BD/diccionario_datos.md` | **Creado** (no existía) |
 | `ER BD/PRD.md`, `ER BD/02_HU/*` | Copias sincronizadas con `02_HU/` |
 
-No se modificó código fuente (`BACKEND/`, `FRONTEND/`). Ver N-06 en `HALLAZGOS_BDD.md`.
+No se modificó código fuente (`src/backend/`, `src/frontend/`). Ver N-06 en `HALLAZGOS_BDD.md`.
 
 ### Escenarios
 
@@ -55,7 +55,7 @@ Nuevas inconsistencias N-01 a N-07 en `HALLAZGOS_BDD.md`, en especial N-01 (bloq
 | Script BD | `ER BD/database.sql` | Sin indicación de ejecución | Se usó solo para restricciones y valores límite |
 | Observaciones | `02_HU/arreglo.md` | Incorporadas al PRD v0.5 | |
 | Artefactos BDD previos | `BDD/` | Ninguno vigente | Los borradores generados antes en esta misma sesión (formato `.feature.md`, siguiendo `03 agente_modelo_ER_BD`) se retiraron de la carpeta al reemplazarse ese agente por `04 agente_BDD.md` |
-| Pruebas automatizadas | `BACKEND/tests/` (Feature, Unit) | Plantillas de Laravel | No hay configuración de Cucumber ni Behat |
+| Pruebas automatizadas | `src/backend/tests/` (Feature, Unit) | Plantillas de Laravel | No hay configuración de Cucumber ni Behat |
 
 ### Artefactos generados
 
@@ -116,7 +116,7 @@ Total: 145 escenarios y 145 casos de prueba (`CASOS_PRUEBA_BDD.md`).
 - PRD v0.7, HU afectadas, `03_ER BD/database.sql` y `diccionario_datos.md` (comentario de `alertas.estado`).
 - Se eliminaron las copias `03_ER BD/PRD.md`, `03_ER BD/LISTA_HISTORIAS_USUARIO.md` y `03_ER BD/02_HU/` (N-07).
 
-### Verificación automática (PHPUnit, `BACKEND/tests/Feature`)
+### Verificación automática (PHPUnit, `src/backend/tests/Feature`)
 
 Las pruebas se ejecutan con `php artisan test` en SQLite en memoria y también se ejecutaron en PostgreSQL (base `backend_test`): **78 pruebas, todas pasan**.
 
@@ -184,7 +184,7 @@ Las notas de sesión con la IA que originaron estas decisiones se movieron de `d
 
 ### RNF-03
 
-PRD v1.0, sección 7.3: la disponibilidad se mide con Uptime Kuma sobre `GET /up` (que ahora comprueba PostgreSQL; prueba `BACKEND/tests/Feature/SaludTest.php`) y con avisos de la revisión diaria (`MONITOR_REVISION_URL`) y del respaldo.
+PRD v1.0, sección 7.3: la disponibilidad se mide con Uptime Kuma sobre `GET /up` (que ahora comprueba PostgreSQL; prueba `tests/integration/SaludTest.php`) y con avisos de la revisión diaria (`MONITOR_REVISION_URL`) y del respaldo.
 
 ---
 

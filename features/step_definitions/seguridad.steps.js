@@ -66,7 +66,7 @@ const { pathToFileURL } = require('node:url');
 const { crearDocumento } = require('./documentos.steps');
 const { guardarInstantanea, conservaSusDatos, editarDocumento } = require('../support/ayudantes');
 
-const SPA = path.join(__dirname, '..', '..', 'FRONTEND', 'src');
+const SPA = path.join(__dirname, '..', '..', 'src', 'frontend', 'src');
 
 /**
  * Función del .feature → ruta de la SPA y consulta de la API que la respalda.
@@ -185,7 +185,7 @@ When('se intenta acceder a {string}', async function (recurso) {
 
 Then('se redirige al inicio de sesión', async function () {
   // La pantalla de documentos no es pública y la guarda del router envía al login
-  // a quien no tiene sesión (FRONTEND/src/router/index.js).
+  // a quien no tiene sesión (src/frontend/src/router/index.js).
   const rutas = await rolesDeRutas();
   assert.ok(rutas.documentos, 'No existe la pantalla de documentos');
   assert.notEqual(rutas.documentos.publica, true, 'La pantalla de documentos es pública');

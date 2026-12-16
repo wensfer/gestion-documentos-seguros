@@ -68,7 +68,7 @@ Las carpetas siguen el campo **Módulo** de cada HU. El agente, el material de r
 
 ## Ejecución con Cucumber.js
 
-Requisitos: Node.js 20 o superior, PHP con las dependencias de `BACKEND/` instaladas y una base PostgreSQL **de pruebas** (por defecto `backend_test`; nunca la de desarrollo, porque se reinicia en cada escenario).
+Requisitos: Node.js 20 o superior, PHP con las dependencias de `src/backend/` instaladas y una base PostgreSQL **de pruebas** (por defecto `backend_test`; nunca la de desarrollo, porque se reinicia en cada escenario).
 
 ```bash
 npm install
@@ -101,7 +101,7 @@ BDD_DB=otra_base npm run bdd   # otra base de pruebas
    | `digitalizacion.steps.js` | HU-017 |
 
    Los correos de los escenarios usan el transporte `array` (no salen del equipo). "Dado que hoy es 01/12/2026" fija la fecha de la API y de la revisión diaria mediante `BDD_RELOJ` (solo en `APP_ENV=testing`); también acepta fecha y hora, para el bloqueo de 15 minutos y la sesión de 8 horas (HU-012). El menú por rol y la redirección al inicio de sesión (HU-012) se comprueban sobre la configuración de la SPA (`router/routes.js`, `router/index.js`, menú de `MainLayout.vue`) y, cuando la función tiene consulta propia, también contra la API.
-3. **Cobertura del comportamiento:** cada escenario está verificado además por pruebas PHPUnit del backend (`BACKEND/tests`, 96 pruebas), vinculadas en `HISTORIAL_CAMBIOS_BDD.md`.
+3. **Cobertura del comportamiento:** cada escenario está verificado además por pruebas PHPUnit del backend (`src/backend/tests`, 96 pruebas), vinculadas en `HISTORIAL_CAMBIOS_BDD.md`.
 
 ## Estado de los artefactos
 

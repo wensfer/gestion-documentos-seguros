@@ -2,7 +2,7 @@
 
 **Sistema:** Gestión y seguimiento de documentos en empresas aseguradoras
 **Generado desde:** `features/**/*.feature` (fuente única de los escenarios) con un script auxiliar; los pasos completos están en cada `.feature`.
-**Estado de automatización:** no existen definiciones de pasos de Cucumber. Desde el 2026-12-02, los casos marcados "PHPUnit: …" tienen una prueba automática equivalente en `BACKEND/tests/Feature` (las pruebas de servicio y de API cubren además la mayoría de los demás escenarios; ver `HISTORIAL_CAMBIOS_BDD.md`).
+**Estado de automatización:** no existen definiciones de pasos de Cucumber. Desde el 2026-12-02, los casos marcados "PHPUnit: …" tienen una prueba automática equivalente en `src/backend/tests/Feature` (las pruebas de servicio y de API cubren además la mayoría de los demás escenarios; ver `HISTORIAL_CAMBIOS_BDD.md`).
 **Estado de ejecución:** NO EJECUTADO — no hay evidencia de ejecución con Cucumber.
 
 Convenciones: `CP-HHH-NN` corresponde al escenario `BDD-HHH-NN` (HHH = número de la HU). La precondición es el primer paso `Dado` propio del escenario; los datos comunes están en los `Antecedentes` de cada característica. El resultado esperado resume el primer paso `Entonces`.

@@ -109,7 +109,7 @@ Then('el sistema informa {string}', function (mensaje) {
   }
   assert.equal(this.respuesta.status, 200, JSON.stringify(this.cuerpo));
   assert.deepEqual(this.consulta, []);
-  const pagina = fs.readFileSync(path.join(__dirname, '..', '..', 'FRONTEND', 'src', 'pages', 'DocumentosPage.vue'), 'utf8');
+  const pagina = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'frontend', 'src', 'pages', 'DocumentosPage.vue'), 'utf8');
   assert.ok(pagina.includes(`no-data-label="${mensaje}"`), `La pantalla no muestra "${mensaje}" cuando no hay resultados`);
 });
 

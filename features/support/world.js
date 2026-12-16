@@ -12,7 +12,7 @@ const path = require('node:path');
 setDefaultTimeout(60 * 1000);
 
 const RAIZ = path.resolve(__dirname, '..', '..');
-const BACKEND = path.join(RAIZ, 'BACKEND');
+const BACKEND = path.join(RAIZ, 'src', 'backend');
 const PUERTO = process.env.BDD_PORT || '8001';
 const API = `http://127.0.0.1:${PUERTO}/api`;
 const BASE = process.env.BDD_DB || 'backend_test';

@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Api;
+namespace Tests\Integration\Api;
 
 use App\Models\Alerta;
 use App\Models\Documento;

@@ -3093,7 +3093,7 @@ Documento, cliente, umbral, fecha de vencimiento, días restantes y enlace al do
 
 ### Gherkin / BDD
 
-Escenarios en `features/alertas/HU-018-avisar-por-correo.feature` (BDD-018-01 a BDD-018-04). El contenido del correo lo verifica `BACKEND/tests/Feature/Api/MejorasRevisionApiTest.php`.
+Escenarios en `features/alertas/HU-018-avisar-por-correo.feature` (BDD-018-01 a BDD-018-04). El contenido del correo lo verifica `tests/integration/Api/MejorasRevisionApiTest.php`.
 
 ---
 

@@ -37,7 +37,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 
-$backend = __DIR__ . '/../../BACKEND';
+$backend = __DIR__ . '/../../src/backend';
 require $backend . '/vendor/autoload.php';
 $app = require $backend . '/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();

@@ -2,7 +2,7 @@
 # Fuente: docs/historias-usuario.md#hu-018 · PRD v1.0 RF-18, RN-15, SOL-17
 # Modelo de datos: alertas.correo_enviado_at (NULL = aviso pendiente)
 # El contenido del correo (documento, cliente, umbral, vencimiento, días y enlace)
-# lo verifica BACKEND/tests/Feature/Api/MejorasRevisionApiTest.php.
+# lo verifica tests/integration/Api/MejorasRevisionApiTest.php.
 @HU-018 @RF-18 @alertas
 Característica: Avisar las alertas por correo
   Como Personal de seguros responsable de un documento

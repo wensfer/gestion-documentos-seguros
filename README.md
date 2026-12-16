@@ -30,8 +30,9 @@ Sistema web que centraliza los documentos de seguros (pólizas, certificados, do
 │   └── seed.sql                 ← datos de prueba realistas
 ├── features/                    ← 19 archivos .feature (163 escenarios en español) + pasos de Cucumber.js
 ├── package.json · cucumber.js   ← ejecución de los escenarios BDD
-├── BACKEND/                     ← API REST (Laravel 12, PHP 8.2)
-└── FRONTEND/                    ← interfaz web (Vue 3 + Quasar 2)
+├── src/backend/                 ← API REST (Laravel 12, PHP 8.2)
+├── src/frontend/                ← interfaz web (Vue 3 + Quasar 2)
+└── tests/                       ← unit/, integration/ (PHPUnit), e2e/, performance/
 ```
 
 ## Tecnologías
@@ -59,7 +60,7 @@ El seed crea 5 usuarios (contraseña `Clave2026` para todos; por ejemplo `carla.
 
 ```bash
 # Backend (http://localhost:8000)
-cd BACKEND
+cd src/backend
 composer install
 cp .env.example .env          # configurar DB_* de PostgreSQL
 php artisan key:generate
@@ -68,12 +69,12 @@ php artisan sistema:crear-administrador
 php artisan serve
 
 # Frontend (http://localhost:9000), en otra consola
-cd FRONTEND
+cd src/frontend
 npm install
 npx quasar dev
 ```
 
-La revisión diaria de vencimientos se ejecuta con `php artisan schedule:work` (desarrollo) o a mano con `php artisan documentos:revisar-vencimientos`. Al terminar envía por correo los avisos de las alertas nuevas (RF-18): con `MAIL_MAILER=log` (valor de `.env.example`) los correos se escriben en `BACKEND/storage/logs/laravel.log`; en producción se configura `MAIL_MAILER=smtp` y los `MAIL_*` del servidor de correo, y `FRONTEND_URL` para el enlace del correo. Más detalle en `BACKEND/README.md` y `FRONTEND/README.md`.
+La revisión diaria de vencimientos se ejecuta con `php artisan schedule:work` (desarrollo) o a mano con `php artisan documentos:revisar-vencimientos`. Al terminar envía por correo los avisos de las alertas nuevas (RF-18): con `MAIL_MAILER=log` (valor de `.env.example`) los correos se escriben en `src/backend/storage/logs/laravel.log`; en producción se configura `MAIL_MAILER=smtp` y los `MAIL_*` del servidor de correo, y `FRONTEND_URL` para el enlace del correo. Más detalle en `src/backend/README.md` y `src/frontend/README.md`.
 
 ### 3. Escenarios BDD
 
@@ -92,6 +93,6 @@ npm run bdd             # todos: 221 ejecuciones de las 19 historias (unos 34 mi
 ### 4. Pruebas del backend
 
 ```bash
-cd BACKEND
+cd src/backend
 php artisan test        # 96 pruebas (SQLite en memoria)
 ```

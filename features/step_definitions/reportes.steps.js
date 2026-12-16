@@ -22,7 +22,7 @@ const TIPOS = {
 const DIAS_POR_ESTADO = { Vigente: 200, 'Próximo a vencer': 20, Vencido: -10 };
 
 const pantallaReportes = () => fs.readFileSync(
-  path.join(__dirname, '..', '..', 'FRONTEND', 'src', 'pages', 'ReportesPage.vue'), 'utf8',
+  path.join(__dirname, '..', '..', 'src', 'frontend', 'src', 'pages', 'ReportesPage.vue'), 'utf8',
 );
 
 /** "15/11/2025 – 15/11/2026" → ['2025-11-15', '2026-11-15'] */

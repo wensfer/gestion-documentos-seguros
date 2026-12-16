@@ -64,7 +64,7 @@ Cada hallazgo separa el **hecho documentado** de la **decisión** que lo resuelv
 
 - **PRD v0.7 ↔ HU:** las HU-003, 005, 006, 008, 009, 011, 012, 013 y 016 incorporan SOL-05 a SOL-15. No quedan "Pendiente de definición" ni "Por confirmar" que bloqueen la implementación.
 - **PRD ↔ modelo de datos:** SOL-11 reutiliza `alertas.estado = 'INVALIDADA'`, sin cambios de esquema. Se actualizaron los comentarios de `alertas.estado` en `database/schema.sql` y en el diccionario de datos. SOL-05 no necesita columnas: el bloqueo usa el limitador de Laravel y la sesión usa `personal_access_tokens` de Sanctum.
-- **PRD ↔ código:** cada decisión tiene al menos una prueba automática en `BACKEND/tests/Feature` (ver `HISTORIAL_CAMBIOS_BDD.md`).
+- **PRD ↔ código:** cada decisión tiene al menos una prueba automática en `src/backend/tests/Feature` (ver `HISTORIAL_CAMBIOS_BDD.md`).
 - **Escenarios @pendiente:** ninguno. BDD-009-06 y BDD-016-12 pasan a vigentes. BDD-011-09 queda como escenario de alcance: la exportación no está disponible.
 
 ### Inconsistencias nuevas

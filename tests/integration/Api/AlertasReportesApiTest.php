@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Api;
+namespace Tests\Integration\Api;
 
 /** HU-008 (panel de alertas) y HU-011 (reportes) · matriz RBAC 3.2. */
 class AlertasReportesApiTest extends ApiTestCase

@@ -5,11 +5,12 @@
          colors="true"
 >
     <testsuites>
+        <!-- Las pruebas viven en /tests de la raíz del repositorio (estructura del Proyecto Final). -->
         <testsuite name="Unit">
-            <directory>tests/Unit</directory>
+            <directory>../../tests/unit</directory>
         </testsuite>
-        <testsuite name="Feature">
-            <directory>tests/Feature</directory>
+        <testsuite name="Integration">
+            <directory>../../tests/integration</directory>
         </testsuite>
     </testsuites>
     <source>
