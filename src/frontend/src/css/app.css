@@ -206,3 +206,24 @@ body {
     box-shadow: none !important;
   }
 }
+
+/* Accesibilidad (WCAG 2.1 AA, contraste ≥ 4.5:1): los textos secundarios de Quasar
+   (rgba(0,0,0,.54) y .45) no alcanzan el contraste mínimo. Hallazgo QA-01 (axe-core). */
+.q-item__label--caption,
+.q-item__section--side {
+  color: #4b5563;
+}
+.q-item__section--side > .q-item__label--caption {
+  color: #4b5563;
+}
+.q-tab--inactive {
+  opacity: 1;
+  color: #4b5563;
+}
+
+/* Menú lateral oscuro. El estilo "scoped" de MainLayout no llega al <aside> que
+   renderiza QDrawer (la clase queda en .q-drawer__content), que quedaba blanco con texto claro (contraste ~1.5:1, QA-01). */
+.q-drawer__content.app-drawer {
+  background: linear-gradient(180deg, #0f172a 0%, #172554 100%);
+  color: #cbd5e1;
+}

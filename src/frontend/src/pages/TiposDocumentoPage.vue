@@ -3,7 +3,7 @@
     <div class="row items-center q-mb-md">
       <div>
         <div class="text-h5">Tipos de documento</div>
-        <div class="text-caption text-grey-7">Un tipo inactivo no aparece para nuevos registros; los documentos existentes lo conservan.</div>
+        <div class="text-caption text-grey-8">Un tipo inactivo no aparece para nuevos registros; los documentos existentes lo conservan.</div>
       </div>
       <q-space />
       <q-btn unelevated color="primary" icon="add" label="Nuevo tipo" @click="abrir()" />
@@ -21,11 +21,11 @@
       </template>
       <template #body-cell-acciones="props">
         <q-td :props="props" class="q-gutter-x-xs">
-          <q-btn flat round dense icon="edit" @click="abrir(props.row)"><q-tooltip>Editar</q-tooltip></q-btn>
-          <q-btn v-if="props.row.estado === 'ACTIVO'" flat round dense icon="block" color="negative" @click="cambiarEstado(props.row, 'desactivar')">
+          <q-btn flat round dense icon="edit" @click="abrir(props.row)" aria-label="Editar"><q-tooltip>Editar</q-tooltip></q-btn>
+          <q-btn v-if="props.row.estado === 'ACTIVO'" flat round dense icon="block" color="negative" @click="cambiarEstado(props.row, 'desactivar')" aria-label="Desactivar">
             <q-tooltip>Desactivar</q-tooltip>
           </q-btn>
-          <q-btn v-else flat round dense icon="check_circle" color="positive" @click="cambiarEstado(props.row, 'activar')">
+          <q-btn v-else flat round dense icon="check_circle" color="positive" @click="cambiarEstado(props.row, 'activar')" aria-label="Activar">
             <q-tooltip>Activar</q-tooltip>
           </q-btn>
         </q-td>

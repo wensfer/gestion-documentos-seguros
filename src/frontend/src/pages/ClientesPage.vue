@@ -24,14 +24,14 @@
       </template>
       <template #body-cell-acciones="props">
         <q-td :props="props" class="q-gutter-x-xs">
-          <q-btn flat round dense icon="edit" @click="abrir(props.row)"><q-tooltip>Editar</q-tooltip></q-btn>
-          <q-btn flat round dense icon="description" :to="{ name: 'documentos', query: { cliente_id: props.row.id } }">
+          <q-btn flat round dense icon="edit" @click="abrir(props.row)" aria-label="Editar"><q-tooltip>Editar</q-tooltip></q-btn>
+          <q-btn flat round dense icon="description" :to="{ name: 'documentos', query: { cliente_id: props.row.id } }" aria-label="Ver documentos">
             <q-tooltip>Ver documentos</q-tooltip>
           </q-btn>
-          <q-btn v-if="props.row.estado === 'ACTIVO'" flat round dense icon="block" color="negative" @click="cambiarEstado(props.row, 'desactivar')">
+          <q-btn v-if="props.row.estado === 'ACTIVO'" flat round dense icon="block" color="negative" @click="cambiarEstado(props.row, 'desactivar')" aria-label="Desactivar">
             <q-tooltip>Desactivar</q-tooltip>
           </q-btn>
-          <q-btn v-else flat round dense icon="check_circle" color="positive" @click="cambiarEstado(props.row, 'activar')">
+          <q-btn v-else flat round dense icon="check_circle" color="positive" @click="cambiarEstado(props.row, 'activar')" aria-label="Activar">
             <q-tooltip>Activar</q-tooltip>
           </q-btn>
         </q-td>

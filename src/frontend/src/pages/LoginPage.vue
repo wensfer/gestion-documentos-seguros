@@ -36,7 +36,7 @@
             </div>
 
             <div class="text-h5 text-weight-bold login-titulo">Iniciar sesión</div>
-            <div class="text-body2 text-grey-7 q-mt-xs q-mb-lg">Acceso solo para personal autorizado</div>
+            <div class="text-body2 text-grey-8 q-mt-xs q-mb-lg">Acceso solo para personal autorizado</div>
 
             <q-banner v-if="route.query.expirada" class="bg-orange-1 text-orange-10 q-mb-md" rounded dense>
               <template #avatar><q-icon name="schedule" color="orange-9" /></template>

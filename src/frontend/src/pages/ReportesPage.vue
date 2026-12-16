@@ -1,7 +1,7 @@
 <template>
   <q-page padding>
     <div class="text-h5">Reportes</div>
-    <div class="text-caption text-grey-7 q-mb-md">
+    <div class="text-caption text-grey-8 q-mb-md">
       Visualización en pantalla con los estados actualizados al generar. La exportación a Excel/PDF no forma parte de esta versión.
     </div>
 
@@ -27,7 +27,7 @@
         <q-icon name="assessment" color="primary" size="26px" class="q-mr-sm" />
         <div class="text-h6 text-weight-bold">{{ reporte.titulo }}</div>
         <q-space />
-        <span class="text-caption text-grey-7 q-mr-md">Generado: {{ fechaHora(reporte.generado_en) }}</span>
+        <span class="text-caption text-grey-8 q-mr-md">Generado: {{ fechaHora(reporte.generado_en) }}</span>
         <q-btn outline no-caps color="primary" icon="print" label="Imprimir" @click="imprimir" />
       </div>
 
@@ -50,7 +50,7 @@
 
       <q-card v-if="reporte.total === 0" flat bordered class="column flex-center q-pa-xl text-center">
         <q-icon name="search_off" size="44px" color="grey-5" />
-        <div class="text-grey-7 q-mt-sm">No hay documentos para los criterios seleccionados.</div>
+        <div class="text-grey-8 q-mt-sm">No hay documentos para los criterios seleccionados.</div>
       </q-card>
 
       <q-table

@@ -28,12 +28,12 @@
 
         <q-separator vertical inset class="q-mx-md gt-xs" />
 
-        <q-btn-dropdown flat no-caps dense class="q-pl-xs" dropdown-icon="expand_more">
+        <q-btn-dropdown flat no-caps dense class="q-pl-xs" :dropdown-icon="ICONO_DESPLEGAR" :aria-label="`${iniciales} ${auth.usuario?.nombre_completo ?? ''} ${ROLES[auth.rol] ?? ''}`.trim()">
           <template #label>
-            <q-avatar size="36px" class="avatar-usuario">{{ iniciales }}</q-avatar>
+            <q-avatar size="36px" class="avatar-usuario">{{ iniciales }}</q-avatar>{{ ' ' }}
             <div class="column items-start gt-xs q-ml-sm text-left">
-              <span class="text-body2 text-weight-medium">{{ auth.usuario?.nombre_completo }}</span>
-              <span class="text-caption text-grey-6">{{ ROLES[auth.rol] }}</span>
+              <span class="text-body2 text-weight-medium">{{ auth.usuario?.nombre_completo }}</span>{{ ' ' }}
+              <span class="text-caption text-grey-8">{{ ROLES[auth.rol] }}</span>
             </div>
           </template>
           <q-list style="min-width: 220px" class="q-py-sm">
@@ -64,7 +64,7 @@
         </div>
 
         <q-scroll-area class="col">
-          <q-list class="q-px-md q-pb-md">
+          <q-list class="q-px-md q-pb-md" role="navigation" aria-label="Menú principal">
             <template v-for="grupo in menu" :key="grupo.titulo || 'principal'">
               <q-item-label header class="menu-grupo">{{ grupo.titulo || 'Principal' }}</q-item-label>
               <q-item
@@ -110,6 +110,10 @@ import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { api } from '@/boot/api'
 import { ROLES } from '@/utils/formato'
+
+// Flecha del menú de usuario como SVG (material "expand_more"): la ligadura de texto
+// "expand_more" del ícono de fuente se leía como parte del nombre accesible (axe, QA-01).
+const ICONO_DESPLEGAR = 'M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z|0 0 24 24'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -260,7 +264,7 @@ watch(() => route.fullPath, cargarResumen)
 }
 
 .menu-grupo {
-  color: #64748b;
+  color: #94a3b8;
   font-size: 0.68rem;
   font-weight: 700;
   text-transform: uppercase;

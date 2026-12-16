@@ -1,7 +1,7 @@
 <template>
   <q-page padding>
     <div class="text-h5">Alertas de vencimiento</div>
-    <div class="text-caption text-grey-7 q-mb-md">
+    <div class="text-caption text-grey-8 q-mb-md">
       {{ auth.esSeg ? 'Alertas de sus documentos asignados.' : 'Alertas de todos los documentos.' }}
       Se generan en la revisión diaria a los 30, 15 y 7 días del vencimiento.
     </div>

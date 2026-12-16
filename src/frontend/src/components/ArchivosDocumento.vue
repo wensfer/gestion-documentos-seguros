@@ -44,7 +44,7 @@
         </q-item-section>
       </q-item>
     </q-list>
-    <q-card-section v-else class="text-grey-7 text-body2">
+    <q-card-section v-else class="text-grey-8 text-body2">
       Este documento aún no tiene copias digitales.
     </q-card-section>
 

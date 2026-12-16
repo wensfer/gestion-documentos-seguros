@@ -1,12 +1,12 @@
 // Paleta del sistema: azul institucional (confianza, sector seguros) con
 // acento turquesa. Los colores de estado mantienen su significado semántico.
 $primary   : #1e40af;
-$secondary : #0d9488;
+$secondary : #0f766e; // contraste ≥ 4.5:1 (QA-01)
 $accent    : #7c3aed;
 
 $dark      : #0f172a;
 
-$positive  : #16a34a;
+$positive  : #15803d; // contraste ≥ 4.5:1 con texto blanco (QA-01)
 $negative  : #dc2626;
 $info      : #0284c7;
 $warning   : #d97706;

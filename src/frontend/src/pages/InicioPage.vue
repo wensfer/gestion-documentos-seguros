@@ -41,7 +41,7 @@
             </div>
             <q-linear-progress
               class="q-mt-md" rounded size="6px" :color="t.color" track-color="grey-3"
-              :value="total ? t.valor / total : 0"
+              :value="total ? t.valor / total : 0" :aria-label="`${t.titulo}: proporción del total`"
             />
             <div class="kpi-pie q-mt-sm">
               {{ t.estado ? `${porcentaje(t.valor)} del total` : 'Ver todos los documentos' }}
@@ -62,7 +62,7 @@
         <q-badge v-if="semana.length" color="negative" class="q-ml-sm">{{ semana.length }}</q-badge>
       </q-card-section>
       <q-separator />
-      <q-list v-if="semana.length" separator>
+      <q-list v-if="semana.length" separator role="group" aria-label="Mis documentos que vencen esta semana">
         <q-item v-for="d in semana" :key="d.id" clickable :to="{ name: 'documento', params: { id: d.id } }">
           <q-item-section avatar>
             <div class="dias-badge column flex-center" :class="d.dias_restantes <= 2 ? 'dias-badge--critico' : 'dias-badge--aviso'">
@@ -84,7 +84,7 @@
       </q-list>
       <q-card-section v-else class="vacio column flex-center text-center">
         <q-icon name="task_alt" size="40px" color="positive" />
-        <div class="text-body2 text-grey-7 q-mt-sm">Ningún documento vence en los próximos 7 días.</div>
+        <div class="text-body2 text-grey-8 q-mt-sm">Ningún documento vence en los próximos 7 días.</div>
       </q-card-section>
     </q-card>
 
@@ -98,7 +98,7 @@
             <q-btn flat dense no-caps color="primary" label="Ver alertas" :to="{ name: 'alertas' }" />
           </q-card-section>
           <q-separator />
-          <q-list separator>
+          <q-list separator role="group" aria-label="Alertas por umbral">
             <q-item v-for="u in [7, 15, 30]" :key="u">
               <q-item-section avatar>
                 <div class="dias-badge column flex-center" :class="u === 7 ? 'dias-badge--critico' : u === 15 ? 'dias-badge--aviso' : 'dias-badge--info'">
@@ -124,7 +124,7 @@
             <div class="text-subtitle1 text-weight-medium">Accesos rápidos</div>
           </q-card-section>
           <q-separator />
-          <q-list separator>
+          <q-list separator role="group" aria-label="Accesos rápidos">
             <q-item v-if="auth.tieneRol('ADM', 'SEG')" clickable :to="{ name: 'documento-nuevo' }">
               <q-item-section avatar><div class="acceso-icono flex flex-center text-primary"><q-icon name="note_add" /></div></q-item-section>
               <q-item-section>Registrar documento</q-item-section>

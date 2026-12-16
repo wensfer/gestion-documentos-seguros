@@ -3,7 +3,7 @@
     <div class="row items-center q-mb-md">
       <div>
         <div class="text-h5">Documentos</div>
-        <div class="text-caption text-grey-7">
+        <div class="text-caption text-grey-8">
           {{ auth.esSeg ? 'Sus documentos asignados' : 'Todos los documentos' }} · el estado se calcula al consultar
         </div>
       </div>

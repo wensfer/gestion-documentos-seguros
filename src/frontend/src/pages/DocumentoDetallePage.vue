@@ -12,7 +12,7 @@
                 <EstadoChip :estado="doc.estado" />
               </div>
               <div class="doc-nombre">{{ doc.nombre }}</div>
-              <div class="text-caption text-grey-7">{{ doc.tipo_documento?.nombre }} · {{ doc.cliente?.nombre_razon_social }}</div>
+              <div class="text-caption text-grey-8">{{ doc.tipo_documento?.nombre }} · {{ doc.cliente?.nombre_razon_social }}</div>
             </div>
           </div>
           <div class="col-12 col-md-auto row q-gutter-sm justify-end">
@@ -61,7 +61,7 @@
               <q-icon name="history" color="primary" size="22px" class="q-mr-sm" />
               <div class="text-subtitle1 text-weight-medium">Historial</div>
               <q-space />
-              <span class="text-caption text-grey-7">{{ historial.length }} eventos</span>
+              <span class="text-caption text-grey-8">{{ historial.length }} eventos</span>
             </q-card-section>
             <q-separator />
             <q-card-section>
@@ -92,13 +92,13 @@
                       {{ CAMPOS_DOCUMENTO[c.campo] ?? c.campo }}: {{ valorCampo(c.campo, c.anterior) }} → {{ valorCampo(c.campo, c.nuevo) }}
                     </li>
                   </ul>
-                  <div v-if="ev.detalle?.alertas_invalidadas?.length" class="text-caption text-grey-7">
+                  <div v-if="ev.detalle?.alertas_invalidadas?.length" class="text-caption text-grey-8">
                     Alertas invalidadas: {{ ev.detalle.alertas_invalidadas.length }}
                   </div>
                   <div v-if="ev.evento === 'DIGITALIZACION'" class="text-body2">
                     Archivo: {{ ev.detalle?.nombre }}
                   </div>
-                  <div v-if="ev.detalle?.alertas_transferidas?.length" class="text-caption text-grey-7">
+                  <div v-if="ev.detalle?.alertas_transferidas?.length" class="text-caption text-grey-8">
                     Alertas pendientes transferidas: {{ ev.detalle.alertas_transferidas.length }}
                   </div>
                 </q-timeline-entry>
