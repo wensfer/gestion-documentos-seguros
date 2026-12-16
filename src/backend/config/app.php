@@ -57,6 +57,12 @@ return [
     // Dirección de la SPA (Quasar): enlaces de los avisos por correo (RF-18).
     'frontend_url' => env('FRONTEND_URL', 'http://localhost:9000'),
 
+    // Datos de demostración (database/seeders/DemoSeeder.php). La contraseña nunca va en el código.
+    'demo' => [
+        'password' => env('DEMO_PASSWORD', ''),
+        'documentos' => (int) env('DEMO_DOCUMENTOS', 60),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

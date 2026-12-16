@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+vendor
+node_modules
+storage/logs/*
+storage/app/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/framework/bdd-hoy.txt
+bootstrap/cache/*.php
+database/database.sqlite
+.phpunit.result.cache
+.phpunit.cache

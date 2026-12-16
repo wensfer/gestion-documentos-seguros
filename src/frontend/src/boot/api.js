@@ -5,7 +5,7 @@ import { defineBoot } from '#q-app'
  * guardado en localStorage. Si la API responde 401 (sesión expirada o usuario
  * desactivado), se limpia la sesión y se vuelve al inicio de sesión.
  */
-const BASE = import.meta.env.QCLI_API_URL
+const BASE = import.meta.env.QCLI_API_URL || 'http://localhost:8000/api'
 const CLAVE_TOKEN = 'token'
 
 let alExpirarSesion = () => {}

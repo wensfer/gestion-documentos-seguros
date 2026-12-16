@@ -110,11 +110,8 @@ export default defineConfig((ctx) => {
 
       vueRouterMode: 'history', // available values: 'hash', 'history'
 
-      // URL de la API REST interna de Laravel (PRD 5.3). Se puede cambiar con
-      // la variable de entorno API_URL al ejecutar quasar dev / quasar build.
-      env: {
-        API_URL: process.env.API_URL || 'http://localhost:8000/api'
-      },
+      // URL de la API REST interna de Laravel (PRD 5.3): QCLI_API_URL del archivo
+      // .env (o .env.local). En Docker la imagen escribe QCLI_API_URL=/api.
       // vueRouterBase,
       // vueDevtools,
 

@@ -1,0 +1,85 @@
+# Sistema completo: PostgreSQL + API Laravel + SPA (nginx) + programador de tareas.
+# Uso:  cp .env.example .env   (completar los valores)   →   docker compose up --build
+# La aplicación queda en http://localhost:8080
+name: gestion-documentos
+
+x-backend-env: &backend-env
+  APP_NAME: "Gestion de documentos"
+  APP_ENV: ${APP_ENV:-production}
+  APP_DEBUG: ${APP_DEBUG:-false}
+  APP_KEY: ${APP_KEY:?Defina APP_KEY en .env}
+  APP_URL: ${APP_URL:-http://localhost:8080}
+  FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+  APP_LOCALE: es
+  LOG_CHANNEL: stderr
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  DB_CONNECTION: pgsql
+  DB_HOST: db
+  DB_PORT: 5432
+  DB_DATABASE: ${DB_DATABASE:-gestion_documentos}
+  DB_USERNAME: ${DB_USERNAME:-gestion}
+  DB_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD en .env}
+  SESSION_DRIVER: database
+  CACHE_STORE: database
+  QUEUE_CONNECTION: database
+  SANCTUM_EXPIRATION: ${SANCTUM_EXPIRATION:-480}
+  MAIL_MAILER: ${MAIL_MAILER:-log}
+  MAIL_HOST: ${MAIL_HOST:-}
+  MAIL_PORT: ${MAIL_PORT:-587}
+  MAIL_USERNAME: ${MAIL_USERNAME:-}
+  MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+  MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-avisos@aseguradora.example}
+  MONITOR_REVISION_URL: ${MONITOR_REVISION_URL:-}
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-gestion_documentos}
+      POSTGRES_USER: ${DB_USERNAME:-gestion}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD en .env}
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 20
+
+  backend:
+    build: ./src/backend
+    image: gestion-documentos/backend:${IMAGE_TAG:-local}
+    environment:
+      <<: *backend-env
+      RUN_MIGRATIONS: "true"
+      DEMO_SEED: ${DEMO_SEED:-false}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+    volumes:
+      - documentos:/var/www/html/storage/app/private/documentos
+    depends_on:
+      db:
+        condition: service_healthy
+
+  scheduler:
+    image: gestion-documentos/backend:${IMAGE_TAG:-local}
+    command: ["php", "artisan", "schedule:work"]
+    environment:
+      <<: *backend-env
+      RUN_MIGRATIONS: "false"
+    volumes:
+      - documentos:/var/www/html/storage/app/private/documentos
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  frontend:
+    build: ./src/frontend
+    image: gestion-documentos/frontend:${IMAGE_TAG:-local}
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  db-data:
+  documentos:
