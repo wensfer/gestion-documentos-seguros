@@ -340,7 +340,8 @@ function prepararRama () {
 }
 
 async function cicloRevision (observacionesIniciales = []) {
-  let observaciones = observacionesIniciales
+  // Si el ciclo se interrumpió después de un rechazo, las observaciones pendientes están en el estado.
+  let observaciones = observacionesIniciales.length ? observacionesIniciales : (estado.observaciones_pendientes ?? [])
   while (estado.iteracion < MAX_ITER) {
     // Reanudación: si la revisión de esta iteración se interrumpió, el desarrollador ya entregó (hay commit):
     // se repiten las mediciones y la revisión, sin volver a ejecutar al desarrollador.
@@ -353,10 +354,12 @@ async function cicloRevision (observacionesIniciales = []) {
       guardarEstado()
       const dev = await ejecutarAgente('desarrollador', tareaDesarrollador(observaciones))
       commitDe('desarrollador', dev.mensaje_commit)
+      estado.observaciones_pendientes = []
+      estado.etapa = 'revision'
+      guardarEstado()
     }
 
     medir()
-    estado.etapa = 'revision'
     const veredictos = {}
 
     veredictos.pruebas = await ejecutarAgente('pruebas', tareaRevisor('pruebas'))
@@ -383,6 +386,10 @@ async function cicloRevision (observacionesIniciales = []) {
       ...(v.hallazgos ?? []).filter((h) => !h.es_falso_positivo && h.severidad !== 'INFORMATIVA').map((h) => `[seguridad ${h.id} ${h.severidad}] ${h.titulo} — ${h.archivo}${h.linea ? ':' + h.linea : ''}. ${h.recomendacion}`),
       ...(v.fallos ?? []).map((f) => `[pruebas] Falla ${f.prueba}: ${f.detalle}`),
     ])
+    // La revisión terminó: la siguiente vuelta es del desarrollador (sin esto se repetía la misma revisión).
+    estado.etapa = 'desarrollo'
+    estado.observaciones_pendientes = observaciones
+    guardarEstado()
     writeFileSync(join(EVID, `observaciones-iter${estado.iteracion}.md`), `# Observaciones de los revisores (iteración ${estado.iteracion})\n\n${observaciones.map((o) => `- ${o}`).join('\n')}\n`)
   }
   log(`⚠ Se alcanzó el máximo de ${MAX_ITER} iteraciones sin aprobación: decide el humano (escalamiento).`)

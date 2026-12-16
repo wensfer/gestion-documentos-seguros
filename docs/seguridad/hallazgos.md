@@ -7,6 +7,7 @@ Cada hallazgo indica la herramienta o agente que lo encontró, su severidad, la 
 | SEC-01 | SCA (composer audit, npm audit) | Crítica / Alta | Dependencias con vulnerabilidades conocidas | Corregido | `e2f98da` | `fdeaa58` |
 | QA-01 | axe-core + Lighthouse | Alta (accesibilidad) | Contraste insuficiente y controles sin nombre accesible | Corregido | `80f54f8` | `a58d3a9` |
 | SEC-02 | Revisión del registro de la guardia (ciclo de HU-021) | Alta | La guardia de los agentes permitía leer archivos fuera del repositorio en otra unidad | Corregido | `5d170ee` | `5d2ff0c` |
+| SEC-03 | SCA (composer audit) y agentes de seguridad y calidad (ciclo de HU-021) | Alta | Avisos de Symfony publicados el 16/12/2026, un día después de SEC-01 | Corregido | `e5a40d8` | `1ceff32` |
 | SEC-HU | Agente de seguridad (ciclo de agentes) | Según historia | Hallazgos sobre el código generado por el agente desarrollador | Ver `evidencia/<HU>/` | — | — |
 | DAST | OWASP ZAP baseline (pipeline) | Ver reporte | Alertas sobre la aplicación desplegada en Docker | Ver artefacto `zap` del pipeline | — | — |
 
@@ -55,6 +56,22 @@ Cada hallazgo indica la herramienta o agente que lo encontró, su severidad, la 
 **Verificación:** 40/40 pruebas de la guardia en verde (también en el pipeline, job `agentes`).
 
 **Lección:** el control "solo lectura dentro del repositorio" era correcto en el diseño pero frágil en la implementación; se detectó porque cada decisión de la guardia queda registrada y se revisó el registro, no por confiar en que la regla funcionaba.
+
+## SEC-03 · Avisos nuevos de Symfony el día de la entrega — corregido
+
+**Detección:** en la revisión de HU-021 (iteración 1), la medición SE-02 del orquestador pasó de 0 a **7 vulnerabilidades altas**. Los agentes de **seguridad** (`SEC-HU-021-1` y `-2`) y de **calidad** rechazaron la entrega por ese motivo, aunque el código de la historia era correcto. Symfony publicó los avisos el 2026-12-16 (08:12 UTC), después de cerrar SEC-01.
+
+**Alcance (reporte `reportes/sec-03/composer-audit-antes.json`, commit `e5a40d8`):** 25 avisos (7 altos) en 6 paquetes de Symfony 7.4.26. El más relevante para este sistema es CVE-2026-149603 (`http-foundation`, `FileBag`): una petición multipart manipulada crea archivos "subidos" que apuntan a cualquier archivo del servidor, y la API recibe copias digitales (HU-017). No se probó la explotación. Los de `UriSigner`, `PdoSessionHandler` y `HttpCache` están en funciones que la aplicación no usa.
+
+**Por qué no se vio antes:** el orquestador mezclaba la salida de error de `npm` con el JSON y SE-02 quedaba "SIN DATOS", que el gate local tolera. Se corrigió en `d26ab85`; el hallazgo apareció en la medición siguiente.
+
+**Clasificación:** OWASP A03:2025, CWE-1395, ASVS 14.2.1; amenaza T-27.
+
+**Corrección (commit `1ceff32`):** `composer update "symfony/*" --with-all-dependencies` (7.4.26 → 7.4.27). Se hizo en `main` y no en la rama del agente: los agentes no pueden instalar dependencias.
+
+**Verificación:** `composer audit` 0 avisos (`reportes/sec-03/composer-audit-despues.json`), PHPUnit 123/123, PHPStan sin avisos y BDD de HU-017 y HU-018 en verde.
+
+**Lección:** "0 vulnerabilidades" es una foto de un día. Por eso el SCA corre en cada push y Dependabot cada semana.
 
 ## Hallazgos del ciclo de agentes
 
