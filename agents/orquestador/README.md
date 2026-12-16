@@ -6,7 +6,7 @@ Programa **determinista** en Node.js (no es un LLM) que coordina el ciclo de age
 |---|---|
 | `orquestar.mjs` | Crea la rama `agente/hu-xxx`, ejecuta cada agente con `claude -p` y sus permisos, versiona el trabajo de cada agente con su propio autor, mide con herramientas reales, junta los veredictos, devuelve observaciones al desarrollador (máx. 3 iteraciones), se detiene en el punto de control humano y, tras la aprobación, ejecuta el agente de documentación. |
 | `guardia.mjs` | Hook *PreToolUse* de Claude Code: antes de cada herramienta, verifica rol, herramienta, rutas de lectura/escritura y comandos permitidos (`agents/<rol>/permisos.json`). Código 2 = bloqueado. Registra cada decisión en `evidencia/<HU>/guardia.jsonl`. |
-| `guardia.test.mjs` | 33 pruebas de la guardia (`node --test`), ejecutadas en el pipeline. |
+| `guardia.test.mjs` | 40 pruebas de la guardia (`node --test`), ejecutadas en el pipeline. |
 | `sincronizar.mjs` | Genera `.claude/agents/<rol>.md` desde los prompts versionados; `--verificar` lo comprueba en el pipeline. |
 
 ## Reglas que aplica el orquestador (no el LLM)

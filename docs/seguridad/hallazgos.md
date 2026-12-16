@@ -6,6 +6,7 @@ Cada hallazgo indica la herramienta o agente que lo encontró, su severidad, la 
 |---|---|---|---|---|---|---|
 | SEC-01 | SCA (composer audit, npm audit) | Crítica / Alta | Dependencias con vulnerabilidades conocidas | Corregido | `e2f98da` | `fdeaa58` |
 | QA-01 | axe-core + Lighthouse | Alta (accesibilidad) | Contraste insuficiente y controles sin nombre accesible | Corregido | `80f54f8` | `a58d3a9` |
+| SEC-02 | Revisión del registro de la guardia (ciclo de HU-021) | Alta | La guardia de los agentes permitía leer archivos fuera del repositorio en otra unidad | Corregido | `5d170ee` | *(commit de la corrección)* |
 | SEC-HU | Agente de seguridad (ciclo de agentes) | Según historia | Hallazgos sobre el código generado por el agente desarrollador | Ver `evidencia/<HU>/` | — | — |
 | DAST | OWASP ZAP baseline (pipeline) | Ver reporte | Alertas sobre la aplicación desplegada en Docker | Ver artefacto `zap` del pipeline | — | — |
 
@@ -38,6 +39,22 @@ Cada hallazgo indica la herramienta o agente que lo encontró, su severidad, la 
 **Corrección (commit `a58d3a9`):** paleta con contraste ≥ 4,5:1 (`#4b5563`, `$secondary #0f766e`, `$positive #15803d`), `text-grey-8`, `aria-label` en botones de ícono y barras, ícono SVG en el menú de usuario, `role` y `aria-label` en las listas del menú lateral.
 
 **Verificación:** axe 0 violaciones graves o críticas en 10 páginas; Lighthouse accesibilidad 100 en `/login`. Prevención: umbrales US-01 y US-02 en el quality gate.
+
+## SEC-02 · La guardia de los agentes permitía leer fuera del repositorio en otra unidad — corregido
+
+**Detección:** durante la primera ejecución del ciclo de HU-021, el registro de la guardia (`evidencia/HU-021/guardia.jsonl`, extracto en `reportes/sec-02-registro-guardia.jsonl`) mostró que el agente desarrollador leyó un archivo en `C:/Users/<usuario>/AppData/Local/Temp/...` y la decisión fue **PERMITIDO**, aunque la regla dice que ningún agente lee fuera del repositorio (que está en `D:`).
+
+**Causa:** `path.relative('D:\\repo', 'C:\\…')` en Windows devuelve la ruta absoluta `C:/…` (no hay forma relativa entre unidades), y la guardia solo bloqueaba rutas que empezaban con `..`. Un agente manipulado por inyección de prompt podía leer cualquier archivo de otra unidad (claves SSH, perfiles del navegador, documentos) y llevarlo a su contexto.
+
+**Clasificación:** CWE-22 (recorrido de rutas) / CWE-41; OWASP LLM06 (agencia excesiva) y LLM02 (información sensible); amenaza T-25 del modelo. Severidad alta: P 2 × I 3.
+
+**Corrección:**
+- Commit *antes* `5d170ee`: pruebas que reproducen el defecto (`guardia.test.mjs`: 4 de 40 fallan, salida en `reportes/sec-02-antes.txt`).
+- Commit *después*: `fueraDelRepositorio()` trata como externa toda ruta que suba de nivel **o siga siendo absoluta** tras relativizar; única excepción, la salida que Claude Code guardó de la **propia** sesión del agente (se valida el `session_id` del hook). Se corrigió además un falso positivo (`git log --format=…` se bloqueaba por la palabra `format`) y el orquestador ahora reemplaza la carpeta personal del usuario por `~` en toda la evidencia.
+
+**Verificación:** 40/40 pruebas de la guardia en verde (también en el pipeline, job `agentes`).
+
+**Lección:** el control "solo lectura dentro del repositorio" era correcto en el diseño pero frágil en la implementación; se detectó porque cada decisión de la guardia queda registrada y se revisó el registro, no por confiar en que la regla funcionaba.
 
 ## Hallazgos del ciclo de agentes
 

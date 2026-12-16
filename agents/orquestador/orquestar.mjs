@@ -21,6 +21,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync, readdirSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { homedir } from 'node:os'
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const BACKEND = join(RAIZ, 'src', 'backend')
@@ -70,8 +71,13 @@ function ejecutar (comando, argumentos, { cwd = RAIZ, env = {}, shell = false } 
 const git = (...a) => ejecutar('git', a)
 
 /** Quita secretos de cualquier texto antes de guardarlo como evidencia (OWASP LLM02). */
+const CARPETA_PERSONAL = homedir()
+const VARIANTES_PERSONAL = [...new Set([CARPETA_PERSONAL, CARPETA_PERSONAL.replace(/\\/g, '/'), CARPETA_PERSONAL.replace(/\\/g, '\\\\')])].filter((v) => v.length > 3)
+
 function redactar (texto) {
-  return String(texto)
+  let t = String(texto)
+  for (const v of VARIANTES_PERSONAL) t = t.split(v).join('~') // la carpeta personal (nombre de usuario) no va a la evidencia
+  return t
     .replace(/\b\d+\|[A-Za-z0-9]{40}\b/g, '[TOKEN-REDACTADO]') // tokens Sanctum
     .replace(/base64:[A-Za-z0-9+/=]{20,}/g, 'base64:[REDACTADO]')
     .replace(/((?:APP_KEY|DB_PASSWORD|MAIL_PASSWORD|DEMO_PASSWORD|E2E_PASSWORD|K6_PASSWORD|SONAR_TOKEN|ANTHROPIC_API_KEY|AWS_SECRET_ACCESS_KEY)\s*[=:]\s*)[^\s"'\\]+/g, '$1[REDACTADO]')

@@ -17,6 +17,6 @@ Cada agente es una ejecución de **Claude Code en modo no interactivo** con su p
 | Subagentes de una sola sesión interactiva | Más difícil de reproducir y de limitar por rol; se ofrecen igual en `.claude/agents/` |
 
 ## Consecuencias
-- (+) Permisos aplicados por código y probados (33 casos en `guardia.test.mjs`), registro completo en `evidencia/`, revisores independientes de solo lectura.
+- (+) Permisos aplicados por código y probados (40 casos en `guardia.test.mjs`), registro completo en `evidencia/`, revisores independientes de solo lectura.
 - (+) Las métricas no las inventa un modelo: las produce el orquestador con PHPUnit, Cucumber, Semgrep, etc.
 - (−) Depende de un proveedor externo y tiene costo por ejecución (acotado con `--max-budget-usd`).
