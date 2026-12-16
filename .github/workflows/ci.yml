@@ -55,7 +55,8 @@ jobs:
     timeout-minutes: 60
     services:
       postgres:
-        image: postgres:18
+        # Espejo público de Docker Hub: las descargas anónimas fallaban ("Docker pull failed").
+        image: mirror.gcr.io/library/postgres:18
         env:
           POSTGRES_DB: backend_test
           POSTGRES_HOST_AUTH_METHOD: trust
