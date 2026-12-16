@@ -6,7 +6,7 @@ Cada hallazgo indica la herramienta o agente que lo encontró, su severidad, la 
 |---|---|---|---|---|---|---|
 | SEC-01 | SCA (composer audit, npm audit) | Crítica / Alta | Dependencias con vulnerabilidades conocidas | Corregido | `e2f98da` | `fdeaa58` |
 | QA-01 | axe-core + Lighthouse | Alta (accesibilidad) | Contraste insuficiente y controles sin nombre accesible | Corregido | `80f54f8` | `a58d3a9` |
-| SEC-02 | Revisión del registro de la guardia (ciclo de HU-021) | Alta | La guardia de los agentes permitía leer archivos fuera del repositorio en otra unidad | Corregido | `5d170ee` | *(commit de la corrección)* |
+| SEC-02 | Revisión del registro de la guardia (ciclo de HU-021) | Alta | La guardia de los agentes permitía leer archivos fuera del repositorio en otra unidad | Corregido | `5d170ee` | `5d2ff0c` |
 | SEC-HU | Agente de seguridad (ciclo de agentes) | Según historia | Hallazgos sobre el código generado por el agente desarrollador | Ver `evidencia/<HU>/` | — | — |
 | DAST | OWASP ZAP baseline (pipeline) | Ver reporte | Alertas sobre la aplicación desplegada en Docker | Ver artefacto `zap` del pipeline | — | — |
 
@@ -50,7 +50,7 @@ Cada hallazgo indica la herramienta o agente que lo encontró, su severidad, la 
 
 **Corrección:**
 - Commit *antes* `5d170ee`: pruebas que reproducen el defecto (`guardia.test.mjs`: 4 de 40 fallan, salida en `reportes/sec-02-antes.txt`).
-- Commit *después*: `fueraDelRepositorio()` trata como externa toda ruta que suba de nivel **o siga siendo absoluta** tras relativizar; única excepción, la salida que Claude Code guardó de la **propia** sesión del agente (se valida el `session_id` del hook). Se corrigió además un falso positivo (`git log --format=…` se bloqueaba por la palabra `format`) y el orquestador ahora reemplaza la carpeta personal del usuario por `~` en toda la evidencia.
+- Commit *después* `5d2ff0c`: `fueraDelRepositorio()` trata como externa toda ruta que suba de nivel **o siga siendo absoluta** tras relativizar; única excepción, la salida que Claude Code guardó de la **propia** sesión del agente (se valida el `session_id` del hook). Se corrigió además un falso positivo (`git log --format=…` se bloqueaba por la palabra `format`) y el orquestador ahora reemplaza la carpeta personal del usuario por `~` en toda la evidencia.
 
 **Verificación:** 40/40 pruebas de la guardia en verde (también en el pipeline, job `agentes`).
 
