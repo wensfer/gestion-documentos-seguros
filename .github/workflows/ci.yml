@@ -27,7 +27,7 @@ jobs:
     name: Pruebas unitarias e integración (PHPUnit + cobertura)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ env.PHP_VERSION }}
@@ -69,7 +69,7 @@ jobs:
       DB_USERNAME: postgres
       BDD_DB: backend_test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with: { php-version: '${{ env.PHP_VERSION }}', extensions: 'pdo_pgsql, zip', coverage: none }
       - uses: actions/setup-node@v4
@@ -95,7 +95,7 @@ jobs:
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with: { php-version: '${{ env.PHP_VERSION }}', coverage: none }
       - uses: actions/setup-node@v4
@@ -132,7 +132,7 @@ jobs:
     name: SCA (composer/npm audit, Trivy) y secretos (Gitleaks)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0 } # Gitleaks revisa todo el historial (regla 5 del enunciado)
       - uses: shivammathur/setup-php@v2
         with: { php-version: '${{ env.PHP_VERSION }}', coverage: none }
@@ -172,7 +172,7 @@ jobs:
     needs: [pruebas-backend]
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
       - name: Secretos efímeros de la ejecución (nunca en el repositorio)
@@ -247,7 +247,7 @@ jobs:
     name: Sistema de agentes (definiciones sincronizadas)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with: { node-version: '${{ env.NODE_VERSION }}' }
       - name: Definiciones de .claude/agents iguales a los prompts versionados
@@ -262,7 +262,7 @@ jobs:
     if: always()
     needs: [pruebas-backend, bdd, sast-calidad, sca-secretos, docker-dast, agentes]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v4
         with: { path: artefactos }
       - name: Unir reportes
