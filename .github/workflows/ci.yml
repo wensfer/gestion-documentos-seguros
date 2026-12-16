@@ -120,7 +120,7 @@ jobs:
         run: npx --yes jscpd@4 src/backend/app src/backend/routes src/frontend/src --min-tokens 70 --reporters json,console --output reports/jscpd --silent
       - name: SonarCloud (opcional, si el repositorio tiene el secreto SONAR_TOKEN)
         if: ${{ env.SONAR_TOKEN != '' }}
-        uses: SonarSource/sonarqube-scan-action@v5
+        uses: SonarSource/sonarqube-scan-action@v9
       - name: Umbrales MA-01, MA-02, MA-03 y SE-01
         run: node tools/quality-gate.mjs --solo MA-01,MA-02,MA-03,SE-01
       - uses: actions/upload-artifact@v4
