@@ -7,22 +7,10 @@ use App\Services\DigitalizacionDocumentoService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Testing\TestResponse;
 
 /** HU-021 — Cabeceras de seguridad en la API (RNF-10). Escenarios BDD-021-xx. */
 class CabecerasSeguridadApiTest extends ApiTestCase
 {
-    private const CSP_RESTRICTIVA = "default-src 'none'; frame-ancestors 'none'";
-
-    private function assertCabecerasRestrictivas(TestResponse $respuesta): void
-    {
-        $respuesta->assertHeader('X-Content-Type-Options', 'nosniff')
-            ->assertHeader('X-Frame-Options', 'DENY')
-            ->assertHeader('Referrer-Policy', 'no-referrer')
-            ->assertHeader('Content-Security-Policy', self::CSP_RESTRICTIVA);
-        $this->assertStringContainsString('no-store', (string) $respuesta->headers->get('Cache-Control'));
-    }
-
     private function urlVistaPrevia(): string
     {
         Storage::fake(DigitalizacionDocumentoService::DISCO);

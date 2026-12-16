@@ -5,6 +5,7 @@ namespace Tests\Integration\Api;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\CreaDatosBase;
 use Tests\TestCase;
@@ -38,5 +39,16 @@ abstract class ApiTestCase extends TestCase
         Sanctum::actingAs($usuario);
 
         return $this;
+    }
+
+    /** HU-021 RN-01 y RN-02: cabeceras de toda respuesta de /api, salvo la vista previa (RN-03). */
+    protected function assertCabecerasRestrictivas(TestResponse $respuesta): void
+    {
+        $respuesta->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('X-Frame-Options', 'DENY')
+            ->assertHeader('Referrer-Policy', 'no-referrer')
+            ->assertHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'")
+            ->assertHeaderMissing('X-Powered-By');
+        $this->assertStringContainsString('no-store', (string) $respuesta->headers->get('Cache-Control'));
     }
 }
