@@ -81,7 +81,7 @@ psql -d gestion_documentos -f database/schema.sql
 psql -d gestion_documentos -f database/seed.sql
 ```
 
-El seed crea 5 usuarios **ficticios solo para pruebas locales** (la contraseña de prueba está en el comentario de `database/seed.sql`; no usar ese script en un entorno real), por ejemplo `carla.mendoza@aseguradora.local`, Administrador), 8 clientes, 15 documentos en los tres estados, 2 renovaciones, 19 alertas y 32 eventos de historial. Las fechas son relativas al día en que se ejecuta.
+El seed crea 5 usuarios **ficticios solo para pruebas locales** (comparten una contraseña de prueba que no se publica en el repositorio: pídala a la autora; no usar ese script en un entorno real), por ejemplo `carla.mendoza@aseguradora.local`, Administrador), 8 clientes, 15 documentos en los tres estados, 2 renovaciones, 19 alertas y 32 eventos de historial. Las fechas son relativas al día en que se ejecuta.
 
 ### 2. Sistema completo
 
