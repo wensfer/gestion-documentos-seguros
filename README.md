@@ -4,47 +4,74 @@ Sistema web que centraliza los documentos de seguros (pólizas, certificados, do
 
 **Problema que resuelve:** en la aseguradora los documentos y sus fechas se controlan a mano y en lugares distintos; los vencimientos se detectan tarde, no se sabe quién es responsable de cada documento ni qué cambios tuvo. Detalle en `docs/PRD.md`.
 
-**Universidad Boliviana de Informática — Taller de Sistemas III — Segundo Parcial**
+**Universidad Boliviana de Informática — Taller de Sistemas III — Proyecto Final**
 **Integrante:** Wendy Fernandez
+
+El Proyecto Final agrega al sistema del Segundo Parcial: arquitectura documentada (C4, ADR, OpenAPI), análisis de seguridad (STRIDE, ASVS, OWASP Top 10 y LLM Top 10, SAST/SCA/DAST/secretos), modelo de calidad ISO/IEC 25010, pirámide de pruebas completa, pipeline CI/CD con *quality gate* y un **sistema de agentes de IA** que controla el ciclo de vida de cada historia con revisión independiente y aprobación humana.
+
+## Mapa de la entrega
+
+| Punto del enunciado | Dónde está |
+|---|---|
+| 3.1 Arquitectura | [`docs/arquitectura/c4.md`](docs/arquitectura/c4.md) (niveles 1, 2 y 3), [`docs/arquitectura/adr/`](docs/arquitectura/adr/) (6 ADR), [`docs/arquitectura/openapi.yaml`](docs/arquitectura/openapi.yaml) |
+| 3.2 Implementación | `src/backend`, `src/frontend`; historias Must con BDD en verde; [`.env.example`](.env.example) (nunca `.env`) |
+| 3.3 Seguridad | [`docs/seguridad/`](docs/seguridad/): `modelo-amenazas.md` (DFD + STRIDE), `asvs.md`, `owasp-top10.md`, `owasp-llm-top10.md`, `hallazgos.md` (SEC-01 corregido: `e2f98da` → `fdeaa58`) |
+| 3.4 Calidad | [`docs/calidad/modelo-calidad.md`](docs/calidad/modelo-calidad.md) (métrica, herramienta, umbral, resultado y pirámide de pruebas), [`docs/calidad/umbrales.json`](docs/calidad/umbrales.json) |
+| 3.5 CI/CD | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) + [`tools/quality-gate.mjs`](tools/quality-gate.mjs) |
+| 3.6 Agentes | [`agents/`](agents/README.md): desarrollador, pruebas, seguridad, calidad, documentación y orquestador; flujo, puntos de control humano y plataforma |
+| 3.7 Trazabilidad | [`docs/trazabilidad.md`](docs/trazabilidad.md) §4 |
+| 3.8 Evidencia | [`evidencia/`](evidencia/README.md) |
+| 3.9 Reflexión | [`docs/reflexion.md`](docs/reflexion.md) |
+| Uso de IA | [`docs/bitacora-ia.md`](docs/bitacora-ia.md) |
 
 ## Contenido del repositorio
 
 ```
 /
-├── README.md                    ← este archivo
+├── README.md · docker-compose.yml · .env.example
+├── .github/workflows/ci.yml     ← pipeline: pruebas, BDD, cobertura, SAST, SCA, secretos, Docker, E2E, k6, ZAP, quality gate
+├── src/backend/                 ← API REST (Laravel 12, PHP 8.2) + Dockerfile
+├── src/frontend/                ← SPA (Vue 3 + Quasar 2) + Dockerfile (nginx)
+├── tests/
+│   ├── unit/ · integration/     ← PHPUnit
+│   ├── e2e/                     ← Playwright + axe-core (accesibilidad)
+│   └── performance/             ← k6
+├── features/                    ← escenarios Gherkin en español + pasos de Cucumber.js
+├── database/                    ← schema.sql y seed.sql (PostgreSQL)
+├── agents/                      ← sistema de agentes (README, un directorio por agente, orquestador)
+├── tools/quality-gate.mjs       ← compara los reportes con los umbrales y bloquea
 ├── docs/
-│   ├── PRD.md                   ← requisitos (RF-01…RF-17, RNF-01…RNF-08), objetivos y métricas, alcance, riesgos
-│   ├── historias-usuario.md     ← HU-001…HU-017 con MoSCoW, puntos, INVEST y criterios de aceptación
-│   ├── trazabilidad.md          ← requisito ↔ historia ↔ entidades ↔ escenario BDD
-│   ├── bitacora-ia.md           ← herramientas, prompts, errores de la IA y decisiones
-│   ├── modelo-er/
-│   │   ├── diagrama-er.png      ← diagrama ER (imagen)
-│   │   ├── diagrama-er.mmd      ← fuente Mermaid (notación Crow's Foot)
-│   │   ├── diagrama-er.svg
-│   │   └── diccionario-datos.md ← campos, tipos, nulabilidad, restricciones, normalización e índices
-│   ├── bdd/                     ← matriz detallada, casos de prueba, hallazgos e historial de decisiones SOL-01…SOL-16
-│   ├── agentes/                 ← levantamiento inicial, agentes de IA de cada etapa y notas de sesión (SOL)
-│   └── RESUMEN_DEFENSA.md       ← una hoja resumen por artefacto para la defensa
-├── database/
-│   ├── schema.sql               ← DDL completo (PostgreSQL 18)
-│   └── seed.sql                 ← datos de prueba realistas
-├── features/                    ← 19 archivos .feature (163 escenarios en español) + pasos de Cucumber.js
-├── package.json · cucumber.js   ← ejecución de los escenarios BDD
-├── src/backend/                 ← API REST (Laravel 12, PHP 8.2)
-├── src/frontend/                ← interfaz web (Vue 3 + Quasar 2)
-└── tests/                       ← unit/, integration/ (PHPUnit), e2e/, performance/
+│   ├── PRD.md · historias-usuario.md · trazabilidad.md · bitacora-ia.md · reflexion.md
+│   ├── arquitectura/            ← C4, ADR, OpenAPI
+│   ├── seguridad/               ← amenazas, ASVS, OWASP, hallazgos y reportes
+│   ├── calidad/                 ← modelo ISO/IEC 25010 y umbrales
+│   ├── modelo-er/ · bdd/ · agentes/ (agentes de los parciales anteriores)
+└── evidencia/                   ← logs de los agentes por historia, casos de rechazo, pipeline
 ```
 
 ## Tecnologías
 
 | Capa | Tecnología |
 |---|---|
-| Base de datos | **PostgreSQL 18** (probado en 18.6; requiere 12 o superior) |
-| Backend | Laravel 12, PHP 8.2, autenticación por token con Sanctum |
-| Frontend | Vue 3, Quasar 2 (Vite) |
-| BDD | Gherkin en español, Cucumber.js 13 (Node.js 20 o superior) |
+| Base de datos | **PostgreSQL 18** |
+| Backend | Laravel 12, PHP 8.2, Sanctum (token Bearer, 8 h) |
+| Frontend | Vue 3, Quasar 2 (Vite), servido por nginx en Docker |
+| Pruebas | PHPUnit (unitarias e integración), Cucumber.js (BDD), Playwright + axe-core (E2E y accesibilidad), k6 (carga) |
+| Seguridad | Semgrep (SAST), composer/npm audit y Trivy (SCA), Gitleaks (secretos), OWASP ZAP (DAST) |
+| Calidad | PHPStan/Larastan nivel 5, ESLint (Vue + security), jscpd, Lighthouse, SonarCloud opcional |
+| Agentes | Claude Code (`claude -p`) con orquestador propio en Node.js |
 
 ## Cómo ejecutar
+
+### 0. Con Docker (recomendado)
+
+```bash
+cp .env.example .env    # completar APP_KEY y DB_PASSWORD (y DEMO_PASSWORD si DEMO_SEED=true)
+docker compose up --build
+# SPA en http://localhost:8080 · la API queda detrás de nginx en /api
+```
+
+Con `DEMO_SEED=true` se cargan usuarios y 60 documentos de demostración; la contraseña de esos usuarios es la que se define en `DEMO_PASSWORD` (no hay contraseñas fijas en el repositorio).
 
 ### 1. Solo la base de datos (scripts del entregable)
 
@@ -54,7 +81,7 @@ psql -d gestion_documentos -f database/schema.sql
 psql -d gestion_documentos -f database/seed.sql
 ```
 
-El seed crea 5 usuarios (contraseña `Clave2026` para todos; por ejemplo `carla.mendoza@aseguradora.local`, Administrador), 8 clientes, 15 documentos en los tres estados, 2 renovaciones, 19 alertas y 32 eventos de historial. Las fechas son relativas al día en que se ejecuta.
+El seed crea 5 usuarios **ficticios solo para pruebas locales** (la contraseña de prueba está en el comentario de `database/seed.sql`; no usar ese script en un entorno real), por ejemplo `carla.mendoza@aseguradora.local`, Administrador), 8 clientes, 15 documentos en los tres estados, 2 renovaciones, 19 alertas y 32 eventos de historial. Las fechas son relativas al día en que se ejecuta.
 
 ### 2. Sistema completo
 
@@ -82,17 +109,35 @@ Necesita una base PostgreSQL **de pruebas** (`backend_test` por defecto), porque
 
 ```bash
 npm install
-npm run bdd:verificar        # analiza los 163 escenarios con el parser de Gherkin (dry-run)
+npm run bdd:verificar        # analiza todos los escenarios con el parser de Gherkin (dry-run)
 npm run bdd:login            # inicio de sesión (HU-012) contra la API real
 npm run bdd:digitalizacion   # digitalización de documentos (HU-017) contra la API real
 npm run bdd:must             # historias Must centrales: registro (HU-003), estado (HU-006), alertas (HU-008) y renovación (HU-009)
 npm run bdd:mejoras          # correo (HU-018), panel (HU-019), búsqueda rápida (BDD-005-12/13) y vista previa (BDD-017-09)
-npm run bdd             # todos: 221 ejecuciones de las 19 historias (unos 34 minutos)
+npm run bdd             # todos los escenarios de las 22 historias (más de 30 minutos)
 ```
 
-### 4. Pruebas del backend
+### 4. Pruebas automatizadas
 
 ```bash
-cd src/backend
-php artisan test        # 96 pruebas (SQLite en memoria)
+cd src/backend && php artisan test          # 123 pruebas PHPUnit (tests/unit + tests/integration)
+cd ../.. && npx playwright test -c tests/e2e/playwright.config.mjs   # E2E + accesibilidad (necesita la app en marcha y E2E_PASSWORD)
+k6 run tests/performance/consulta-documentos.k6.js                 # carga (necesita K6_PASSWORD)
+node tools/quality-gate.mjs --permitir-sin-datos                   # compara los reportes de reports/ con los umbrales
 ```
+
+### 5. Ciclo de agentes
+
+```bash
+node agents/orquestador/orquestar.mjs --hu HU-021            # hasta el punto de control humano
+node agents/orquestador/orquestar.mjs --hu HU-021 --decision aprobar --justificacion "..."
+node --test agents/orquestador/guardia.test.mjs              # pruebas de la guardia de permisos
+```
+
+Detalle en [`agents/README.md`](agents/README.md).
+
+## Reglas del repositorio
+
+- Ningún secreto en el repositorio: `.env` está en `.gitignore`; las contraseñas de demostración y de CI se generan en cada ejecución; Gitleaks revisa todo el historial en cada push.
+- `main` está protegida: solo se integra por pull request con el pipeline en verde (check *Quality gate*).
+- Los agentes trabajan en ramas `agente/hu-xxx`; el merge lo decide una persona.

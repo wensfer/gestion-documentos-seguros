@@ -85,7 +85,7 @@ node --test agents/orquestador/guardia.test.mjs
 
 ## Seguridad de los agentes
 
-Las mitigaciones frente al **OWASP Top 10 para aplicaciones LLM** (inyección de prompts directa e indirecta, exposición de información sensible, agencia excesiva y confianza ciega en las salidas) están en [`docs/seguridad/owasp-llm-top10.md`](../docs/seguridad/owasp-llm-top10.md). Resumen: datos del repositorio delimitados y tratados como no confiables, revisores de solo lectura, guardia determinista con 33 pruebas automatizadas, secretos fuera del alcance de los agentes y redactados en los registros, salidas con esquema JSON contrastadas con mediciones reales, y humano en los puntos de decisión.
+Las mitigaciones frente al **OWASP Top 10 para aplicaciones LLM** (inyección de prompts directa e indirecta, exposición de información sensible, agencia excesiva y confianza ciega en las salidas) están en [`docs/seguridad/owasp-llm-top10.md`](../docs/seguridad/owasp-llm-top10.md). Resumen: datos del repositorio delimitados y tratados como no confiables, revisores de solo lectura, guardia determinista con 40 pruebas automatizadas, secretos fuera del alcance de los agentes y redactados en los registros, salidas con esquema JSON contrastadas con mediciones reales, y humano en los puntos de decisión.
 
 ## Evidencia
 

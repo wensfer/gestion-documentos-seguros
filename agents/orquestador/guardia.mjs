@@ -46,6 +46,21 @@ function rutaRelativa (p) {
   return relative(RAIZ, abs).replace(/\\/g, '/')
 }
 
+/**
+ * Hallazgo SEC-02: en Windows, relative() entre unidades distintas (D: → C:) devuelve una
+ * ruta ABSOLUTA, no una que empiece con "..". Se considera fuera del repositorio todo lo
+ * que suba de nivel o siga siendo absoluto después de relativizar.
+ */
+const fueraDelRepositorio = (ruta) => ruta === '..' || ruta.startsWith('../') || isAbsolute(ruta) || /^[a-z]:/i.test(ruta)
+
+/** Única excepción de lectura fuera del repositorio: la salida que Claude Code guardó de la PROPIA sesión. */
+function salidaDeSuSesion (p) {
+  const sesion = String(entrada.session_id || '')
+  if (!/^[0-9a-f-]{36}$/i.test(sesion)) return false
+  const normal = String(p || '').replace(/\\/g, '/')
+  return new RegExp(`/claude/[^/]+/${sesion}/(tasks|tool-results)/[^/]+$`, 'i').test(normal) && !normal.includes('..')
+}
+
 function registrar (decision, motivo = '') {
   if (!REGISTRO) return
   try {
@@ -83,7 +98,8 @@ if (!permisos.herramientas.includes(herramienta)) {
 // 2. Lectura de archivos
 if (['Read', 'Grep', 'Glob'].includes(herramienta)) {
   const ruta = rutaRelativa(datos.file_path || datos.path || '.')
-  if (ruta.startsWith('..')) bloquear(`no puede leer fuera del repositorio (${ruta}).`)
+  if (herramienta === 'Read' && salidaDeSuSesion(datos.file_path)) permitir()
+  if (fueraDelRepositorio(ruta)) bloquear(`no puede leer fuera del repositorio (${ruta}).`)
   if (PROHIBIDAS.some((r) => r.test(ruta))) bloquear(`la ruta ${ruta} está protegida (secretos, logs o dependencias).`)
   if (herramienta === 'Grep' && datos.glob && /\.env/i.test(datos.glob)) bloquear('no puede buscar dentro de archivos .env.')
   permitir()
@@ -92,7 +108,7 @@ if (['Read', 'Grep', 'Glob'].includes(herramienta)) {
 // 3. Escritura de archivos: solo en las rutas del rol
 if (['Edit', 'Write', 'MultiEdit', 'NotebookEdit'].includes(herramienta)) {
   const ruta = rutaRelativa(datos.file_path || datos.notebook_path)
-  if (ruta.startsWith('..')) bloquear(`no puede escribir fuera del repositorio (${ruta}).`)
+  if (fueraDelRepositorio(ruta)) bloquear(`no puede escribir fuera del repositorio (${ruta}).`)
   if (PROHIBIDAS.some((r) => r.test(ruta))) bloquear(`la ruta ${ruta} está protegida.`)
   if (coincide(ruta, permisos.escritura_prohibida ?? [])) bloquear(`no puede modificar ${ruta} (${permisos.motivo_prohibicion ?? 'fuera de su responsabilidad'}).`)
   if (!coincide(ruta, permisos.escritura ?? [])) bloquear(`solo puede escribir en: ${(permisos.escritura ?? []).join(', ') || '(ninguna ruta)'}. Intentó ${ruta}.`)
@@ -105,7 +121,8 @@ if (herramienta === 'Bash' || herramienta === 'PowerShell') {
   const PELIGROSOS = [
     /\bgit\s+(push|commit|merge|rebase|reset|checkout|switch|branch|tag|remote|config|stash|cherry-pick|am|apply)\b/,
     /\b(curl|wget|Invoke-WebRequest|iwr|nc|ncat|ssh|scp|ftp)\b/i,
-    /\b(rm\s+-rf|del\s+\/[sq]|Remove-Item|format|shutdown|reg\s+add)\b/i,
+    /\b(rm\s+-rf|del\s+\/[sq]|Remove-Item|shutdown|reg\s+add)\b/i,
+    /(^|[;&|]\s*)format(\.com)?\s+[a-z]:/i, // comando format de Windows (no la opción --format de git)
     /\b(npm|composer|pip|yarn|pnpm)\s+(install|i|add|require|update|remove|uninstall)\b/,
     /\.env\b(?!\.example)/,
     /\b(printenv|env|set)\s*$/,

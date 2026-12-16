@@ -158,3 +158,40 @@ RF-08 → HU-008 → tablas `alertas`, `documentos`, `users` → BDD-008-01 "Gen
 3. **Decisiones en contra de la IA:** PostgreSQL en vez de MySQL; número de póliza obligatorio según el tipo; las correcciones de `02 arreglo.md` al PRD v0.4.
 
 **Pregunta probable:** *¿Cómo controlaste a la IA?* Revisando cada entregable contra el levantamiento y el enunciado, ejecutando las pruebas en el motor real (PostgreSQL) y decidiendo yo cada punto abierto antes de que la IA programara.
+
+---
+
+# Proyecto Final — guion de la defensa (punto 6 del enunciado)
+
+## A. Demostración en vivo del sistema (5 min)
+
+1. `docker compose up --build` (o el sistema local) → abrir la SPA.
+2. Iniciar sesión como Administrador → panel de inicio con documentos por estado.
+3. Registrar una póliza como Personal de seguros → aparece en "mis documentos" con su estado calculado.
+4. Mostrar una alerta de 15 días y la vista previa de una copia digital.
+5. Mostrar las cabeceras de seguridad de la API en las herramientas del navegador (HU-021) y el bloqueo tras 5 intentos fallidos de login.
+
+## B. Una historia recorriendo los agentes (5 min)
+
+1. Mostrar `agents/README.md` (flujo y puntos de control) y un `permisos.json` (por qué el revisor de seguridad es de solo lectura).
+2. Abrir `evidencia/HU-021/README.md`: tabla de ejecuciones (desarrollador → pruebas → seguridad → calidad), costo y commits de cada agente con su propio autor.
+3. Mostrar un rechazo de un revisor y la iteración siguiente que lo corrige (`evidencia/casos/rechazo-revisor.md`).
+4. Mostrar `guardia.jsonl`: acciones **bloqueadas** a un agente (por ejemplo `git log` antes de SEC-02, lecturas de `.env`).
+5. Mostrar la decisión humana en el punto de control (`decisiones-humanas.md`) y el hallazgo SEC-02, que se encontró revisando el registro de la guardia.
+6. Opcional en vivo: `node agents/orquestador/orquestar.mjs --hu HU-0xx` hasta el punto de control humano.
+
+## C. El pipeline bloqueando un cambio (3 min)
+
+1. Abrir el PR de la rama `demo/quality-gate-rojo`: muestra observaciones con `v-html` (XSS almacenado, T-01).
+2. El job *Quality gate* falla: MA-03 (ESLint `vue/no-v-html`) y SE-01 si Semgrep lo detecta; la protección de `main` impide el merge.
+3. Comparar con un PR en verde (resumen del quality gate con todas las métricas).
+
+## D. Preguntas probables
+
+| Pregunta | Respuesta corta | Dónde |
+|---|---|---|
+| ¿Cómo evitan que un agente apruebe su propio trabajo? | El desarrollador no revisa; los revisores no pueden escribir el código que evalúan; el orquestador anula veredictos que contradicen las mediciones; un humano decide | `agents/README.md` |
+| ¿Qué pasa si un archivo tiene una inyección de prompt? | Es dato delimitado; aunque el modelo obedezca, la guardia bloquea secretos, red y escrituras fuera de su ámbito | `docs/seguridad/owasp-llm-top10.md` |
+| ¿Por qué Claude Code y no CrewAI/LangGraph? | Permisos por herramienta + hook que intercepta cada llamada; no hay que programar ni asegurar herramientas propias | ADR-005 |
+| ¿Qué hallazgo real corrigieron? | SEC-01 (dependencias), QA-01 (accesibilidad), SEC-02 (guardia en Windows) con commits antes/después | `docs/seguridad/hallazgos.md` |
+| ¿Qué controles ASVS no cumplen? | 2.1.1 (12 caracteres), 2.1.7, 2.1.8, 2.1.9, 2.2.3, 6.1.1, retención: riesgos aceptados y justificados | `docs/seguridad/asvs.md` |

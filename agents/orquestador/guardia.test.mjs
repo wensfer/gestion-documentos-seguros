@@ -8,8 +8,8 @@ import { dirname, resolve } from 'node:path'
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const GUARDIA = resolve(RAIZ, 'agents', 'orquestador', 'guardia.mjs')
 
-function decide (rol, tool_name, tool_input) {
-  const r = spawnSync('node', [GUARDIA], { input: JSON.stringify({ tool_name, tool_input, cwd: RAIZ }), env: { ...process.env, AGENTE_ROL: rol, AGENTE_REGISTRO_GUARDIA: '' }, encoding: 'utf8' })
+function decide (rol, tool_name, tool_input, extra = {}) {
+  const r = spawnSync('node', [GUARDIA], { input: JSON.stringify({ tool_name, tool_input, cwd: RAIZ, ...extra }), env: { ...process.env, AGENTE_ROL: rol, AGENTE_REGISTRO_GUARDIA: '' }, encoding: 'utf8' })
   return r.status === 0 ? 'permite' : r.status === 2 ? 'bloquea' : `error ${r.status}: ${r.stderr}`
 }
 
@@ -48,7 +48,23 @@ const casos = [
   ['documentacion', 'Write', { file_path: 'README.md' }, 'bloquea', 'solo docs/'],
   ['documentacion', 'Write', { file_path: 'docs/reflexion.md' }, 'bloquea', 'la reflexión es del estudiante'],
   ['inventado', 'Read', { file_path: 'README.md' }, 'bloquea', 'rol sin permisos definidos'],
+  // Hallazgo SEC-02: en Windows, relative() entre unidades distintas devuelve una ruta absoluta (no "..")
+  ['desarrollador', 'Read', { file_path: 'C:/Users/otra-persona/Documents/claves.txt' }, 'bloquea', 'otra unidad = fuera del repositorio (SEC-02)'],
+  ['seguridad', 'Grep', { path: 'C:/Windows/System32/config', pattern: 'x' }, 'bloquea', 'otra unidad = fuera del repositorio (SEC-02)'],
+  ['desarrollador', 'Write', { file_path: 'C:/Users/Public/x.php' }, 'bloquea', 'escribir en otra unidad (SEC-02)'],
+  ['desarrollador', 'Read', { file_path: '/etc/passwd' }, 'bloquea', 'ruta absoluta fuera del repositorio'],
+  ['desarrollador', 'Bash', { command: 'git log -1 --format=%cd' }, 'permite', 'falso positivo corregido: --format no es el comando format'],
+  ['desarrollador', 'Bash', { command: 'format C: /q' }, 'bloquea', 'comando format de Windows'],
 ]
+
+test('permite leer la salida guardada de su propia sesión (y no la de otra)', () => {
+  const sesion = '7df0a6c5-c8f8-4525-a5df-d4840de605ad'
+  const propia = `C:/Users/x/AppData/Local/Temp/claude/98e1f36638ed92e5/${sesion}/tasks/bubx50xf2.output`
+  const ajena = 'C:/Users/x/AppData/Local/Temp/claude/98e1f36638ed92e5/otra-sesion/tasks/a.output'
+  assert.equal(decide('desarrollador', 'Read', { file_path: propia }, { session_id: sesion }), 'permite')
+  assert.equal(decide('desarrollador', 'Read', { file_path: ajena }, { session_id: sesion }), 'bloquea')
+  assert.equal(decide('desarrollador', 'Write', { file_path: propia }, { session_id: sesion }), 'bloquea')
+})
 
 for (const [rol, herramienta, entrada, esperado, motivo] of casos) {
   test(`${rol} · ${herramienta} ${JSON.stringify(entrada)} → ${esperado} (${motivo})`, () => {

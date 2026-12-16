@@ -2,7 +2,7 @@
 
 **Proyecto:** Gestión y seguimiento de documentos en empresas aseguradoras
 **Integrante:** Wendy Fernandez
-**Período:** 2026-11-20 – 2026-12-09
+**Período:** 2026-11-20 – 2026-12-16
 
 ## 1. Herramientas de IA usadas
 
@@ -10,6 +10,7 @@
 |---|---|---|
 | Claude Code (CLI de Anthropic) | Claude Opus 5.5 (`claude-opus-5-5`) | Aplicación de los agentes, cierre de hallazgos, implementación del backend y del frontend, adecuación del repositorio al Segundo Parcial (2026-12-02) |
 | OpenCode (agente de programación de código abierto) | Claude Sonnet | Primeras versiones: PRD hasta la v0.4 con `01 AGENT_PRD.md` |
+| Claude Code en modo no interactivo (`claude -p`) | Opus para el agente desarrollador y el de seguridad; Sonnet para pruebas, calidad y documentación (`agents/<rol>/permisos.json`) | Proyecto Final: agentes del ciclo de vida, coordinados por `agents/orquestador/orquestar.mjs` |
 | Cucumber.js | 13.3 (no es IA) | Ejecución de los escenarios Gherkin |
 
 ## 2. Prompts y agentes por entregable
@@ -27,6 +28,8 @@ Los agentes son instrucciones de sistema reutilizables escritas para el proyecto
 | Adecuación al Segundo Parcial | Prompt: "revisa la documentación 05A segundo parcial.pdf" → "avanza con todo" | Enunciado del parcial | Estructura `docs/` `database/` `features/`, RF/RNF, MoSCoW, INVEST, `seed.sql`, `diagrama-er.mmd`, Cucumber.js, trazabilidad, esta bitácora |
 | Correcciones de la revisión del Segundo Parcial (2026-12-08) | Prompt: "revisa el documento WENDY mejoras.md y sigue los pasos que se recomienda para mejorar el sistema" | Revisión del docente (`WENDY - mejoras.md`) | Pasos de Cucumber para HU-003, HU-006, HU-008 y HU-009 con fecha fija de prueba (`BDD_RELOJ`); división de HU-011 y HU-012; `docs/RESUMEN_DEFENSA.md`; notas SOL movidas a `docs/agentes/`; medición de RNF-03 (PRD v1.0, `/up` con base de datos y aviso de la revisión diaria) |
 | Ideas de mejora de la revisión (2026-12-09) | Prompts: "¿por qué no implementaste las mejoras de correo, panel, búsqueda y vista previa?" → "haz todo" | Sección "Ideas para mejorar tu sistema" de la revisión | PRD v1.1 (RF-18, RN-15, SOL-17), HU-018, HU-019, CA nuevos en HU-005 y HU-017, 12 escenarios BDD y 9 pruebas PHPUnit |
+| Proyecto Final (2026-12-15/16) | Prompt: "sigue las instrucciones del documento 05B Proyecto Final.docx.pdf considera cda punto del trabajo y lo que solicita el docente" | Enunciado `05B Proyecto Final.docx.pdf` | Reestructuración `src/` y `tests/`, Docker, SCA (hallazgo SEC-01), PHPStan/ESLint, E2E/k6, accesibilidad (QA-01), pipeline con quality gate, HU-020 a HU-022, sistema de agentes (`agents/`), documentos de arquitectura, seguridad y calidad |
+| Ciclo de agentes (HU-020, HU-021, HU-022) | Prompts de sistema versionados en `agents/<rol>/prompt.md` (v1.0); tareas generadas por el orquestador | Historia y `.feature` aprobados | Código, pruebas, veredictos y documentación; registro completo en `evidencia/HU-0xx/` |
 
 ## 3. Errores y deficiencias de la IA, y cómo se corrigieron
 
@@ -42,6 +45,13 @@ Los agentes son instrucciones de sistema reutilizables escritas para el proyecto
 | 8 | **La IA recomendó dejar fuera de la v1 el archivo adjunto del documento** (SOL-14), y se aceptó esa recomendación. El sistema quedaba sin respaldo del documento físico, que era una necesidad real. | Revisión del docente (2026-12-02). | Se incorporó la digitalización: RF-17, RN-14, HU-017 y decisión SOL-16, que deja sin efecto esa parte de SOL-14. |
 | 9 | **La IA dejó sin hacer las ideas de mejora opcionales de la revisión** sin avisarlo con claridad: solo las mencionó en una línea al final del resumen. | El estudiante preguntó por qué no se habían implementado. | La IA explicó el motivo (eran opcionales y el correo contradecía SOL-05), el estudiante decidió implementarlas todas y se registró SOL-17. |
 
+| 10 | **La configuración de la URL de la API en `quasar.config.js` (`build.env`) no tenía efecto** en Quasar app-vite 3: la SPA compilada seguía llamando a `localhost:8000`. | Las pruebas E2E sobre la SPA compilada fallaban al iniciar sesión. | Se usa `QCLI_API_URL` (único prefijo que Quasar expone en `import.meta.env`), escrito por el Dockerfile; se eliminó el bloque sin efecto. |
+| 11 | **La interfaz generada no cumplía WCAG 2.1 AA:** contraste insuficiente, botones de ícono sin nombre accesible y el menú lateral con texto claro sobre fondo claro. | axe-core en las pruebas E2E (hallazgo QA-01). | Paleta y etiquetas accesibles (commit `a58d3a9`); umbrales US-01 y US-02 en el quality gate. |
+| 12 | **Dependencias con vulnerabilidades conocidas** (57 avisos de Composer y 13 de npm, una crítica). | `composer audit` y `npm audit` (hallazgo SEC-01). | Actualización (`e2f98da` → `fdeaa58`) y SCA obligatorio en el pipeline. |
+| 13 | **Código que usaba `env()` fuera de `config/`** (seeder de demostración): con la configuración en caché devolvería vacío. | PHPStan/Larastan. | Se leyó desde `config('app.demo.*')`. |
+| 14 | **El quality gate no leía el resultado de PHPUnit** (la expresión regular suponía un orden fijo de atributos en el XML JUnit) y reportaba "sin datos". | Al ejecutar el gate sobre un `junit.xml` real. | Se lee cada atributo del primer `<testsuite>` por separado. |
+| 15 | **El checklist ASVS marcaba como "Cumple" el control 2.1.1** (contraseñas de 12 caracteres) cuando el sistema exige 8. | Revisión del borrador contra el texto del control. | Se cambió a "No cumple" con su justificación y la recomendación de subir a 12. |
+
 ## 4. Decisiones tomadas en contra de lo que sugirió la IA
 
 > Solo se registran decisiones reales, confirmadas por el estudiante. Las opciones SOL-05 a SOL-15 de la sesión del 2026-12-02 coincidieron con lo recomendado por la IA, así que no se cuentan aquí.
@@ -52,9 +62,14 @@ Los agentes son instrucciones de sistema reutilizables escritas para el proyecto
 | 2 | El número de póliza quedaba como obligatorio "cuando corresponda", sin una regla que el sistema pudiera aplicar | Cada tipo de documento indica si exige número de póliza (`requiere_numero_poliza`); de los 4 tipos iniciales, **solo "Póliza"** lo exige (confirmado el 2026-12-01, P-03) | "Cuando corresponda" no se puede validar ni probar. Un indicador por tipo convierte la regla en algo verificable (BDD-003-06, BDD-003-07), y el Administrador puede ajustarlo si se agregan tipos nuevos (RF-14) sin cambiar el código. |
 | 3 | El PRD v0.4 generado por la IA asignaba el estado "Vigente" al registrar, mezclaba las alertas de 30/15/7 días con los estados, no definía un responsable por documento y dejaba los permisos del Administrador ambiguos | Correcciones de `docs/agentes/02 arreglo.md`, incorporadas en el PRD v0.5: tres estados **calculados** (Vigente > 30 días, Próximo a vencer 0–30, Vencido), alertas separadas de los estados y sin duplicados por ciclo, un responsable SEG por documento que solo el Administrador reasigna, y permisos por rol (matriz RBAC) | Un estado asignado a mano queda desactualizado con el paso del tiempo; calcularlo desde la fecha de vencimiento lo mantiene siempre correcto. Separar las alertas evita estados intermedios ("30 días", "15 días"…) que complicaban las reglas. Sin un responsable, nadie recibiría las alertas. |
 
+### Proyecto Final: decisiones de la estudiante sobre el trabajo de los agentes
+
+Se registran en el punto de control PC-3 de cada historia (`evidencia/HU-0xx/decisiones-humanas.md`) y se resumen en `evidencia/casos/decision-humana.md`. *(Pendiente de completar por la estudiante con su decisión y su justificación.)*
+
 ## 5. Cómo se controló lo que produjo la IA
 
 - Cada versión del PRD quedó **en estado "propuesta"** hasta que el estudiante la aprobó (control de cambios en `docs/PRD.md` §12).
 - El agente BDD trabajó como **revisor** de los artefactos anteriores: sus hallazgos se resolvieron con decisiones explícitas (SOL-xx), no con supuestos de la IA.
 - La implementación se verificó con **78 pruebas PHPUnit** en SQLite y PostgreSQL, y los escenarios de inicio de sesión con **Cucumber contra la API real**.
 - Los scripts `schema.sql` y `seed.sql` se ejecutaron sobre una base PostgreSQL 18.6 nueva antes de entregarlos.
+- **Proyecto Final:** el código de los agentes lo revisan otros agentes con permisos de solo lectura y, además, herramientas deterministas (PHPUnit, Cucumber, PHPStan, ESLint, Semgrep, composer/npm audit, jscpd); el orquestador anula un veredicto que contradiga esas mediciones; la guardia de permisos tiene 40 pruebas automatizadas; ningún agente puede hacer commit, push ni merge, y la integración a `main` exige el pipeline en verde y la aprobación de la estudiante.

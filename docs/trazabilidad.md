@@ -1,6 +1,6 @@
 # Trazabilidad entre artefactos
 
-Conecta los requisitos del PRD (`docs/PRD.md`, v1.1), las historias de usuario (`docs/historias-usuario.md`), las entidades del modelo ER (`docs/modelo-er/`, `database/schema.sql`) y los escenarios BDD (`features/`).
+Conecta los requisitos del PRD (`docs/PRD.md`, v1.2), las historias de usuario (`docs/historias-usuario.md`), las entidades del modelo ER (`docs/modelo-er/`, `database/schema.sql`) y los escenarios BDD (`features/`).
 
 La matriz detallada a nivel de criterio de aceptación y regla de negocio (CA ↔ RN ↔ escenario ↔ caso de prueba) está en `docs/bdd/MATRIZ_TRAZABILIDAD_BDD.md`.
 
@@ -78,10 +78,44 @@ La matriz detallada a nivel de criterio de aceptación y regla de negocio (CA �
 | HU-017 | Must | `documentos/HU-017-digitalizar-documentos.feature` | 9 |
 | HU-018 | Could | `alertas/HU-018-avisar-por-correo.feature` | 4 |
 | HU-019 | Should | `consultas/HU-019-panel-de-inicio.feature` | 3 |
-| **Total** | | 19 archivos | **163** |
+| HU-020 | Should | `seguridad/HU-020-registrar-eventos-seguridad.feature` | 5 |
+| HU-021 | Must | `seguridad/HU-021-cabeceras-seguridad.feature` | 4 (+2 ejemplos del esquema) |
+| HU-022 | Should | `seguridad/HU-022-cerrar-otras-sesiones.feature` | 3 |
+| **Total** | | 22 archivos | **175** |
 
 ### 3.3 Resultado
 
-- **Requisitos sin historia:** ninguno (RF-01 a RF-18 y RNF-01 a RNF-08).
+- **Requisitos sin historia:** ninguno (RF-01 a RF-18 y RNF-01 a RNF-11).
 - **Historias sin escenario:** ninguna. Las historias *Must* y las restantes tienen escenarios de caso feliz y de error o borde; las partes de HU-011 y HU-012 se identifican por etiqueta.
 - **Entidades sin requisito:** ninguna. Las tablas técnicas de Laravel (`sessions`, `cache`, `jobs`, `personal_access_tokens`…) no son entidades del negocio y no forman parte del modelo ER (ver `docs/modelo-er/diccionario-datos.md`).
+
+## 4. Matriz de trazabilidad completa (Proyecto Final)
+
+Une cada requisito con su historia, sus escenarios, sus pruebas automatizadas, los commits que lo implementan y las revisiones de seguridad y calidad. Las historias HU-001 a HU-019 se implementaron antes del ciclo de agentes: su revisión de seguridad y calidad la hacen las herramientas del pipeline (SAST, SCA, PHPStan, jscpd, ESLint) y la estudiante. Las historias HU-020 a HU-022 pasan por el ciclo completo de agentes, con revisor de seguridad y de calidad propios y aprobación humana. **E2E-0n** son los casos de `tests/e2e/flujos-criticos.spec.mjs`; **k6** es `tests/performance/consulta-documentos.k6.js`.
+
+| Requisito | Historia | Escenario BDD | Pruebas | Commit/PR | Revisión seguridad | Revisión calidad | Estado |
+|---|---|---|---|---|---|---|---|
+| RF-01 | HU-001 | BDD-001-01 a 08 | `tests/integration/Api/UsuariosClientesTiposApiTest.php` | `f62a9fe`, `c10a750` | Herramientas: Semgrep 0, SCA 0 tras SEC-01 (`fdeaa58`); revisión humana | PHPStan sin avisos nuevos, jscpd 1,52 %, ESLint 0 | Integrada |
+| RF-02 | HU-002 | BDD-002-01 a 08 | `tests/integration/Api/UsuariosClientesTiposApiTest.php` | `f62a9fe`, `c10a750` | Herramientas: Semgrep 0, SCA 0 tras SEC-01 (`fdeaa58`); revisión humana | PHPStan sin avisos nuevos, jscpd 1,52 %, ESLint 0 | Integrada |
+| RF-03 | HU-003 | BDD-003-01 a 12 | `tests/integration/Api/DocumentosApiTest.php`, `tests/unit/DocumentoPolicyTest.php`, E2E-03 | `f62a9fe`, `f2e4061` | Herramientas: Semgrep 0, SCA 0 tras SEC-01 (`fdeaa58`); revisión humana | PHPStan sin avisos nuevos, jscpd 1,52 %, ESLint 0 | Integrada |
+| RF-04 | HU-004 | BDD-004-01 a 05 | `tests/integration/Api/DocumentosApiTest.php` | `f62a9fe`, `c10a750` | Herramientas: Semgrep 0, SCA 0 tras SEC-01 (`fdeaa58`); revisión humana | PHPStan sin avisos nuevos, jscpd 1,52 %, ESLint 0 | Integrada |
+| RF-05 | HU-005 | BDD-005-01 a 13 | `tests/integration/Api/DocumentosApiTest.php`, `tests/integration/Api/MejorasRevisionApiTest.php`, E2E-07, k6 | `f62a9fe`, `c50d46d` | Herramientas: Semgrep 0, SCA 0 tras SEC-01 (`fdeaa58`); revisión humana | PHPStan sin avisos nuevos, jscpd 1,52 %, ESLint 0 | Integrada |
+| RF-06 | HU-006 | BDD-006-01 a 04 | `tests/unit/EstadoDocumentoTest.php`, `tests/integration/RevisionVencimientosTest.php` | `f62a9fe`, `f2e4061` | Herramientas: Semgrep 0, SCA 0 tras SEC-01 (`fdeaa58`); revisión humana | PHPStan sin avisos nuevos, jscpd 1,52 %, ESLint 0 | Integrada |
+| RF-07 | HU-007 | BDD-007-01 a 07 | `tests/unit/UmbralAlertaTest.php`, `tests/integration/RevisionVencimientosTest.php` | `f62a9fe` | Herramientas: Semgrep 0, SCA 0 tras SEC-01 (`fdeaa58`); revisión humana | PHPStan sin avisos nuevos, jscpd 1,52 %, ESLint 0 | Integrada |
+| RF-08 | HU-008 | BDD-008-01 a 09 | `tests/unit/UmbralAlertaTest.php`, `tests/integration/RevisionVencimientosTest.php`, `tests/integration/Api/AlertasReportesApiTest.php` | `f62a9fe`, `f2e4061` | Herramientas: Semgrep 0, SCA 0 tras SEC-01 (`fdeaa58`); revisión humana | PHPStan sin avisos nuevos, jscpd 1,52 %, ESLint 0 | Integrada |
+| RF-09 | HU-009 | BDD-009-01 a 10 | `tests/integration/Api/DocumentosApiTest.php` | `f62a9fe`, `f2e4061` | Herramientas: Semgrep 0, SCA 0 tras SEC-01 (`fdeaa58`); revisión humana | PHPStan sin avisos nuevos, jscpd 1,52 %, ESLint 0 | Integrada |
+| RF-10 | HU-010 | BDD-010-01 a 08 | `tests/integration/Api/DocumentosApiTest.php` | `f62a9fe`, `c10a750` | Herramientas: Semgrep 0, SCA 0 tras SEC-01 (`fdeaa58`); revisión humana | PHPStan sin avisos nuevos, jscpd 1,52 %, ESLint 0 | Integrada |
+| RF-11 | HU-011 | BDD-011-01 a 09 | `tests/integration/Api/AlertasReportesApiTest.php` | `f62a9fe`, `f2e4061` | Herramientas: Semgrep 0, SCA 0 tras SEC-01 (`fdeaa58`); revisión humana | PHPStan sin avisos nuevos, jscpd 1,52 %, ESLint 0 | Integrada |
+| RF-12, RNF-02, RNF-08 | HU-012 | BDD-012-01 a 11 | `tests/integration/Api/AutenticacionApiTest.php`, `tests/unit/UsuarioTest.php`, E2E-01, E2E-02, E2E-04, E2E-05, E2E-06 | `f62a9fe`, `f2e4061` | Herramientas: Semgrep 0, SCA 0 tras SEC-01 (`fdeaa58`); revisión humana | PHPStan sin avisos nuevos, jscpd 1,52 %, ESLint 0 | Integrada |
+| RF-13 | HU-013 | BDD-013-01 a 09 | `tests/integration/ReasignacionResponsableTest.php` | `f62a9fe`, `c10a750` | Herramientas: Semgrep 0, SCA 0 tras SEC-01 (`fdeaa58`); revisión humana | PHPStan sin avisos nuevos, jscpd 1,52 %, ESLint 0 | Integrada |
+| RF-14 | HU-014 | BDD-014-01 a 08 | `tests/integration/Api/UsuariosClientesTiposApiTest.php`, `tests/integration/AlertaModeloTest.php` | `f62a9fe`, `c10a750` | Herramientas: Semgrep 0, SCA 0 tras SEC-01 (`fdeaa58`); revisión humana | PHPStan sin avisos nuevos, jscpd 1,52 %, ESLint 0 | Integrada |
+| RF-15 | HU-015 | BDD-015-01 a 12 | `tests/integration/ModificacionDocumentoTest.php` | `f62a9fe`, `c10a750` | Herramientas: Semgrep 0, SCA 0 tras SEC-01 (`fdeaa58`); revisión humana | PHPStan sin avisos nuevos, jscpd 1,52 %, ESLint 0 | Integrada |
+| RF-16 | HU-016 | BDD-016-01 a 14 | `tests/integration/EstadoUsuarioTest.php`, `tests/integration/Api/UsuariosClientesTiposApiTest.php` | `f62a9fe`, `c10a750` | Herramientas: Semgrep 0, SCA 0 tras SEC-01 (`fdeaa58`); revisión humana | PHPStan sin avisos nuevos, jscpd 1,52 %, ESLint 0 | Integrada |
+| RF-17 | HU-017 | BDD-017-01 a 09 | `tests/integration/Api/DigitalizacionApiTest.php` | `1e03732`, `c50d46d` | Herramientas: Semgrep 0, SCA 0 tras SEC-01 (`fdeaa58`); revisión humana | PHPStan sin avisos nuevos, jscpd 1,52 %, ESLint 0 | Integrada |
+| RF-18 | HU-018 | BDD-018-01 a 04 | `tests/integration/Api/MejorasRevisionApiTest.php` | `c50d46d` | Herramientas: Semgrep 0, SCA 0 tras SEC-01 (`fdeaa58`); revisión humana | PHPStan sin avisos nuevos, jscpd 1,52 %, ESLint 0 | Integrada |
+| RF-05 | HU-019 | BDD-019-01 a 03 | `tests/integration/Api/MejorasRevisionApiTest.php`, E2E-01 | `c50d46d`, `7b2ad95` | Herramientas: Semgrep 0, SCA 0 tras SEC-01 (`fdeaa58`); revisión humana | PHPStan sin avisos nuevos, jscpd 1,52 %, ESLint 0 | Integrada |
+| RNF-09 | HU-020 | BDD-020-01 a 05 | Las agrega el ciclo de agentes (ver evidencia) | Rama `agente/hu-020` (ver `evidencia/HU-020/`) | Agente de seguridad (ver `evidencia/HU-020/`) | Agente de calidad (ver `evidencia/HU-020/`) | En ciclo de agentes |
+| RNF-10 | HU-021 | BDD-021-01 a 04 | Las agrega el ciclo de agentes (ver evidencia) | Rama `agente/hu-021` (ver `evidencia/HU-021/`) | Agente de seguridad (ver `evidencia/HU-021/`) | Agente de calidad (ver `evidencia/HU-021/`) | En ciclo de agentes |
+| RNF-11 | HU-022 | BDD-022-01 a 03 | Las agrega el ciclo de agentes (ver evidencia) | Rama `agente/hu-022` (ver `evidencia/HU-022/`) | Agente de seguridad (ver `evidencia/HU-022/`) | Agente de calidad (ver `evidencia/HU-022/`) | En ciclo de agentes |
+
+Columnas que actualiza el agente de documentación al cerrar cada historia del ciclo: *Pruebas*, *Commit/PR*, *Revisión seguridad* (veredicto e ids de hallazgos), *Revisión calidad* y *Estado*.
