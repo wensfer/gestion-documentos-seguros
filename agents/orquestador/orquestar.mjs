@@ -18,9 +18,10 @@
 //   node agents/orquestador/orquestar.mjs --hu HU-021 --decision rechazar --justificacion "..."
 // Opciones: --max-iteraciones 3, --solo-mediciones (repite las mediciones), --modelo-revisores sonnet
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync, readdirSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync, readdirSync, rmSync } from 'node:fs'
+import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { homedir } from 'node:os'
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const BACKEND = join(RAIZ, 'src', 'backend')
@@ -61,17 +62,22 @@ function log (texto) {
   appendFileSync(join(EVID, 'orquestador.log'), linea + '\n')
 }
 
-/** Ejecuta un comando y devuelve { codigo, salida }. Nunca usa la salida de un agente como comando. */
+/** Ejecuta un comando y devuelve { codigo, salida (stdout + stderr), stdout }. Los reportes JSON se leen solo de stdout: los avisos de stderr los corrompen. Nunca usa la salida de un agente como comando. */
 function ejecutar (comando, argumentos, { cwd = RAIZ, env = {}, shell = false } = {}) {
   const r = spawnSync(comando, argumentos, { cwd, env: { ...process.env, ...env }, encoding: 'utf8', shell, maxBuffer: 256 * 1024 * 1024 })
-  return { codigo: r.status ?? 1, salida: (r.stdout || '') + (r.stderr || '') }
+  return { codigo: r.status ?? 1, salida: (r.stdout || '') + (r.stderr || ''), stdout: r.stdout || '' }
 }
 
 const git = (...a) => ejecutar('git', a)
 
 /** Quita secretos de cualquier texto antes de guardarlo como evidencia (OWASP LLM02). */
+const CARPETA_PERSONAL = homedir()
+const VARIANTES_PERSONAL = [...new Set([CARPETA_PERSONAL, CARPETA_PERSONAL.replace(/\\/g, '/'), CARPETA_PERSONAL.replace(/\\/g, '\\\\')])].filter((v) => v.length > 3)
+
 function redactar (texto) {
-  return String(texto)
+  let t = String(texto)
+  for (const v of VARIANTES_PERSONAL) t = t.split(v).join('~') // la carpeta personal (nombre de usuario) no va a la evidencia
+  return t
     .replace(/\b\d+\|[A-Za-z0-9]{40}\b/g, '[TOKEN-REDACTADO]') // tokens Sanctum
     .replace(/base64:[A-Za-z0-9+/=]{20,}/g, 'base64:[REDACTADO]')
     .replace(/((?:APP_KEY|DB_PASSWORD|MAIL_PASSWORD|DEMO_PASSWORD|E2E_PASSWORD|K6_PASSWORD|SONAR_TOKEN|ANTHROPIC_API_KEY|AWS_SECRET_ACCESS_KEY)\s*[=:]\s*)[^\s"'\\]+/g, '$1[REDACTADO]')
@@ -217,25 +223,28 @@ function validarSalida (rol, salida) {
 function medir () {
   log('▶ Mediciones con herramientas (PHPUnit, Cucumber, PHPStan, ESLint, Semgrep, SCA, jscpd)')
   const r = (f) => join(REP, f)
+  // Se borran los reportes anteriores: si una herramienta no corre, la métrica queda SIN DATOS y no con un valor viejo.
+  for (const f of readdirSync(REP)) rmSync(join(REP, f), { recursive: true, force: true })
 
-  writeFileSync(r('diff.patch'), git('diff', `${estado.base}..HEAD`, '--', '.', ':(exclude)evidencia', ':(exclude)reports').salida)
+  // Solo los cambios de la rama respecto de main (si se integró main en la rama, no aparecen sus cambios).
+  writeFileSync(r('diff.patch'), git('diff', 'main...HEAD', '--', '.', ':(exclude)evidencia', ':(exclude)reports').salida)
 
   const phpunit = ejecutar('php', ['artisan', 'test', '--log-junit', r('junit.xml')], { cwd: BACKEND })
   writeFileSync(r('phpunit.txt'), redactar(phpunit.salida.slice(-6000)))
 
   const tags = HU === 'HU-012' ? TAG : `${TAG} or @HU-012`
-  const bdd = ejecutar('node', [join(RAIZ, 'node_modules', '@cucumber', 'cucumber', 'bin', 'cucumber.js'), '--tags', tags, '--format', `json:${r('cucumber.json')}`, '--format', 'summary'], { cwd: RAIZ })
+  const bdd = ejecutar('node', [join(RAIZ, 'node_modules', '@cucumber', 'cucumber', 'bin', 'cucumber.js'), '--tags', tags, '--format', `json:${relative(RAIZ, r('cucumber.json')).replace(/\\/g, '/')}`, '--format', 'summary'], { cwd: RAIZ })
   writeFileSync(r('cucumber.txt'), redactar(bdd.salida.slice(-6000)))
 
-  writeFileSync(r('phpstan.json'), ejecutar('php', ['vendor/bin/phpstan', 'analyse', '--no-progress', '--memory-limit=1G', '--error-format=json'], { cwd: BACKEND }).salida.replace(/^[^{]*/, ''))
+  writeFileSync(r('phpstan.json'), ejecutar('php', ['vendor/bin/phpstan', 'analyse', '--no-progress', '--memory-limit=1G', '--error-format=json'], { cwd: BACKEND }).stdout.replace(/^[^{]*/, ''))
   const eslint = ejecutar('node', [join(RAIZ, 'src', 'frontend', 'node_modules', 'eslint', 'bin', 'eslint.js'), 'src', '-f', 'json'], { cwd: join(RAIZ, 'src', 'frontend') })
-  writeFileSync(r('eslint.json'), eslint.salida.slice(eslint.salida.indexOf('[')))
-  writeFileSync(r('composer-audit.json'), ejecutar('composer', ['audit', '--format=json'], { cwd: BACKEND, shell: true }).salida.replace(/^[^{]*/, ''))
-  writeFileSync(r('npm-audit-frontend.json'), ejecutar('npm', ['audit', '--json'], { cwd: join(RAIZ, 'src', 'frontend'), shell: true }).salida.replace(/^[^{]*/, ''))
-  writeFileSync(r('npm-audit-raiz.json'), ejecutar('npm', ['audit', '--json'], { cwd: RAIZ, shell: true }).salida.replace(/^[^{]*/, ''))
+  writeFileSync(r('eslint.json'), eslint.stdout.slice(eslint.stdout.indexOf('[')))
+  writeFileSync(r('composer-audit.json'), ejecutar('composer', ['audit', '--format=json'], { cwd: BACKEND, shell: true }).stdout.replace(/^[^{]*/, ''))
+  writeFileSync(r('npm-audit-frontend.json'), ejecutar('npm', ['audit', '--json'], { cwd: join(RAIZ, 'src', 'frontend'), shell: true }).stdout.replace(/^[^{]*/, ''))
+  writeFileSync(r('npm-audit-raiz.json'), ejecutar('npm', ['audit', '--json'], { cwd: RAIZ, shell: true }).stdout.replace(/^[^{]*/, ''))
   ejecutar('npx', ['--yes', 'jscpd@4', 'src/backend/app', 'src/backend/routes', 'src/frontend/src', '--min-tokens', '70', '--reporters', 'json', '--output', r('jscpd').replace(/\\/g, '/'), '--silent'], { shell: true })
   const semgrep = ejecutar('semgrep', ['scan', '--config', 'p/owasp-top-ten', '--config', 'p/php', '--config', 'p/javascript', '--config', 'p/secrets', '--metrics=off', '--json', '-o', r('semgrep.json'), '-q', 'src/backend/app', 'src/backend/routes', 'src/backend/config', 'src/frontend/src'], { env: { PYTHONUTF8: '1' } })
-  if (semgrep.codigo !== 0 && !existsSync(r('semgrep.json'))) log('   (Semgrep no disponible en este equipo: lo ejecuta el pipeline)')
+  if (!existsSync(r('semgrep.json'))) log('   (Semgrep no disponible en este equipo: lo ejecuta el pipeline)')
 
   const gate = ejecutar('node', [join(RAIZ, 'tools', 'quality-gate.mjs'), '--reportes', REP, '--permitir-sin-datos', '--solo', 'AF-01,AF-02,MA-01,MA-02,MA-03,SE-01,SE-02'])
   writeFileSync(r('quality-gate.txt'), gate.salida)
@@ -333,17 +342,26 @@ function prepararRama () {
 }
 
 async function cicloRevision (observacionesIniciales = []) {
-  let observaciones = observacionesIniciales
+  // Si el ciclo se interrumpió después de un rechazo, las observaciones pendientes están en el estado.
+  let observaciones = observacionesIniciales.length ? observacionesIniciales : (estado.observaciones_pendientes ?? [])
   while (estado.iteracion < MAX_ITER) {
-    estado.iteracion += 1
-    estado.etapa = 'desarrollo'
-    guardarEstado()
-
-    const dev = await ejecutarAgente('desarrollador', tareaDesarrollador(observaciones))
-    commitDe('desarrollador', dev.mensaje_commit)
+    // Reanudación: si la revisión de esta iteración se interrumpió, el desarrollador ya entregó (hay commit):
+    // se repiten las mediciones y la revisión, sin volver a ejecutar al desarrollador.
+    const reanudar = estado.etapa === 'revision' && (estado.commits ?? []).some((c) => c.rol === 'desarrollador' && c.iteracion === estado.iteracion)
+    if (reanudar) {
+      log(`↻ Se reanuda la revisión de la iteración ${estado.iteracion} (la entrega del desarrollador ya está versionada).`)
+    } else {
+      estado.iteracion += 1
+      estado.etapa = 'desarrollo'
+      guardarEstado()
+      const dev = await ejecutarAgente('desarrollador', tareaDesarrollador(observaciones))
+      commitDe('desarrollador', dev.mensaje_commit)
+      estado.observaciones_pendientes = []
+      estado.etapa = 'revision'
+      guardarEstado()
+    }
 
     medir()
-    estado.etapa = 'revision'
     const veredictos = {}
 
     veredictos.pruebas = await ejecutarAgente('pruebas', tareaRevisor('pruebas'))
@@ -370,6 +388,10 @@ async function cicloRevision (observacionesIniciales = []) {
       ...(v.hallazgos ?? []).filter((h) => !h.es_falso_positivo && h.severidad !== 'INFORMATIVA').map((h) => `[seguridad ${h.id} ${h.severidad}] ${h.titulo} — ${h.archivo}${h.linea ? ':' + h.linea : ''}. ${h.recomendacion}`),
       ...(v.fallos ?? []).map((f) => `[pruebas] Falla ${f.prueba}: ${f.detalle}`),
     ])
+    // La revisión terminó: la siguiente vuelta es del desarrollador (sin esto se repetía la misma revisión).
+    estado.etapa = 'desarrollo'
+    estado.observaciones_pendientes = observaciones
+    guardarEstado()
     writeFileSync(join(EVID, `observaciones-iter${estado.iteracion}.md`), `# Observaciones de los revisores (iteración ${estado.iteracion})\n\n${observaciones.map((o) => `- ${o}`).join('\n')}\n`)
   }
   log(`⚠ Se alcanzó el máximo de ${MAX_ITER} iteraciones sin aprobación: decide el humano (escalamiento).`)
@@ -379,7 +401,7 @@ async function cicloRevision (observacionesIniciales = []) {
 }
 
 function escribirResumen () {
-  const filas = estado.ejecuciones.map((e) => `| ${e.n} | ${e.iteracion} | ${e.rol} | ${e.veredicto ?? 'entregó'} | ${e.segundos} s | ${e.costo_usd ?? '—'} | [${e.archivo}](${e.archivo}) |`)
+  const filas = estado.ejecuciones.map((e) => `| ${e.n} | ${e.iteracion} | ${e.rol} | ${e.anulada ? `~~${e.veredicto ?? 'entregó'}~~ (anulada: ${e.anulada})` : (e.veredicto ?? 'entregó')} | ${e.segundos} s | ${e.costo_usd ?? '—'} | [${e.archivo}](${e.archivo}) |`)
   const commits = (estado.commits ?? []).map((c) => `- \`${c.sha}\` (${c.rol}, iteración ${c.iteracion}): ${c.titulo}`)
   const humanas = estado.decisiones_humanas.map((d) => `- ${d.fecha} — **${d.decision.toUpperCase()}** por ${d.persona}: ${d.justificacion}`)
   writeFileSync(join(EVID, 'README.md'), `# Evidencia de ${HU} — ciclo de agentes
@@ -437,6 +459,15 @@ async function decisionHumana () {
 
 async function main () {
   log(`════ Ciclo de agentes para ${HU} ════`)
+  const anular = opcion('--anular-ejecucion')
+  if (anular) {
+    const [num, ...motivo] = anular.split(':')
+    const e = estado.ejecuciones.find((x) => x.n === num)
+    if (!e) salir(`No existe la ejecución ${num}`)
+    e.anulada = motivo.join(':').trim() || 'anulada'
+    log(`⊘ Ejecución ${num} (${e.rol}) anulada: ${e.anulada}`)
+    guardarEstado()
+  }
   if (bandera('--solo-mediciones')) { prepararRama(); medir(); escribirResumen(); return }
 
   if (estado.etapa === 'inicio' || estado.etapa === 'desarrollo' || estado.etapa === 'revision') {
