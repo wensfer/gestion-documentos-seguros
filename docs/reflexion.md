@@ -1,6 +1,6 @@
 # Reflexión crítica
 
-> **Cómo se escribió:** las respuestas marcadas como "En mis palabras" son de la estudiante (solo se corrigió la ortografía). Los hechos y las propuestas que las acompañan los reunió el asistente de IA a partir de los registros del proyecto.
+> **Cómo se escribió:** las respuestas marcadas como "En mis palabras" son de la estudiante (el asistente corrigió la ortografía y la redacción, sin cambiar las ideas). Los hechos y las propuestas que las acompañan los reunió el asistente de IA a partir de los registros del proyecto.
 
 ## 1. ¿Qué hicieron bien los agentes y en qué fallaron?
 
