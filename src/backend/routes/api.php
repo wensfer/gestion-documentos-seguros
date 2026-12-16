@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\DocumentoController;
 use App\Http\Controllers\Api\ReporteController;
 use App\Http\Controllers\Api\TipoDocumentoController;
 use App\Http\Controllers\Api\UsuarioController;
+use App\Http\Middleware\CabecerasSeguridad;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -61,7 +62,8 @@ Route::middleware(['auth:sanctum', 'activo'])->group(function () {
     Route::get('documentos/{documento}/archivos', [ArchivoDocumentoController::class, 'index']);
     Route::post('documentos/{documento}/archivos', [ArchivoDocumentoController::class, 'store']);
     Route::get('archivos/{archivo}/descarga', [ArchivoDocumentoController::class, 'descargar']);
-    Route::get('archivos/{archivo}/vista', [ArchivoDocumentoController::class, 'vista']);
+    Route::get('archivos/{archivo}/vista', [ArchivoDocumentoController::class, 'vista'])
+        ->name(CabecerasSeguridad::RUTA_VISTA_PREVIA); // HU-021 RN-03
 
     Route::get('alertas', [AlertaController::class, 'index']);
 

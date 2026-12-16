@@ -146,6 +146,23 @@ When('{string} abre la vista previa de la copia {string}', async function (corre
   this.descarga = this.respuesta.ok ? Buffer.from(await this.respuesta.arrayBuffer()) : null;
 });
 
+// HU-021 CA-04: la vista previa con la sesión ya iniciada en el escenario.
+Given('que el documento {string} asignado a {string} tiene la copia digital {string}', async function (codigo, usuario, nombre) {
+  this.documentos[codigo] = Number(this.fixture('documento', { codigo, responsable: this.correo(usuario) }));
+  this.codigoActual = codigo;
+  this.tokenActual = await iniciarSesion(this, usuario);
+  await subir(this, nombre, codigo);
+  assert.equal(this.respuesta.status, 201, JSON.stringify(this.cuerpo));
+});
+
+When('abre la vista previa de {string}', async function (nombre) {
+  await this.api('GET', `/documentos/${this.documentos[this.codigoActual]}/archivos`, undefined, this.tokenActual);
+  const copia = this.cuerpo.data.find((c) => c.nombre_original === nombre);
+  assert.ok(copia, `No existe la copia ${nombre}`);
+  await this.solicitudCruda('GET', `/archivos/${copia.id}/vista`, { token: this.tokenActual });
+  assert.equal(this.respuesta.status, 200);
+});
+
 Then('ve el archivo {string} dentro de la pantalla, sin descargarlo', function (nombre) {
   assert.equal(this.respuesta.status, 200);
   const disposicion = this.respuesta.headers.get('content-disposition') || '';
