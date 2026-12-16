@@ -1,0 +1,139 @@
+{"fecha":"2026-12-16T14:32:18.885Z","rol":"desarrollador","herramienta":"Bash","entrada":{"command":"cat features/seguridad/HU-022*.feature; ls features features/step_definitions features/support src/backend/tests/integration src/backend/app/Services src/backend/app/Http/Controllers; cat src/backend/routes/api.php; grep -rnil \"password\\|logout\\|tokens()\" src/backend/app src/frontend/src src/backend"},"decision":"BLOQUEADO","motivo":"comando no permitido: \"cat features/seguridad/HU-022*.feature; ls features features/step_definitions features/support src/backend/tests/integra\"."}
+{"fecha":"2026-12-16T14:32:19.295Z","rol":"desarrollador","herramienta":"Bash","entrada":{"command":"cat features/support/*.js; ls evidencia evidencia/HU-022"},"decision":"BLOQUEADO","motivo":"solo puede ejecutar: php artisan test | php artisan route:list | php artisan migrate:fresh --env=testing | php -l | vendor/bin/phpstan analyse | vendor/bin/pint --test | npx cucumber-js | npx eslint | git status | git diff | git log."}
+{"fecha":"2026-12-16T14:32:20.823Z","rol":"desarrollador","herramienta":"Read","entrada":{"file_path":"features/seguridad/HU-022-cerrar-otras-sesiones.feature"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:32:21.443Z","rol":"desarrollador","herramienta":"Read","entrada":{"file_path":"src/backend/routes/api.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:32:22.662Z","rol":"desarrollador","herramienta":"Grep","entrada":{"path":"","pattern":"password|contrasen|logout|tokens\\(\\)|currentAccessToken"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:32:23.439Z","rol":"desarrollador","herramienta":"Glob","entrada":{"path":"","pattern":"{features/s*/*.*,src/backend/tests/**/*.php,src/frontend/src/**/*.*}"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:32:25.119Z","rol":"desarrollador","herramienta":"Read","entrada":{"file_path":"src/backend/app/Http/Controllers/Api/AuthController.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:32:25.589Z","rol":"desarrollador","herramienta":"Read","entrada":{"file_path":"features/step_definitions/seguridad.steps.js"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:32:26.015Z","rol":"desarrollador","herramienta":"Read","entrada":{"file_path":"features/support/world.js"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:32:26.527Z","rol":"desarrollador","herramienta":"Read","entrada":{"file_path":"src/frontend/src/pages/PerfilPage.vue"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:32:27.018Z","rol":"desarrollador","herramienta":"Read","entrada":{"file_path":"src/frontend/src/stores/auth.js"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:32:28.329Z","rol":"desarrollador","herramienta":"Grep","entrada":{"path":"","pattern":"password|logout|tokens\\(\\)|currentAccessToken|RegistroSeguridad|EventoSeguridad|sesiones|sesión"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:32:29.051Z","rol":"desarrollador","herramienta":"Glob","entrada":{"path":"","pattern":"tests/{unit,integration}/**/*.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:32:32.232Z","rol":"desarrollador","herramienta":"Grep","entrada":{"path":"src/backend","pattern":"password|tokens\\(\\)|Log::|canal|seguridad|PersonalAccessToken"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:32:32.700Z","rol":"desarrollador","herramienta":"Read","entrada":{"file_path":"tests/integration/Api/AutenticacionApiTest.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:32:33.206Z","rol":"desarrollador","herramienta":"Read","entrada":{"file_path":"tests/integration/Api/ApiTestCase.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:32:33.792Z","rol":"desarrollador","herramienta":"Glob","entrada":{"path":"","pattern":"src/backend/app/**/*.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:32:34.302Z","rol":"desarrollador","herramienta":"Read","entrada":{"file_path":"src/frontend/src/layouts/MainLayout.vue"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:32:35.572Z","rol":"desarrollador","herramienta":"Grep","entrada":{"path":"src/frontend","pattern":"\\$q\\.dialog|Dialog"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:32:35.974Z","rol":"desarrollador","herramienta":"Read","entrada":{"file_path":"src/frontend/src/boot/api.js"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:32:38.317Z","rol":"desarrollador","herramienta":"Read","entrada":{"file_path":"src/backend/app/Models/User.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:32:38.793Z","rol":"desarrollador","herramienta":"Read","entrada":{"file_path":"src/backend/app/Services/EstadoUsuarioService.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:32:39.399Z","rol":"desarrollador","herramienta":"Read","entrada":{"file_path":"src/backend/app/Http/Controllers/Api/UsuarioController.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:32:40.164Z","rol":"desarrollador","herramienta":"Read","entrada":{"file_path":"src/frontend/src/pages/UsuariosPage.vue"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:32:41.392Z","rol":"desarrollador","herramienta":"Grep","entrada":{"path":"","pattern":"Log::|log_seguridad|->tokens\\(|api/logout|me/password|Cambiar contraseña"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:32:41.925Z","rol":"desarrollador","herramienta":"Bash","entrada":{"command":"git log --oneline -30"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:32:50.842Z","rol":"desarrollador","herramienta":"Grep","entrada":{"path":"docs/arquitectura/openapi.yaml","pattern":"^  /|sesion|HU-022"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:32:54.979Z","rol":"desarrollador","herramienta":"Write","entrada":{"file_path":"src/backend/app/Services/SesionUsuarioService.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:32:57.051Z","rol":"desarrollador","herramienta":"Edit","entrada":{"file_path":"src/backend/app/Http/Controllers/Api/AuthController.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:32:58.678Z","rol":"desarrollador","herramienta":"Edit","entrada":{"file_path":"src/backend/app/Http/Controllers/Api/AuthController.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:32:59.968Z","rol":"desarrollador","herramienta":"Edit","entrada":{"file_path":"src/backend/app/Http/Controllers/Api/AuthController.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:33:00.978Z","rol":"desarrollador","herramienta":"Edit","entrada":{"file_path":"src/backend/app/Http/Controllers/Api/AuthController.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:33:02.229Z","rol":"desarrollador","herramienta":"Edit","entrada":{"file_path":"src/backend/routes/api.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:33:04.058Z","rol":"desarrollador","herramienta":"Edit","entrada":{"file_path":"src/frontend/src/stores/auth.js"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:33:06.833Z","rol":"desarrollador","herramienta":"Edit","entrada":{"file_path":"src/frontend/src/pages/PerfilPage.vue"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:33:08.689Z","rol":"desarrollador","herramienta":"Edit","entrada":{"file_path":"src/frontend/src/pages/PerfilPage.vue"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:33:09.824Z","rol":"desarrollador","herramienta":"Edit","entrada":{"file_path":"src/frontend/src/pages/PerfilPage.vue"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:33:12.526Z","rol":"desarrollador","herramienta":"Edit","entrada":{"file_path":"src/frontend/src/pages/PerfilPage.vue"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:33:20.981Z","rol":"desarrollador","herramienta":"Edit","entrada":{"file_path":"features/step_definitions/seguridad.steps.js"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:33:30.383Z","rol":"desarrollador","herramienta":"Write","entrada":{"file_path":"tests/integration/Api/CerrarSesionesApiTest.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:33:32.113Z","rol":"desarrollador","herramienta":"Bash","entrada":{"command":"cd src/backend && php artisan test"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:33:48.680Z","rol":"desarrollador","herramienta":"Bash","entrada":{"command":"cd src/backend && vendor/bin/phpstan analyse --no-progress --memory-limit=1G"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:33:49.184Z","rol":"desarrollador","herramienta":"Bash","entrada":{"command":"cd src/frontend && npx eslint src/pages/PerfilPage.vue src/stores/auth.js"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:33:51.007Z","rol":"desarrollador","herramienta":"Bash","entrada":{"command":"vendor/bin/phpstan analyse --no-progress --memory-limit=1G"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:34:28.370Z","rol":"desarrollador","herramienta":"Bash","entrada":{"command":"cd D:/PROY_AGENTES_3/src/frontend && npx eslint src/pages/PerfilPage.vue src/stores/auth.js"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:34:35.177Z","rol":"desarrollador","herramienta":"Bash","entrada":{"command":"cd D:/PROY_AGENTES_3 && npx cucumber-js --tags \"@HU-022 or @HU-012\""},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:37:45.317Z","rol":"desarrollador","herramienta":"Bash","entrada":{"command":"git status --short"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:37:51.292Z","rol":"desarrollador","herramienta":"Grep","entrada":{"path":"src/backend","pattern":"statefulApi|EnsureFrontend|'guard'"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:37:53.963Z","rol":"desarrollador","herramienta":"Edit","entrada":{"file_path":"src/backend/app/Services/SesionUsuarioService.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:37:55.051Z","rol":"desarrollador","herramienta":"Edit","entrada":{"file_path":"src/backend/app/Services/SesionUsuarioService.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:37:58.071Z","rol":"desarrollador","herramienta":"Grep","entrada":{"path":"src/backend/config","pattern":"statefulApi|EnsureFrontend|'guard'"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:37:58.589Z","rol":"desarrollador","herramienta":"Read","entrada":{"file_path":"src/backend/bootstrap/app.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:37:59.317Z","rol":"desarrollador","herramienta":"Bash","entrada":{"command":"cd D:/PROY_AGENTES_3/src/backend && vendor/bin/phpstan analyse --no-progress --memory-limit=1G"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:38:08.674Z","rol":"desarrollador","herramienta":"Bash","entrada":{"command":"cd D:/PROY_AGENTES_3/src/backend && php artisan test --compact"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:38:24.353Z","rol":"desarrollador","herramienta":"Bash","entrada":{"command":"cd D:/PROY_AGENTES_3 && npx cucumber-js --tags \"@HU-022 or @HU-012\""},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:40:45.229Z","rol":"desarrollador","herramienta":"StructuredOutput","entrada":{},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:44:44.691Z","rol":"pruebas","herramienta":"Bash","entrada":{"command":"git status --short && git diff main --stat && cat reports/agentes/HU-022/diff.patch && ls reports/agentes/HU-022 && cat features/seguridad/HU-022-cerrar-otras-sesiones.feature"},"decision":"BLOQUEADO","motivo":"comando no permitido: \"git status --short && git diff main --stat && cat reports/agentes/HU-022/diff.patch && ls reports/agentes/HU-022 && cat \"."}
+{"fecha":"2026-12-16T14:44:46.168Z","rol":"pruebas","herramienta":"Read","entrada":{"file_path":"reports/agentes/HU-022/diff.patch"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:44:46.683Z","rol":"pruebas","herramienta":"Read","entrada":{"file_path":"features/seguridad/HU-022-cerrar-otras-sesiones.feature"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:44:47.023Z","rol":"pruebas","herramienta":"Glob","entrada":{"path":"","pattern":"src/backend/tests/**/*.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:44:47.272Z","rol":"pruebas","herramienta":"Glob","entrada":{"path":"","pattern":"reports/agentes/HU-022/*"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:44:49.363Z","rol":"pruebas","herramienta":"Glob","entrada":{"path":"","pattern":"tests/{unit,integration}/**/*.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:44:49.690Z","rol":"pruebas","herramienta":"Read","entrada":{"file_path":"src/backend/routes/api.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:44:50.373Z","rol":"pruebas","herramienta":"Grep","entrada":{"path":"","pattern":"currentAccessToken|tokens\\(\\)|actingAs|Sanctum::|/me/password"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:44:53.220Z","rol":"pruebas","herramienta":"Read","entrada":{"file_path":"tests/integration/Api/ApiTestCase.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:44:53.613Z","rol":"pruebas","herramienta":"Read","entrada":{"file_path":"src/backend/app/Http/Controllers/Api/AuthController.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:44:54.043Z","rol":"pruebas","herramienta":"Read","entrada":{"file_path":"src/backend/app/Http/Middleware/EnsureUsuarioActivo.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:44:54.603Z","rol":"pruebas","herramienta":"Grep","entrada":{"path":"src/backend/bootstrap","pattern":"statefulApi|EnsureFrontendRequestsAreStateful"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:44:54.874Z","rol":"pruebas","herramienta":"Read","entrada":{"file_path":"reports/agentes/HU-022/quality-gate.txt"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:44:59.385Z","rol":"pruebas","herramienta":"Read","entrada":{"file_path":"src/backend/app/Http/Controllers/Api/UsuarioController.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:44:59.956Z","rol":"pruebas","herramienta":"Grep","entrada":{"path":"src/backend/app/Http/Requests/UsuarioRequest.php","pattern":"password"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:45:10.380Z","rol":"pruebas","herramienta":"Write","entrada":{"file_path":"tests/integration/Api/CerrarSesionesBordesApiTest.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:45:10.841Z","rol":"pruebas","herramienta":"Bash","entrada":{"command":"cd src/backend && php artisan test"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:45:31.400Z","rol":"pruebas","herramienta":"Bash","entrada":{"command":"cd /d/PROY_AGENTES_3 && npx cucumber-js --tags \"@HU-022\""},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:46:16.739Z","rol":"pruebas","herramienta":"StructuredOutput","entrada":{},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:51:45.646Z","rol":"seguridad","herramienta":"Read","entrada":{"file_path":"reports/agentes/HU-022/diff.patch"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:51:46.146Z","rol":"seguridad","herramienta":"Glob","entrada":{"path":"","pattern":"reports/agentes/HU-022/**/*"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:51:46.616Z","rol":"seguridad","herramienta":"Read","entrada":{"file_path":"docs/seguridad/modelo-amenazas.md"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:51:47.091Z","rol":"seguridad","herramienta":"Read","entrada":{"file_path":"docs/seguridad/asvs.md"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:51:47.513Z","rol":"seguridad","herramienta":"Read","entrada":{"file_path":"docs/seguridad/owasp-top10.md"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:51:49.356Z","rol":"seguridad","herramienta":"Read","entrada":{"file_path":"src/backend/app/Http/Controllers/Api/AuthController.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:51:49.755Z","rol":"seguridad","herramienta":"Read","entrada":{"file_path":"src/backend/routes/api.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:51:50.327Z","rol":"seguridad","herramienta":"Read","entrada":{"file_path":"src/frontend/src/stores/auth.js"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:51:51.802Z","rol":"seguridad","herramienta":"Grep","entrada":{"path":"src/backend","pattern":"statefulApi|EnsureFrontendRequestsAreStateful|'guard'|'expiration'|'stateful'|EventoSeguridad|throttle|RateLimiter"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:51:53.215Z","rol":"seguridad","herramienta":"Grep","entrada":{"path":"reports/agentes/HU-022/semgrep.json","pattern":"\"results\": ?\\[.{0,600}|\"errors\": ?\\[.{0,500}|\"check_id\": ?\"[^\"]*\""},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:51:53.663Z","rol":"seguridad","herramienta":"Read","entrada":{"file_path":"reports/agentes/HU-022/quality-gate.txt"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:51:54.144Z","rol":"seguridad","herramienta":"Read","entrada":{"file_path":"reports/agentes/HU-022/composer-audit.json"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:51:54.681Z","rol":"seguridad","herramienta":"Read","entrada":{"file_path":"reports/agentes/HU-022/npm-audit-frontend.json"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:51:55.267Z","rol":"seguridad","herramienta":"Read","entrada":{"file_path":"reports/agentes/HU-022/npm-audit-raiz.json"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:51:55.737Z","rol":"seguridad","herramienta":"Read","entrada":{"file_path":"reports/agentes/HU-022/phpstan.json"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:51:56.928Z","rol":"seguridad","herramienta":"Grep","entrada":{"path":"reports/agentes/HU-022/eslint.json","pattern":"\"ruleId\":\"[^\"]*\"|\"(errorCount|warningCount)\":[1-9]\\d*"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:52:01.530Z","rol":"seguridad","herramienta":"Grep","entrada":{"path":"src/backend","pattern":"statefulApi|EnsureFrontendRequestsAreStateful|'guard'|'expiration'|'stateful'|eventos_seguridad|EventoSeguridad|throttle|RateLimiter|tokens\\(\\)|no-store"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:52:02.015Z","rol":"seguridad","herramienta":"Read","entrada":{"file_path":"src/backend/bootstrap/app.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:52:02.470Z","rol":"seguridad","herramienta":"Read","entrada":{"file_path":"src/backend/config/sanctum.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:52:04.054Z","rol":"seguridad","herramienta":"Grep","entrada":{"path":"reports/agentes/HU-022/semgrep.json","pattern":"\"check_id\": ?\"[^\"]*\"|\"results\": ?\\[\\]|\"errors\": ?\\[\\]|\"severity\": ?\"[^\"]*\"|\"path\": ?\"[^\"]*\""},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:52:05.225Z","rol":"seguridad","herramienta":"Grep","entrada":{"path":"reports/agentes/HU-022/eslint.json","pattern":"\"filePath\":\"[^\"]*\",\"messages\":\\[\\{\"ruleId\":\"[^\"]*\".{0,120}"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:52:06.132Z","rol":"seguridad","herramienta":"Grep","entrada":{"path":"","pattern":"HU-020|HU-021"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:52:06.871Z","rol":"seguridad","herramienta":"Glob","entrada":{"path":"","pattern":"src/backend/app/Services/*.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:52:06.965Z","rol":"seguridad","herramienta":"Glob","entrada":{"path":"","pattern":"src/frontend/src/boot/*.js"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:52:10.161Z","rol":"seguridad","herramienta":"Read","entrada":{"file_path":"src/backend/app/Http/Controllers/Api/UsuarioController.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:52:10.626Z","rol":"seguridad","herramienta":"Read","entrada":{"file_path":"src/frontend/src/boot/api.js"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:52:11.144Z","rol":"seguridad","herramienta":"Read","entrada":{"file_path":"docs/seguridad/hallazgos.md"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:52:12.076Z","rol":"seguridad","herramienta":"Grep","entrada":{"path":"src/backend/app/Http/Middleware/EnsureUsuarioActivo.php","pattern":"."},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:52:13.012Z","rol":"seguridad","herramienta":"Grep","entrada":{"path":"src/backend/app/Http/Requests/UsuarioRequest.php","pattern":"."},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:52:13.704Z","rol":"seguridad","herramienta":"Grep","entrada":{"path":"docs/trazabilidad.md","pattern":"HU-020|HU-021"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:52:14.578Z","rol":"seguridad","herramienta":"Grep","entrada":{"path":"docs/bitacora-ia.md","pattern":"HU-020|HU-021|integr"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:52:15.408Z","rol":"seguridad","herramienta":"Grep","entrada":{"path":"src/backend/app/Models/User.php","pattern":"password|fillable|hidden|casts"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:52:24.396Z","rol":"seguridad","herramienta":"Grep","entrada":{"path":"src/frontend/src","pattern":"\\[[a-zA-Z.]+\\]"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:52:25.071Z","rol":"seguridad","herramienta":"Read","entrada":{"file_path":"features/seguridad/HU-022-cerrar-otras-sesiones.feature"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:52:26.199Z","rol":"seguridad","herramienta":"Grep","entrada":{"path":"reports/agentes/HU-022/cucumber.txt","pattern":"Escenario|Scenario|scenarios|steps|failed"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:52:27.737Z","rol":"seguridad","herramienta":"Grep","entrada":{"path":"reports/agentes/HU-022/junit.xml","pattern":"testcase name=\"[^\"]*\" [^>]*CerrarSesiones[^>]*>|<testsuites?[^>]*name=\"(Tests.Integration.Api.CerrarSesiones[^\"]*|)\"[^>]*>"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:52:54.075Z","rol":"seguridad","herramienta":"StructuredOutput","entrada":{},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:52:56.487Z","rol":"calidad","herramienta":"Read","entrada":{"file_path":"reports/agentes/HU-022/quality-gate.json"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:52:56.773Z","rol":"calidad","herramienta":"Read","entrada":{"file_path":"reports/agentes/HU-022/diff.patch"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:52:57.099Z","rol":"calidad","herramienta":"Read","entrada":{"file_path":"docs/calidad/umbrales.json"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:52:57.437Z","rol":"calidad","herramienta":"Read","entrada":{"file_path":"docs/calidad/modelo-calidad.md"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:52:59.648Z","rol":"calidad","herramienta":"Read","entrada":{"file_path":"features/seguridad/HU-022-cerrar-otras-sesiones.feature"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:53:00.491Z","rol":"calidad","herramienta":"Grep","entrada":{"path":"reports/agentes/HU-022/cucumber.json","pattern":"HU-022|BDD-022|\"status\"\\s*:\\s*\"(failed|skipped|undefined|pending|ambiguous)\""},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:53:01.269Z","rol":"calidad","herramienta":"Grep","entrada":{"path":"reports/agentes/HU-022/jscpd/jscpd-report.json","pattern":"CerrarSesiones|abrirSesion"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:53:01.760Z","rol":"calidad","herramienta":"Grep","entrada":{"path":"docs","pattern":"/logout|/me/password"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:53:02.787Z","rol":"calidad","herramienta":"Grep","entrada":{"path":"","pattern":"function (con|abrirSesion|cambiarContrasena)\\b|forgetGuards|tokens\\(\\)|cerrarSesiones|'password' =>"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:53:06.860Z","rol":"calidad","herramienta":"Read","entrada":{"file_path":"docs/arquitectura/openapi.yaml"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:53:07.366Z","rol":"calidad","herramienta":"Read","entrada":{"file_path":"src/backend/app/Http/Controllers/Api/UsuarioController.php"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T14:53:18.874Z","rol":"calidad","herramienta":"StructuredOutput","entrada":{},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T18:49:08.621Z","rol":"documentacion","herramienta":"Read","entrada":{"file_path":"evidencia/HU-022/README.md"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T18:49:08.933Z","rol":"documentacion","herramienta":"Read","entrada":{"file_path":"reports/agentes/HU-022/diff.patch"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T18:49:09.216Z","rol":"documentacion","herramienta":"Read","entrada":{"file_path":"docs/trazabilidad.md"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T18:49:09.490Z","rol":"documentacion","herramienta":"Glob","entrada":{"path":"","pattern":"docs/arquitectura/**"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T18:49:11.151Z","rol":"documentacion","herramienta":"Glob","entrada":{"path":"","pattern":"evidencia/HU-022/**"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T18:49:12.441Z","rol":"documentacion","herramienta":"Read","entrada":{"file_path":"docs/arquitectura/openapi.yaml"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T18:49:12.780Z","rol":"documentacion","herramienta":"Read","entrada":{"file_path":"evidencia/HU-022/03-iter1-seguridad.resultado.json"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T18:49:13.161Z","rol":"documentacion","herramienta":"Read","entrada":{"file_path":"evidencia/HU-022/04-iter1-calidad.resultado.json"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T18:49:13.562Z","rol":"documentacion","herramienta":"Read","entrada":{"file_path":"docs/arquitectura/adr/ADR-003-sanctum-token-bearer.md"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T18:49:14.228Z","rol":"documentacion","herramienta":"Grep","entrada":{"path":"docs/arquitectura","pattern":"HU-02[0-2]|logout|me/password"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T18:49:14.754Z","rol":"documentacion","herramienta":"Grep","entrada":{"path":"README.md","pattern":"sesi[oó]n|HU-022|/logout|contraseña"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T18:49:22.384Z","rol":"documentacion","herramienta":"Edit","entrada":{"file_path":"docs/trazabilidad.md"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T18:49:23.639Z","rol":"documentacion","herramienta":"Edit","entrada":{"file_path":"docs/arquitectura/openapi.yaml"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T18:49:25.672Z","rol":"documentacion","herramienta":"Edit","entrada":{"file_path":"docs/arquitectura/openapi.yaml"},"decision":"PERMITIDO","motivo":""}
+{"fecha":"2026-12-16T18:49:31.166Z","rol":"documentacion","herramienta":"StructuredOutput","entrada":{},"decision":"PERMITIDO","motivo":""}
