@@ -18,7 +18,7 @@
 //   node agents/orquestador/orquestar.mjs --hu HU-021 --decision rechazar --justificacion "..."
 // Opciones: --max-iteraciones 3, --solo-mediciones (repite las mediciones), --modelo-revisores sonnet
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync, readdirSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync, readdirSync, rmSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { homedir } from 'node:os'
@@ -223,6 +223,8 @@ function validarSalida (rol, salida) {
 function medir () {
   log('▶ Mediciones con herramientas (PHPUnit, Cucumber, PHPStan, ESLint, Semgrep, SCA, jscpd)')
   const r = (f) => join(REP, f)
+  // Se borran los reportes anteriores: si una herramienta no corre, la métrica queda SIN DATOS y no con un valor viejo.
+  for (const f of readdirSync(REP)) rmSync(join(REP, f), { recursive: true, force: true })
 
   // Solo los cambios de la rama respecto de main (si se integró main en la rama, no aparecen sus cambios).
   writeFileSync(r('diff.patch'), git('diff', 'main...HEAD', '--', '.', ':(exclude)evidencia', ':(exclude)reports').salida)
@@ -242,7 +244,7 @@ function medir () {
   writeFileSync(r('npm-audit-raiz.json'), ejecutar('npm', ['audit', '--json'], { cwd: RAIZ, shell: true }).stdout.replace(/^[^{]*/, ''))
   ejecutar('npx', ['--yes', 'jscpd@4', 'src/backend/app', 'src/backend/routes', 'src/frontend/src', '--min-tokens', '70', '--reporters', 'json', '--output', r('jscpd').replace(/\\/g, '/'), '--silent'], { shell: true })
   const semgrep = ejecutar('semgrep', ['scan', '--config', 'p/owasp-top-ten', '--config', 'p/php', '--config', 'p/javascript', '--config', 'p/secrets', '--metrics=off', '--json', '-o', r('semgrep.json'), '-q', 'src/backend/app', 'src/backend/routes', 'src/backend/config', 'src/frontend/src'], { env: { PYTHONUTF8: '1' } })
-  if (semgrep.codigo !== 0 && !existsSync(r('semgrep.json'))) log('   (Semgrep no disponible en este equipo: lo ejecuta el pipeline)')
+  if (!existsSync(r('semgrep.json'))) log('   (Semgrep no disponible en este equipo: lo ejecuta el pipeline)')
 
   const gate = ejecutar('node', [join(RAIZ, 'tools', 'quality-gate.mjs'), '--reportes', REP, '--permitir-sin-datos', '--solo', 'AF-01,AF-02,MA-01,MA-02,MA-03,SE-01,SE-02'])
   writeFileSync(r('quality-gate.txt'), gate.salida)
