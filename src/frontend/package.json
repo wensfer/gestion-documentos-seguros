@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@quasar/extras": "^2.0.2",
-    "@quasar/quasar-ui-qcalendar": "^5.2.0",
+    "@quasar/quasar-ui-qcalendar": "^5.4.0",
     "echarts": "^6.1.0",
     "pinia": "^4.0.2",
     "quasar": "^2.23.2",
