@@ -1,0 +1,626 @@
+openapi: 3.0.3
+info:
+  title: API de gestión y seguimiento de documentos de aseguradoras
+  version: 1.2.0
+  description: |
+    API REST interna (PRD 2.1, 5.3) consumida por la SPA Vue/Quasar. JSON, prefijo `/api`.
+    Autenticación con token Bearer de Laravel Sanctum (expira a las 8 h). Los permisos siguen la
+    matriz RBAC del PRD (ADM administrador, SEG seguimiento, SUPER supervisor) y se validan en el
+    servidor aunque la interfaz oculte opciones (RNF-02). Los permisos por documento (un SEG solo
+    ve y opera los documentos que tiene asignados) los aplica `DocumentoPolicy`.
+
+    Errores: 401 sin token o token vencido; 403 sin permiso (`{"message","codigo"}`); 404 recurso
+    inexistente; 422 validación (`{"message","errors"}`) o regla de negocio (`{"message","codigo"}`);
+    429 bloqueo por intentos de login.
+servers:
+  - url: /api
+    description: Mismo origen (nginx en Docker hace de proxy a la API)
+  - url: http://localhost:8000/api
+    description: Desarrollo local (php artisan serve)
+security:
+  - bearerAuth: []
+tags:
+  - name: Autenticación
+  - name: Catálogos
+  - name: Usuarios
+  - name: Clientes
+  - name: Tipos de documento
+  - name: Documentos
+  - name: Copias digitales
+  - name: Alertas
+  - name: Reportes
+  - name: Salud
+
+paths:
+  /login:
+    post:
+      tags: [Autenticación]
+      summary: Iniciar sesión (HU-012)
+      description: Tras 5 intentos fallidos con el mismo correo, se bloquea 15 minutos. El mensaje de error es el mismo para correo inexistente, contraseña incorrecta o usuario inactivo.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password }
+      responses:
+        '200':
+          description: Sesión iniciada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string, description: 'Token Bearer (formato id|secreto)' }
+                  usuario: { $ref: '#/components/schemas/Usuario' }
+        '422': { $ref: '#/components/responses/Validacion' }
+        '429':
+          description: Bloqueo temporal por intentos fallidos
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ErrorNegocio'
+                example: { message: 'Demasiados intentos fallidos. Intente de nuevo en 15 minutos.', codigo: BLOQUEO_TEMPORAL }
+  /me:
+    get:
+      tags: [Autenticación]
+      summary: Usuario autenticado
+      responses:
+        '200':
+          description: Datos del usuario de la sesión
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Usuario' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+  /me/password:
+    put:
+      tags: [Autenticación]
+      summary: Cambiar la contraseña propia
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password_actual, password, password_confirmation]
+              properties:
+                password_actual: { type: string, format: password }
+                password: { type: string, format: password, minLength: 8, description: 'Al menos 8 caracteres con letras y números' }
+                password_confirmation: { type: string, format: password }
+      responses:
+        '200': { $ref: '#/components/responses/Mensaje' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/Validacion' }
+  /logout:
+    post:
+      tags: [Autenticación]
+      summary: Cerrar sesión (revoca el token actual)
+      responses:
+        '200': { $ref: '#/components/responses/Mensaje' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /catalogos:
+    get:
+      tags: [Catálogos]
+      summary: Listas para formularios (tipos activos, clientes activos, responsables, estados)
+      responses:
+        '200': { description: Catálogos, content: { application/json: { schema: { type: object } } } }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+  /resumen:
+    get:
+      tags: [Catálogos]
+      summary: Conteo de documentos por estado para el inicio (según lo que el usuario puede ver)
+      responses:
+        '200': { description: Totales por estado, content: { application/json: { schema: { type: object } } } }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /usuarios:
+    get:
+      tags: [Usuarios]
+      summary: Listar usuarios (ADM)
+      parameters:
+        - { name: buscar, in: query, schema: { type: string } }
+        - { name: rol, in: query, schema: { $ref: '#/components/schemas/Rol' } }
+        - { name: estado, in: query, schema: { $ref: '#/components/schemas/EstadoRegistro' } }
+      responses:
+        '200': { description: Lista paginada, content: { application/json: { schema: { $ref: '#/components/schemas/PaginaUsuarios' } } } }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+    post:
+      tags: [Usuarios]
+      summary: Registrar usuario (ADM, HU-001)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/UsuarioEntrada' } } } }
+      responses:
+        '201': { description: Creado, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/Usuario' } } } } } }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '422': { $ref: '#/components/responses/Validacion' }
+  /usuarios/{usuario}:
+    parameters: [{ $ref: '#/components/parameters/IdUsuario' }]
+    get:
+      tags: [Usuarios]
+      summary: Ver usuario (ADM)
+      responses:
+        '200': { description: Usuario, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/Usuario' } } } } } }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    put:
+      tags: [Usuarios]
+      summary: Modificar usuario (ADM); la contraseña es opcional
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/UsuarioEntrada' } } } }
+      responses:
+        '200': { description: Actualizado, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/Usuario' } } } } } }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '422': { $ref: '#/components/responses/Validacion' }
+  /usuarios/{usuario}/activar:
+    parameters: [{ $ref: '#/components/parameters/IdUsuario' }]
+    patch:
+      tags: [Usuarios]
+      summary: Activar usuario (ADM)
+      responses:
+        '200': { description: Activado }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+  /usuarios/{usuario}/desactivar:
+    parameters: [{ $ref: '#/components/parameters/IdUsuario' }]
+    patch:
+      tags: [Usuarios]
+      summary: Desactivar usuario (ADM); revoca sus tokens. Rechazado si tiene documentos asignados
+      responses:
+        '200': { description: Desactivado }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '422': { $ref: '#/components/responses/ReglaNegocio' }
+
+  /clientes:
+    get:
+      tags: [Clientes]
+      summary: Listar clientes (ADM)
+      parameters:
+        - { name: buscar, in: query, schema: { type: string } }
+        - { name: estado, in: query, schema: { $ref: '#/components/schemas/EstadoRegistro' } }
+      responses:
+        '200': { description: Lista paginada }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+    post:
+      tags: [Clientes]
+      summary: Registrar cliente (ADM)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ClienteEntrada' } } } }
+      responses:
+        '201': { description: Creado, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/Cliente' } } } } } }
+        '422': { $ref: '#/components/responses/Validacion' }
+  /clientes/{cliente}:
+    parameters: [{ $ref: '#/components/parameters/IdCliente' }]
+    get:
+      tags: [Clientes]
+      summary: Ver cliente (ADM)
+      responses:
+        '200': { description: Cliente, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/Cliente' } } } } } }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    put:
+      tags: [Clientes]
+      summary: Modificar cliente (ADM)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ClienteEntrada' } } } }
+      responses:
+        '200': { description: Actualizado }
+        '422': { $ref: '#/components/responses/Validacion' }
+  /clientes/{cliente}/activar:
+    parameters: [{ $ref: '#/components/parameters/IdCliente' }]
+    patch: { tags: [Clientes], summary: Activar cliente (ADM), responses: { '200': { description: Activado } } }
+  /clientes/{cliente}/desactivar:
+    parameters: [{ $ref: '#/components/parameters/IdCliente' }]
+    patch:
+      tags: [Clientes]
+      summary: Desactivar cliente (ADM)
+      responses:
+        '200': { description: Desactivado }
+        '422': { $ref: '#/components/responses/ReglaNegocio' }
+
+  /tipos-documento:
+    get:
+      tags: [Tipos de documento]
+      summary: Listar tipos de documento (ADM)
+      responses: { '200': { description: Lista } , '403': { $ref: '#/components/responses/SinPermiso' } }
+    post:
+      tags: [Tipos de documento]
+      summary: Crear tipo (ADM)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/TipoDocumentoEntrada' } } } }
+      responses: { '201': { description: Creado }, '422': { $ref: '#/components/responses/Validacion' } }
+  /tipos-documento/{tipo}:
+    parameters: [{ $ref: '#/components/parameters/IdTipo' }]
+    put:
+      tags: [Tipos de documento]
+      summary: Modificar tipo (ADM)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/TipoDocumentoEntrada' } } } }
+      responses: { '200': { description: Actualizado }, '422': { $ref: '#/components/responses/Validacion' } }
+  /tipos-documento/{tipo}/activar:
+    parameters: [{ $ref: '#/components/parameters/IdTipo' }]
+    patch: { tags: [Tipos de documento], summary: Activar tipo (ADM), responses: { '200': { description: Activado } } }
+  /tipos-documento/{tipo}/desactivar:
+    parameters: [{ $ref: '#/components/parameters/IdTipo' }]
+    patch: { tags: [Tipos de documento], summary: Desactivar tipo (ADM), responses: { '200': { description: Desactivado } } }
+
+  /documentos:
+    get:
+      tags: [Documentos]
+      summary: Consultar documentos con filtros (HU-005, HU-006). Un SEG solo recibe los suyos
+      parameters:
+        - { name: buscar, in: query, schema: { type: string, maxLength: 100 }, description: 'Código, nombre, póliza, cliente o CI/NIT' }
+        - { name: estado, in: query, schema: { $ref: '#/components/schemas/EstadoDocumento' } }
+        - { name: tipo_documento_id, in: query, schema: { type: integer } }
+        - { name: cliente_id, in: query, schema: { type: integer } }
+        - { name: responsable_id, in: query, schema: { type: integer } }
+        - { name: desde, in: query, schema: { type: string, format: date }, description: 'Vencimiento desde' }
+        - { name: hasta, in: query, schema: { type: string, format: date }, description: 'Vencimiento hasta (≥ desde)' }
+        - { name: por_pagina, in: query, schema: { type: integer, minimum: 1, maximum: 200 } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200': { description: Lista paginada, content: { application/json: { schema: { $ref: '#/components/schemas/PaginaDocumentos' } } } }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/Validacion' }
+    post:
+      tags: [Documentos]
+      summary: Registrar documento (ADM, SEG; HU-002). El estado lo calcula el sistema
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/DocumentoEntrada' } } } }
+      responses:
+        '201': { description: Registrado, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/Documento' } } } } } }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '422': { $ref: '#/components/responses/Validacion' }
+  /documentos/{documento}:
+    parameters: [{ $ref: '#/components/parameters/IdDocumento' }]
+    get:
+      tags: [Documentos]
+      summary: Ver detalle (HU-005)
+      responses:
+        '200': { description: Documento, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/Documento' } } } } } }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    put:
+      tags: [Documentos]
+      summary: Modificar documento (HU-003); registra el cambio en el historial
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/DocumentoEntrada' } } } }
+      responses:
+        '200': { description: Actualizado }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '422': { $ref: '#/components/responses/Validacion' }
+  /documentos/{documento}/historial:
+    parameters: [{ $ref: '#/components/parameters/IdDocumento' }]
+    get:
+      tags: [Documentos]
+      summary: Historial de cambios (HU-010)
+      responses:
+        '200': { description: Eventos, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Historial' } } } } } } }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+  /documentos/{documento}/renovaciones:
+    parameters: [{ $ref: '#/components/parameters/IdDocumento' }]
+    get:
+      tags: [Documentos]
+      summary: Renovaciones del documento (HU-009)
+      responses: { '200': { description: Renovaciones }, '403': { $ref: '#/components/responses/SinPermiso' } }
+    post:
+      tags: [Documentos]
+      summary: Renovar (HU-009); invalida las alertas del ciclo anterior
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fecha_vigencia, fecha_vencimiento]
+              properties:
+                fecha_vigencia: { type: string, format: date }
+                fecha_vencimiento: { type: string, format: date, description: 'Posterior a fecha_vigencia' }
+                observaciones: { type: string, nullable: true }
+      responses:
+        '201': { description: Renovado }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '422': { $ref: '#/components/responses/Validacion' }
+  /documentos/{documento}/responsable:
+    parameters: [{ $ref: '#/components/parameters/IdDocumento' }]
+    patch:
+      tags: [Documentos]
+      summary: Reasignar responsable (ADM; HU-013)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [responsable_id]
+              properties:
+                responsable_id: { type: integer }
+                motivo: { type: string, maxLength: 255, nullable: true }
+      responses:
+        '200': { description: Reasignado }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '422': { $ref: '#/components/responses/ReglaNegocio' }
+  /documentos/reasignacion-masiva:
+    post:
+      tags: [Documentos]
+      summary: Reasignar todos los documentos de un responsable a otro (ADM; HU-013)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [origen_id, responsable_id]
+              properties:
+                origen_id: { type: integer }
+                responsable_id: { type: integer }
+                motivo: { type: string, maxLength: 255, nullable: true }
+      responses:
+        '200':
+          description: Reasignados
+          content: { application/json: { schema: { type: object, properties: { message: { type: string }, reasignados: { type: integer } } } } }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+
+  /documentos/{documento}/archivos:
+    parameters: [{ $ref: '#/components/parameters/IdDocumento' }]
+    get:
+      tags: [Copias digitales]
+      summary: Listar copias digitales (HU-017)
+      responses:
+        '200': { description: Copias, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/ArchivoDocumento' } } } } } } }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+    post:
+      tags: [Copias digitales]
+      summary: Subir copia digital (PDF, JPG o PNG; máx. 10 MB). Se guarda con nombre UUID y hash SHA-256
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [archivo]
+              properties:
+                archivo: { type: string, format: binary }
+                descripcion: { type: string, maxLength: 255 }
+      responses:
+        '201': { description: Guardada }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '422': { $ref: '#/components/responses/Validacion' }
+  /archivos/{archivo}/descarga:
+    parameters: [{ $ref: '#/components/parameters/IdArchivo' }]
+    get:
+      tags: [Copias digitales]
+      summary: Descargar copia (Content-Disposition attachment)
+      responses:
+        '200': { description: Archivo, content: { application/octet-stream: { schema: { type: string, format: binary } } } }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+  /archivos/{archivo}/vista:
+    parameters: [{ $ref: '#/components/parameters/IdArchivo' }]
+    get:
+      tags: [Copias digitales]
+      summary: Vista previa en línea (única respuesta que puede mostrarse en un iframe del frontend; HU-021 RN-03)
+      responses:
+        '200': { description: Archivo, content: { application/pdf: { schema: { type: string, format: binary } }, image/png: { schema: { type: string, format: binary } }, image/jpeg: { schema: { type: string, format: binary } } } }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+
+  /alertas:
+    get:
+      tags: [Alertas]
+      summary: Alertas de vencimiento (HU-007, HU-008). Un SEG solo ve las suyas
+      parameters:
+        - { name: solo_pendientes, in: query, schema: { type: boolean, default: true } }
+        - { name: umbral, in: query, schema: { type: integer, enum: [30, 15, 7] } }
+        - { name: documento_id, in: query, schema: { type: integer } }
+        - { name: responsable_id, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: Alertas, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Alerta' } } } } } } }
+
+  /reportes/{tipo}:
+    get:
+      tags: [Reportes]
+      summary: Reportes (ADM, SUPER; HU-014)
+      parameters:
+        - name: tipo
+          in: path
+          required: true
+          schema: { type: string, enum: [general, vigentes, proximos, vencidos, renovaciones, por_responsable, por_cliente] }
+        - { name: desde, in: query, schema: { type: string, format: date } }
+        - { name: hasta, in: query, schema: { type: string, format: date } }
+      responses:
+        '200': { description: 'Reporte {tipo, titulo, filas, totales}', content: { application/json: { schema: { type: object } } } }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
+  /up:
+    servers: [{ url: / }]
+    get:
+      tags: [Salud]
+      summary: Comprobación de salud (healthcheck de Docker y monitor)
+      security: []
+      responses:
+        '200': { description: La aplicación está arriba }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Token de Laravel Sanctum devuelto por POST /login. Expira a los 480 minutos.
+  parameters:
+    IdUsuario: { name: usuario, in: path, required: true, schema: { type: integer } }
+    IdCliente: { name: cliente, in: path, required: true, schema: { type: integer } }
+    IdTipo: { name: tipo, in: path, required: true, schema: { type: integer } }
+    IdDocumento: { name: documento, in: path, required: true, schema: { type: integer } }
+    IdArchivo: { name: archivo, in: path, required: true, schema: { type: integer } }
+  responses:
+    Mensaje:
+      description: Operación realizada
+      content: { application/json: { schema: { type: object, properties: { message: { type: string } } } } }
+    NoAutenticado:
+      description: Sin token, token inválido o vencido
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorNegocio' } } }
+    SinPermiso:
+      description: El rol o la asignación del documento no permiten la operación
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorNegocio' } } }
+    NoEncontrado:
+      description: Recurso inexistente
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorNegocio' } } }
+    Validacion:
+      description: Datos inválidos
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message: { type: string }
+              errors: { type: object, additionalProperties: { type: array, items: { type: string } } }
+    ReglaNegocio:
+      description: La operación viola una regla de negocio
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorNegocio' } } }
+  schemas:
+    ErrorNegocio:
+      type: object
+      properties:
+        message: { type: string }
+        codigo: { type: string }
+    Rol: { type: string, enum: [ADM, SEG, SUPER] }
+    EstadoRegistro: { type: string, enum: [ACTIVO, INACTIVO] }
+    EstadoDocumento: { type: string, enum: [VIGENTE, PROXIMO_A_VENCER, VENCIDO] }
+    Usuario:
+      type: object
+      properties:
+        id: { type: integer }
+        nombres: { type: string }
+        apellidos: { type: string }
+        nombre_completo: { type: string }
+        ci: { type: string }
+        email: { type: string, format: email }
+        rol: { $ref: '#/components/schemas/Rol' }
+        telefono: { type: string, nullable: true }
+        estado: { $ref: '#/components/schemas/EstadoRegistro' }
+        documentos_asignados: { type: integer }
+        created_at: { type: string, format: date-time }
+    UsuarioEntrada:
+      type: object
+      required: [nombres, apellidos, ci, email, rol]
+      properties:
+        nombres: { type: string, maxLength: 100 }
+        apellidos: { type: string, maxLength: 100 }
+        ci: { type: string, maxLength: 20 }
+        email: { type: string, format: email, maxLength: 255 }
+        password: { type: string, format: password, minLength: 8, description: 'Obligatoria al crear; letras y números' }
+        rol: { $ref: '#/components/schemas/Rol' }
+        telefono: { type: string, maxLength: 20, nullable: true }
+    Cliente:
+      type: object
+      properties:
+        id: { type: integer }
+        tipo_cliente: { type: string, enum: [NATURAL, JURIDICO] }
+        nombre_razon_social: { type: string }
+        ci_nit: { type: string }
+        email: { type: string, nullable: true }
+        telefono: { type: string, nullable: true }
+        direccion: { type: string, nullable: true }
+        estado: { $ref: '#/components/schemas/EstadoRegistro' }
+        documentos_count: { type: integer }
+        created_at: { type: string, format: date-time }
+    ClienteEntrada:
+      type: object
+      required: [tipo_cliente, nombre_razon_social, ci_nit]
+      properties:
+        tipo_cliente: { type: string, enum: [NATURAL, JURIDICO] }
+        nombre_razon_social: { type: string, maxLength: 200 }
+        ci_nit: { type: string, maxLength: 20 }
+        email: { type: string, format: email, nullable: true }
+        telefono: { type: string, maxLength: 20, nullable: true }
+        direccion: { type: string, maxLength: 255, nullable: true }
+    TipoDocumentoEntrada:
+      type: object
+      required: [nombre, requiere_numero_poliza]
+      properties:
+        nombre: { type: string, maxLength: 100 }
+        requiere_numero_poliza: { type: boolean }
+    Documento:
+      type: object
+      properties:
+        id: { type: integer }
+        codigo: { type: string }
+        nombre: { type: string }
+        numero_poliza: { type: string, nullable: true }
+        fecha_vigencia: { type: string, format: date }
+        fecha_vencimiento: { type: string, format: date }
+        dias_restantes: { type: integer }
+        estado: { $ref: '#/components/schemas/EstadoDocumento' }
+        observaciones: { type: string, nullable: true }
+        tipo_documento: { type: object, properties: { id: { type: integer }, nombre: { type: string }, requiere_numero_poliza: { type: boolean } } }
+        cliente: { type: object, properties: { id: { type: integer }, nombre_razon_social: { type: string }, ci_nit: { type: string } } }
+        responsable: { type: object, properties: { id: { type: integer }, nombre_completo: { type: string } } }
+        registrado_por: { type: object, properties: { id: { type: integer }, nombre_completo: { type: string } } }
+        tipo_documento_id: { type: integer }
+        cliente_id: { type: integer }
+        responsable_id: { type: integer }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    DocumentoEntrada:
+      type: object
+      required: [codigo, nombre, tipo_documento_id, cliente_id, fecha_vigencia, fecha_vencimiento]
+      properties:
+        codigo: { type: string, maxLength: 50 }
+        nombre: { type: string, maxLength: 200 }
+        tipo_documento_id: { type: integer }
+        cliente_id: { type: integer }
+        numero_poliza: { type: string, maxLength: 50, nullable: true, description: 'Obligatorio si el tipo lo requiere' }
+        fecha_vigencia: { type: string, format: date }
+        fecha_vencimiento: { type: string, format: date, description: 'Posterior a fecha_vigencia' }
+        observaciones: { type: string, nullable: true }
+        responsable_id: { type: integer, nullable: true, description: 'Solo ADM; un SEG queda como responsable' }
+    Historial:
+      type: object
+      properties:
+        id: { type: integer }
+        evento: { type: string }
+        estado_anterior: { type: string, nullable: true }
+        estado_nuevo: { type: string, nullable: true }
+        usuario: { type: string, description: 'Nombre o "Sistema"' }
+        responsable_anterior: { type: string, nullable: true }
+        responsable_nuevo: { type: string, nullable: true }
+        detalle: { type: object, nullable: true }
+        created_at: { type: string, format: date-time }
+    ArchivoDocumento:
+      type: object
+      properties:
+        id: { type: integer }
+        documento_id: { type: integer }
+        nombre_original: { type: string }
+        tipo_mime: { type: string, enum: [application/pdf, image/jpeg, image/png] }
+        tamano_bytes: { type: integer }
+        hash_sha256: { type: string }
+        descripcion: { type: string, nullable: true }
+        usuario: { type: string }
+        created_at: { type: string, format: date-time }
+    Alerta:
+      type: object
+      properties:
+        id: { type: integer }
+        umbral: { type: integer, enum: [30, 15, 7] }
+        estado: { type: string, enum: [ACTIVA, INVALIDADA] }
+        pendiente: { type: boolean }
+        fecha_vencimiento_ciclo: { type: string, format: date }
+        destinatario: { type: string }
+        correo_enviado_at: { type: string, format: date-time, nullable: true }
+        documento: { type: object, properties: { id: { type: integer }, codigo: { type: string }, nombre: { type: string }, estado: { type: string }, fecha_vencimiento: { type: string, format: date }, dias_restantes: { type: integer }, cliente: { type: string } } }
+        created_at: { type: string, format: date-time }
+    Pagina:
+      type: object
+      properties:
+        links: { type: object }
+        meta: { type: object, properties: { current_page: { type: integer }, last_page: { type: integer }, per_page: { type: integer }, total: { type: integer } } }
+    PaginaDocumentos:
+      allOf:
+        - $ref: '#/components/schemas/Pagina'
+        - type: object
+          properties: { data: { type: array, items: { $ref: '#/components/schemas/Documento' } } }
+    PaginaUsuarios:
+      allOf:
+        - $ref: '#/components/schemas/Pagina'
+        - type: object
+          properties: { data: { type: array, items: { $ref: '#/components/schemas/Usuario' } } }

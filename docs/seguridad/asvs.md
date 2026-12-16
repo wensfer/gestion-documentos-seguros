@@ -13,7 +13,7 @@ Estado: **C** = Cumple · **NC** = No cumple · **NA** = No aplica. La evidencia
 | 2.1.2 | Se permiten contraseñas de 64 caracteres o más | C | Sin límite máximo menor a 64 en la regla; bcrypt usa 72 bytes |
 | 2.1.3 | No se trunca la contraseña | C | Sin `substr`/truncado; se valida completa |
 | 2.1.4 | Cualquier carácter Unicode imprimible | C | La regla no restringe caracteres |
-| 2.1.5 | El usuario puede cambiar su contraseña | C | `POST /api/perfil/contrasena`, `AuthController::cambiarContrasena` |
+| 2.1.5 | El usuario puede cambiar su contraseña | C | `PUT /api/me/password`, `AuthController::cambiarContrasena` |
 | 2.1.6 | El cambio exige la contraseña actual | C | `AuthController.php:87` `current_password:sanctum` |
 | 2.1.7 | Se rechazan contraseñas filtradas | NC | No se consulta una lista de contraseñas comprometidas (`->uncompromised()` requiere salida a Internet; pendiente, riesgo aceptado para red interna) |
 | 2.1.8 | Medidor de fortaleza | NC | No implementado (mejora de usabilidad pendiente) |
