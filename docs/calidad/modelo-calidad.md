@@ -4,10 +4,10 @@ Para cada característica del modelo de producto se define una **métrica**, la 
 
 ## Métricas por característica
 
-| Característica (subcaracterística) | ID | Métrica | Herramienta | Umbral | Resultado local (15/12/2026) | En el pipeline |
+| Característica (subcaracterística) | ID | Métrica | Herramienta | Umbral | Resultado local (16/12/2026) | En el pipeline |
 |---|---|---|---|---|---|---|
-| **Adecuación funcional** (completitud, corrección) | AF-01 | Escenarios BDD que pasan | Cucumber.js (`features/`) | 100 % | 100 % de los escenarios implementados (ver nota 1) | job `bdd` |
-| | AF-02 | Pruebas PHPUnit que pasan | PHPUnit (`tests/unit`, `tests/integration`) | 100 % | 123/123 (100 %) | job `pruebas-backend` |
+| **Adecuación funcional** (completitud, corrección) | AF-01 | Escenarios BDD que pasan | Cucumber.js (`features/`) | 100 % | 234/234 (100 %) | job `bdd` |
+| | AF-02 | Pruebas PHPUnit que pasan | PHPUnit (`tests/unit`, `tests/integration`) | 100 % | 167/167 (100 %) | job `pruebas-backend` |
 | **Fiabilidad** (madurez, tolerancia a fallos) | FI-01 | Cobertura de líneas de `app/` | PHPUnit + pcov (Clover) | ≥ 70 % | Se mide solo en CI (pcov no instalado en el equipo local) | job `pruebas-backend` |
 | | FI-02 | Pruebas E2E de flujos críticos que pasan | Playwright (`tests/e2e`) | 100 % | 11/11 (Chrome) | job `docker-dast` |
 | **Eficiencia de desempeño** (comportamiento temporal) | EF-01 | p95 de `GET /api/documentos` con 20 usuarios virtuales | k6 (`tests/performance`) | < 500 ms | Se mide en CI (k6 no instalado localmente) | job `docker-dast` |
@@ -15,8 +15,8 @@ Para cada característica del modelo de producto se define una **métrica**, la 
 | **Capacidad de interacción / usabilidad** (accesibilidad) | US-01 | Violaciones WCAG 2.1 AA graves o críticas | axe-core (Playwright) | 0 | 0 en 10 páginas (tras el hallazgo QA-01) | job `docker-dast` |
 | | US-02 | Puntaje de accesibilidad | Lighthouse (`/login`) | ≥ 90 | 100 | job `docker-dast` |
 | **Seguridad** (confidencialidad, integridad, autenticidad, responsabilidad) | SE-01 | Hallazgos SAST de severidad ERROR | Semgrep (`p/owasp-top-ten`, `p/php`, `p/javascript`, `p/secrets`) | 0 | 0 | job `sast-calidad` |
-| | SE-02 | Dependencias con vulnerabilidad alta/crítica | composer audit, npm audit, Trivy | 0 | 0 (antes del hallazgo SEC-01: 55 + 13) | job `sca-secretos` |
-| | SE-03 | Secretos en el repositorio y su historial | Gitleaks (`fetch-depth: 0`) | 0 | 0 (búsqueda de patrones en el historial) | job `sca-secretos` |
+| | SE-02 | Dependencias con vulnerabilidad alta/crítica | composer audit, npm audit, Trivy | 0 | 0 (SEC-01: 55 + 13 antes de corregir; SEC-03: 7 altas antes de actualizar Symfony) | job `sca-secretos` |
+| | SE-03 | Secretos en el repositorio y su historial | Gitleaks (`fetch-depth: 0`) | 0 | 0 (Gitleaks 8.21.2, historial completo; una excepción por un texto ficticio de prueba en `.gitleaks.toml`) | job `sca-secretos` |
 | | SE-04 | Alertas DAST de riesgo alto | OWASP ZAP baseline | 0 | Se mide en CI (necesita la aplicación en Docker) | job `docker-dast` |
 | **Mantenibilidad** (modularidad, analizabilidad, modificabilidad) | MA-01 | Duplicación de código | jscpd | < 3 % | 1,52 % | job `sast-calidad` |
 | | MA-02 | Avisos nuevos de PHPStan nivel 5 (fuera de la línea base) | PHPStan/Larastan | 0 | 0 (línea base de 126 avisos heredados) | job `sast-calidad` |
@@ -26,7 +26,7 @@ Para cada característica del modelo de producto se define una **métrica**, la 
 | **Flexibilidad / portabilidad** (adaptabilidad, instalabilidad) | — | La aplicación se construye y arranca desde cero en contenedores | Docker Compose + healthcheck `/up` | Construye y queda *healthy* | Se verifica en CI (Docker no instalado localmente) | job `docker-dast` |
 | **Protección (safety)** | — | No aplica: el sistema no controla equipos ni pone en riesgo a personas | — | — | — | — |
 
-Nota 1: las historias HU-020, HU-021 y HU-022 entran por el ciclo de agentes; sus escenarios se cuentan cuando su rama se integra.
+Nota 1: medido en la rama que integra HU-020, HU-021 y HU-022 (las tres historias del ciclo de agentes).
 
 ## Pirámide de pruebas
 
@@ -35,7 +35,7 @@ flowchart TB
     P["Carga · k6 · 1 escenario (20 VU, 70 s)"]
     E["E2E · Playwright · 11 pruebas (7 flujos + 4 de accesibilidad)"]
     B["BDD · Cucumber · escenarios Gherkin de cada HU contra la API real y PostgreSQL"]
-    I["Integración · PHPUnit · 94 pruebas HTTP con base de datos"]
+    I["Integración · PHPUnit · 138 pruebas HTTP con base de datos"]
     U["Unitarias · PHPUnit · 29 pruebas sin base de datos"]
     P --- E --- B --- I --- U
 ```
