@@ -190,11 +190,37 @@ jobs:
           echo "E2E_PASSWORD=$CLAVE" >> "$GITHUB_ENV"
           echo "K6_PASSWORD=$CLAVE" >> "$GITHUB_ENV"
           mkdir -p reports/performance
+      # Docker Hub limita las descargas anónimas por IP y las máquinas de GitHub comparten IP: el mismo
+      # commit podía pasar en "push" y fallar en "pull_request". Se usa primero la copia pública de Google
+      # (si falta una imagen, Docker recurre a Docker Hub) y se reintenta la descarga.
+      - name: Descargar imágenes base (espejo de Docker Hub y reintentos)
+        run: |
+          set -euo pipefail
+          TOKEN=$(curl -fsS 'https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/postgres:pull' | jq -r .token || true)
+          CUPO=$(curl -sI -H "Authorization: Bearer $TOKEN" https://registry-1.docker.io/v2/library/postgres/manifests/18-alpine | tr -d '\r' | grep -iE '^HTTP|^ratelimit-remaining' | paste -sd' ' || true)
+          echo "::notice title=Docker Hub sin espejo::${CUPO:-sin respuesta}"
+          [ -f /etc/docker/daemon.json ] || echo '{}' | sudo tee /etc/docker/daemon.json > /dev/null
+          jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' /etc/docker/daemon.json > daemon.tmp
+          sudo mv daemon.tmp /etc/docker/daemon.json
+          sudo systemctl restart docker
+          BASES=$(grep -hE '^FROM ' src/backend/Dockerfile src/frontend/Dockerfile | awk '{print $2}')
+          for imagen in $BASES $(docker compose config --images | grep -v '^gestion-documentos/'); do
+            for intento in 1 2 3 4 5; do
+              docker pull -q "$imagen" 2> pull.err && break
+              cat pull.err
+              if [ "$intento" = 5 ]; then echo "::error title=No se pudo descargar $imagen::$(tail -n 1 pull.err)"; exit 1; fi
+              sleep $((intento * 15))
+            done
+          done
+          rm -f pull.err
       - name: Construir imágenes Docker
-        run: docker compose build
+        run: |
+          set -o pipefail
+          docker compose build 2>&1 | tee build.log || { echo "::error title=docker compose build::$(grep -iE 'error|failed' build.log | tail -n 1)"; exit 1; }
       - name: Levantar el sistema
         run: |
-          docker compose up -d
+          set -o pipefail
+          docker compose up -d 2>&1 | tee up.log || { echo "::error title=docker compose up::$(tail -n 1 up.log)"; exit 1; }
           for i in $(seq 1 60); do curl -fsS http://localhost:8080/up && break; sleep 3; done
           curl -fsS http://localhost:8080/up
       - name: Trivy (imagen de la API)
