@@ -12,6 +12,14 @@ info:
     Errores: 401 sin token o token vencido; 403 sin permiso (`{"message","codigo"}`); 404 recurso
     inexistente; 422 validación (`{"message","errors"}`) o regla de negocio (`{"message","codigo"}`);
     429 bloqueo por intentos de login.
+
+    Cabeceras de seguridad (HU-021, ADR-007): las respuestas de `/api` que genera Laravel, incluidos
+    los errores y el preflight CORS, llevan `X-Content-Type-Options: nosniff`,
+    `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`,
+    `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'` y `Cache-Control` con
+    `no-store`, sin `X-Powered-By`. Única excepción: la respuesta exitosa de
+    `GET /archivos/{archivo}/vista`. Los errores que genera nginx sin llegar a Laravel
+    (413, 502, 504) no llevan estas cabeceras.
 servers:
   - url: /api
     description: Mismo origen (nginx en Docker hace de proxy a la API)
@@ -399,7 +407,13 @@ paths:
       tags: [Copias digitales]
       summary: Vista previa en línea (única respuesta que puede mostrarse en un iframe del frontend; HU-021 RN-03)
       responses:
-        '200': { description: Archivo, content: { application/pdf: { schema: { type: string, format: binary } }, image/png: { schema: { type: string, format: binary } }, image/jpeg: { schema: { type: string, format: binary } } } }
+        '200':
+          description: Archivo. No lleva X-Frame-Options; el resto de cabeceras de seguridad se mantiene
+          headers:
+            Content-Security-Policy:
+              description: "default-src 'none'; frame-ancestors 'self' y el origen de FRONTEND_URL (solo 'self' si no es una URL válida)"
+              schema: { type: string }
+          content: { application/pdf: { schema: { type: string, format: binary } }, image/png: { schema: { type: string, format: binary } }, image/jpeg: { schema: { type: string, format: binary } } }
         '403': { $ref: '#/components/responses/SinPermiso' }
 
   /alertas:

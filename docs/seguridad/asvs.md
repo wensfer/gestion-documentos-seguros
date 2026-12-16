@@ -109,7 +109,7 @@ Estado: **C** = Cumple · **NC** = No cumple · **NA** = No aplica. La evidencia
 
 | Control | Requisito | Estado | Evidencia |
 |---|---|---|---|
-| 8.1.1 *L2* | Datos sensibles no cacheados en componentes del servidor | C | Respuestas de la API con `Cache-Control: no-store` (HU-021 BDD-021-02) |
+| 8.1.1 *L2* | Datos sensibles no cacheados en componentes del servidor | C | Respuestas de la API con `Cache-Control: no-store` (HU-021 BDD-021-03) |
 | 8.2.1 | Cabeceras anti-caché para datos sensibles en el navegador | C | HU-021 `Cache-Control: no-store, private` |
 | 8.2.2 | Datos en el almacenamiento del navegador sin información sensible | C | `localStorage` guarda solo el token y nombre/rol del usuario; nada de documentos |
 | 8.2.3 | Los datos de la sesión se borran al cerrar sesión | C | `stores/auth.js` limpia el almacenamiento en logout y al expirar |
