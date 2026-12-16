@@ -273,3 +273,60 @@ Then('el sistema guarda la nueva contraseña', async function () {
   await this.api('POST', '/login', { email: this.correo(this.usuarioActual), password: this.nuevaContrasena });
   assert.equal(this.respuesta.status, 200, 'No puede iniciar sesión con la nueva contraseña');
 });
+
+// ---------------------------------------------------------------------------
+// HU-022 Cerrar las demás sesiones
+// ---------------------------------------------------------------------------
+
+/** Abre una sesión nueva con nombre (un token por sesión) y comprueba que funciona. */
+async function abrirSesion(mundo, correo, nombre) {
+  await mundo.api('POST', '/login', { email: correo, password: mundo.contrasenas[correo] });
+  assert.equal(mundo.respuesta.status, 200, JSON.stringify(mundo.cuerpo));
+  mundo.sesiones = { ...mundo.sesiones, [nombre]: mundo.cuerpo.token };
+  await consultarCon(mundo, nombre);
+  assert.equal(mundo.respuesta.status, 200, `La sesión "${nombre}" no funciona recién abierta`);
+}
+
+function tokenDeSesion(mundo, nombre) {
+  const token = mundo.sesiones?.[nombre];
+  assert.ok(token, `El escenario no abrió la sesión "${nombre}"`);
+  return token;
+}
+
+async function consultarCon(mundo, nombre) {
+  await mundo.api('GET', '/me', undefined, tokenDeSesion(mundo, nombre));
+}
+
+Given('que {string} tiene abiertas las sesiones {string} y {string}', async function (correo, una, otra) {
+  await abrirSesion(this, correo, una);
+  await abrirSesion(this, correo, otra);
+});
+
+Given('que {string} tiene abierta la sesión {string}', async function (correo, nombre) {
+  await abrirSesion(this, correo, nombre);
+});
+
+When('desde la sesión {string} cambia su contraseña de {string} a {string}', async function (nombre, actual, nueva) {
+  await this.api('PUT', '/me/password', {
+    password_actual: actual,
+    password: nueva,
+    password_confirmation: nueva,
+  }, tokenDeSesion(this, nombre));
+  assert.equal(this.respuesta.status, 200, JSON.stringify(this.cuerpo));
+});
+
+When('desde la sesión {string} cierra todas sus sesiones', async function (nombre) {
+  await this.api('POST', '/logout/todas', undefined, tokenDeSesion(this, nombre));
+  assert.equal(this.respuesta.status, 200, JSON.stringify(this.cuerpo));
+});
+
+Then('la sesión {string} ya no tiene acceso', async function (nombre) {
+  await consultarCon(this, nombre);
+  assert.equal(this.respuesta.status, 401, `La sesión "${nombre}" sigue abierta (${this.respuesta.status})`);
+  assert.equal(this.cuerpo.codigo, 'NO_AUTENTICADO');
+});
+
+Then('la sesión {string} sigue teniendo acceso', async function (nombre) {
+  await consultarCon(this, nombre);
+  assert.equal(this.respuesta.status, 200, `La sesión "${nombre}" se cerró (${this.respuesta.status})`);
+});

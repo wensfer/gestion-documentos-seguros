@@ -1,0 +1,73 @@
+{
+  "n": "02",
+  "rol": "pruebas",
+  "iteracion": 1,
+  "modelo": "sonnet",
+  "inicio": "2026-12-16T14:44:41.527Z",
+  "segundos": 96,
+  "costo_usd": 0.19202169999999996,
+  "turnos": 20,
+  "error": false,
+  "permisos_denegados": [
+    {
+      "herramienta": "Bash",
+      "entrada": "{\"command\":\"git status --short && git diff main --stat && cat reports/agentes/HU-022/diff.patch && ls reports/agentes/HU-022 && cat features/seguridad/HU-022-cerrar-otras-sesiones.feature\"}"
+    }
+  ],
+  "salida": {
+    "veredicto": "APROBADO",
+    "motivo": "Pasan las 132 pruebas PHPUnit (incluidas 5 que agregué) y los 3 escenarios de @HU-022. CA-01, CA-02 y CA-03 están cubiertos con tokens reales, comprobando qué sesiones siguen sirviendo y cuáles no. No ejecuté la suite BDD completa; para ella me remito a la medición del orquestador (23 escenarios, 0 fallidos).",
+    "cobertura_criterios": [
+      {
+        "ca": "CA-01",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-022-01",
+          "CerrarSesionesApiTest::test_cambiar_la_contrasena_cierra_las_otras_sesiones_y_conserva_la_actual",
+          "CerrarSesionesApiTest::test_un_cambio_de_contrasena_rechazado_no_cierra_sesiones",
+          "CerrarSesionesBordesApiTest::test_el_cambio_de_contrasena_cierra_las_otras_sesiones_en_todos_los_roles",
+          "CerrarSesionesBordesApiTest::test_una_contrasena_nueva_invalida_no_cierra_sesiones"
+        ]
+      },
+      {
+        "ca": "CA-02",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-022-02",
+          "CerrarSesionesApiTest::test_cerrar_todas_revoca_todas_las_sesiones_propias_y_ninguna_ajena",
+          "CerrarSesionesApiTest::test_cerrar_todas_exige_sesion",
+          "CerrarSesionesBordesApiTest::test_cerrar_todas_funciona_para_administrador_y_supervisor",
+          "CerrarSesionesBordesApiTest::test_una_sesion_revocada_no_puede_operar_sobre_las_nuevas",
+          "CerrarSesionesBordesApiTest::test_un_usuario_inactivo_no_puede_usar_cerrar_todas"
+        ]
+      },
+      {
+        "ca": "CA-03",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-022-03",
+          "CerrarSesionesApiTest::test_cerrar_todas_revoca_todas_las_sesiones_propias_y_ninguna_ajena"
+        ]
+      }
+    ],
+    "resultados": {
+      "phpunit_total": 132,
+      "phpunit_fallidas": 0,
+      "bdd_escenarios": 3,
+      "bdd_fallidos": 0
+    },
+    "pruebas_agregadas": [
+      "tests/integration/Api/CerrarSesionesBordesApiTest.php::test_el_cambio_de_contrasena_cierra_las_otras_sesiones_en_todos_los_roles",
+      "tests/integration/Api/CerrarSesionesBordesApiTest.php::test_cerrar_todas_funciona_para_administrador_y_supervisor",
+      "tests/integration/Api/CerrarSesionesBordesApiTest.php::test_una_contrasena_nueva_invalida_no_cierra_sesiones",
+      "tests/integration/Api/CerrarSesionesBordesApiTest.php::test_una_sesion_revocada_no_puede_operar_sobre_las_nuevas",
+      "tests/integration/Api/CerrarSesionesBordesApiTest.php::test_un_usuario_inactivo_no_puede_usar_cerrar_todas"
+    ],
+    "fallos": [],
+    "observaciones_para_desarrollador": [
+      "No bloquea: si un ADM cambia su propia contraseña desde la gestión de usuarios (UsuarioController::update), se borran todos sus tokens, incluido el actual. Es código anterior a esta rama. RN-01 pide conservar la sesión desde la que se hace el cambio; conviene aclarar si esa vía cuenta como «cambiar la propia contraseña».",
+      "No bloquea: el botón «Cerrar todas las sesiones» de PerfilPage.vue y la acción cerrarTodasLasSesiones del store no tienen prueba automática; las pruebas de HU-022 verifican la API."
+    ],
+    "alertas_inyeccion": []
+  }
+}

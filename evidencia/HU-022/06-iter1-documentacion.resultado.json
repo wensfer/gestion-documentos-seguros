@@ -1,0 +1,22 @@
+{
+  "n": "06",
+  "rol": "documentacion",
+  "iteracion": 1,
+  "modelo": "sonnet",
+  "inicio": "2026-12-16T18:49:06.190Z",
+  "segundos": 26,
+  "costo_usd": 0.2663719,
+  "turnos": 16,
+  "error": false,
+  "permisos_denegados": [],
+  "salida": {
+    "resumen": "Documentación de HU-022 actualizada.\n\n- `docs/trazabilidad.md`: completé la fila de RNF-11 / HU-022 con las pruebas, los commits `6df9177` y `1578137`, los veredictos de seguridad (SEC-HU-022-1 a 4) y de calidad, y el estado \"Aprobada por la estudiante (2026-12-16); integración pendiente\". El número de PR queda como \"pendiente\". No toqué las filas de HU-020 y HU-021, que se trabajan en otras ramas.\n- `docs/arquitectura/openapi.yaml`: agregué `POST /logout/todas` y aclaré en `PUT /me/password` que revoca las demás sesiones. Esto atiende la observación de calidad sobre el contrato. No validé el YAML con ninguna herramienta.\n- ADR: no creé ninguno. No hay tabla, middleware transversal ni dependencia nueva, y ADR-003 ya contempla la revocación de tokens por HU-022.\n\nPuntos abiertos según las revisiones, sin cambios de código por mi parte:\n- `PUT /me/password` no limita los intentos fallidos (preexistente).\n- Las operaciones no dejan evento de seguridad (depende de HU-020).\n- Un login simultáneo podría sobrevivir a la revocación (deducido por lectura, no reproducido).\n- Si un Administrador cambia su propia contraseña desde la gestión de usuarios, también pierde la sesión actual.\n- La pantalla no tiene prueba E2E.",
+    "archivos_modificados": [
+      "docs/trazabilidad.md",
+      "docs/arquitectura/openapi.yaml"
+    ],
+    "adr_creados": [],
+    "propuesta_readme": "Propuesta (no aplicada): agregar en la sección de seguridad del README.md esta línea:\n\n- **Sesiones:** al cambiar la propia contraseña (en Perfil) se cierran las demás sesiones y se conserva la actual. El botón \"Cerrar todas las sesiones\" (`POST /api/logout/todas`) cierra todas, incluida la actual (HU-022, ASVS 3.3.3).",
+    "alertas_inyeccion": []
+  }
+}

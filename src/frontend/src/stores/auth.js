@@ -53,6 +53,13 @@ export const useAuthStore = defineStore('auth', {
       catch { /* la sesión puede haber expirado ya */ }
       guardarToken(null)
       this.usuario = null
+    },
+
+    /** Cierra todas las sesiones del usuario (HU-022 RN-02). Si falla, la sesión sigue abierta y se avisa. */
+    async cerrarTodasLasSesiones () {
+      await api.post('/logout/todas')
+      guardarToken(null)
+      this.usuario = null
     }
   }
 })

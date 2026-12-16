@@ -92,7 +92,8 @@ paths:
   /me/password:
     put:
       tags: [Autenticación]
-      summary: Cambiar la contraseña propia
+      summary: Cambiar la contraseña propia (HU-022)
+      description: Exige la contraseña actual. Si el cambio se acepta, revoca los demás tokens del usuario y conserva el de esta petición (HU-022 RN-01). Si se rechaza, no se cierra ninguna sesión.
       requestBody:
         required: true
         content:
@@ -112,6 +113,14 @@ paths:
     post:
       tags: [Autenticación]
       summary: Cerrar sesión (revoca el token actual)
+      responses:
+        '200': { $ref: '#/components/responses/Mensaje' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+  /logout/todas:
+    post:
+      tags: [Autenticación]
+      summary: Cerrar todas las sesiones propias (HU-022)
+      description: Revoca todos los tokens del usuario autenticado, incluido el de esta petición (HU-022 RN-02). No recibe parámetros y no afecta las sesiones de otros usuarios.
       responses:
         '200': { $ref: '#/components/responses/Mensaje' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
