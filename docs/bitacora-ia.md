@@ -54,6 +54,7 @@ Los agentes son instrucciones de sistema reutilizables escritas para el proyecto
 | 16 | **El orquestador pasaba a Cucumber una ruta absoluta de Windows** (`D:\…`), los dos puntos se interpretaban como separador y no se generaba el reporte del BDD. El veredicto del agente de pruebas de HU-021 quedó anulado sin culpa del agente. | La regla "sin medición = rechazo" del propio orquestador. | Ruta relativa (`709f7c7`); la ejecución anulada queda visible en la evidencia. |
 | 17 | **El orquestador mezclaba la salida de error con los reportes JSON:** PHPStan (MA-02) y SCA (SE-02) quedaban "SIN DATOS" y el gate local los toleraba. | Revisión de `quality-gate.txt` antes de reanudar HU-021. | Los reportes se leen solo de `stdout` (`d26ab85`); en la medición siguiente apareció el hallazgo SEC-03. |
 | 18 | **La reanudación del ciclo creaba un bucle:** tras un rechazo repetía la revisión de la misma iteración en vez de devolver el trabajo al desarrollador. | El registro del orquestador en el primer rechazo real (HU-021). | Se detuvo el proceso y se corrigió la transición de etapas (`0120f7e`). |
+| 19 | **El orquestador conservaba reportes de mediciones anteriores:** Semgrep no estaba en el PATH y los revisores de HU-021 leyeron como actual un `semgrep.json` de la noche anterior (SE-01 = 0). | En HU-020, sin reporte previo, apareció "Semgrep no disponible"; se compararon las fechas de los archivos. | Los reportes se borran antes de medir y las mediciones se repitieron con Semgrep disponible. |
 
 ## 4. Decisiones tomadas en contra de lo que sugirió la IA
 
