@@ -8,7 +8,7 @@ COPY . .
 RUN composer dump-autoload --optimize --no-dev --classmap-authoritative --no-scripts
 
 # Etapa 2: Apache + PHP con solo las extensiones necesarias.
-FROM php:8.2-apache
+FROM php:8.6-apache
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libpq-dev libzip-dev \
  && docker-php-ext-install pdo_pgsql zip opcache \
