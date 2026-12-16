@@ -1,0 +1,131 @@
+{
+  "n": "09",
+  "rol": "calidad",
+  "iteracion": 2,
+  "modelo": "sonnet",
+  "inicio": "2026-12-16T14:27:35.419Z",
+  "segundos": 28,
+  "costo_usd": 0.14935179999999998,
+  "turnos": 17,
+  "error": false,
+  "permisos_denegados": [],
+  "salida": {
+    "veredicto": "APROBADO",
+    "motivo": "Todas las métricas medidas cumplen su umbral. Los 4 escenarios BDD de HU-021 (5 ejecuciones) pasan dentro de los 25 ejecutados, sin fallos, y PHPUnit da 134/134. El diff es pequeño, concentra la lógica en un solo middleware y la cubre con pruebas; no hay problemas serios de mantenibilidad. Las métricas SIN_DATOS quedan pendientes del pipeline.",
+    "metricas": [
+      {
+        "id": "AF-01",
+        "resultado": 100,
+        "umbral": ">= 100 %",
+        "estado": "CUMPLE",
+        "comentario": "25/25 escenarios ejecutados, incluidos BDD-021-01 a 04."
+      },
+      {
+        "id": "AF-02",
+        "resultado": 100,
+        "umbral": ">= 100 %",
+        "estado": "CUMPLE",
+        "comentario": "134/134; las 11 pruebas de HU-021 pasan."
+      },
+      {
+        "id": "FI-01",
+        "resultado": null,
+        "umbral": ">= 70 %",
+        "estado": "SIN_DATOS",
+        "comentario": "Se mide en CI."
+      },
+      {
+        "id": "FI-02",
+        "resultado": null,
+        "umbral": ">= 100 %",
+        "estado": "SIN_DATOS",
+        "comentario": "Se mide en CI."
+      },
+      {
+        "id": "MA-01",
+        "resultado": 1.5,
+        "umbral": "< 3 %",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "MA-02",
+        "resultado": 0,
+        "umbral": "<= 0 avisos",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "MA-03",
+        "resultado": 0,
+        "umbral": "<= 0 errores",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "SE-01",
+        "resultado": 0,
+        "umbral": "<= 0 hallazgos",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "SE-02",
+        "resultado": 0,
+        "umbral": "<= 0 paquetes",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "SE-03",
+        "resultado": null,
+        "umbral": "<= 0 secretos",
+        "estado": "SIN_DATOS",
+        "comentario": "Se mide en CI."
+      },
+      {
+        "id": "SE-04",
+        "resultado": null,
+        "umbral": "<= 0 alertas",
+        "estado": "SIN_DATOS",
+        "comentario": "Se mide en CI."
+      },
+      {
+        "id": "EF-01",
+        "resultado": null,
+        "umbral": "< 500 ms",
+        "estado": "SIN_DATOS",
+        "comentario": "Se mide en CI."
+      },
+      {
+        "id": "EF-02",
+        "resultado": null,
+        "umbral": "< 1 %",
+        "estado": "SIN_DATOS",
+        "comentario": "Se mide en CI."
+      },
+      {
+        "id": "US-01",
+        "resultado": null,
+        "umbral": "<= 0 violaciones",
+        "estado": "SIN_DATOS",
+        "comentario": "Se mide en CI."
+      },
+      {
+        "id": "US-02",
+        "resultado": null,
+        "umbral": ">= 90 puntos",
+        "estado": "SIN_DATOS",
+        "comentario": "Se mide en CI."
+      }
+    ],
+    "observaciones": [
+      "Menor: el middleware se registra en `AppServiceProvider::boot()` con `prependMiddleware`, mientras los demás middleware se configuran en `bootstrap/app.php` (`withMiddleware`). Conviene registrarlo allí para mantener un solo lugar.",
+      "Menor: en BDD-021-04, 'Dado que Ana Pérez ha iniciado sesión' y el paso nuevo de `digitalizacion.steps.js` (que vuelve a llamar a `iniciarSesion`) inician sesión dos veces.",
+      "Menor: el paso 'no trae la cabecera X-Frame-Options con DENY' es débil, porque aceptaría cualquier otro valor, como SAMEORIGIN. PHPUnit sí exige que la cabecera no esté.",
+      "BDD-021-04 solo comprueba `frame-ancestors 'self'` y no el origen de `FRONTEND_URL` (RN-03). Lo cubre `test_la_vista_previa_solo_admite_marcos_del_sitio_y_de_la_spa`.",
+      "Los escenarios de HU-017, incluido BDD-017-09 (vista previa), no aparecen en el `cucumber.json` de esta iteración. La regresión de ese flujo debe confirmarse en el job `bdd` del pipeline."
+    ],
+    "observaciones_para_desarrollador": [
+      "Mover el registro de `CabecerasSeguridad` a `bootstrap/app.php`, si no hay una razón técnica para dejarlo en el provider.",
+      "Endurecer el paso BDD de `X-Frame-Options` para que exija que la cabecera no esté.",
+      "Verificar BDD-017-09 y las pruebas E2E de la vista previa en CI."
+    ],
+    "alertas_inyeccion": []
+  }
+}

@@ -42,9 +42,9 @@ Una hoja por artefacto. Cada hoja dice qué es, las cifras, las decisiones que h
 
 | Cifra | Valor |
 |---|---|
-| Historias | 19 (HU-001 a HU-019); HU-011 y HU-012 divididas en 5 partes → **22 historias estimables** |
-| Puntos | 82 SP; ninguna historia supera 5 SP |
-| MoSCoW | Must 10 · Should 8 · Could 4 |
+| Historias | 22 (HU-001 a HU-022); HU-011 y HU-012 divididas en 5 partes → **25 historias estimables** |
+| Puntos | 89 SP; ninguna historia supera 5 SP |
+| MoSCoW | Must 11 · Should 10 · Could 4 |
 | Formato | *Como … quiero … para …*, CA en Dado/Cuando/Entonces, tabla INVEST |
 
 **Decisiones que hay que saber explicar:**
@@ -114,9 +114,9 @@ Una hoja por artefacto. Cada hoja dice qué es, las cifras, las decisiones que h
 
 | Cifra | Valor |
 |---|---|
-| Archivos `.feature` | 19, uno por historia |
-| Escenarios | 163, con etiquetas `@HU`, `@CA`, `@RN`, `@BDD-HHH-NN` |
-| Ejecutados con pasos implementados | Las 19 historias: 221 ejecuciones y 1 236 pasos en verde contra la API real (2026-12-09) |
+| Archivos `.feature` | 22, uno por historia |
+| Escenarios | 175, con etiquetas `@HU`, `@CA`, `@RN`, `@BDD-HHH-NN` |
+| Ejecutados con pasos implementados | Las 22 historias: 234 ejecuciones y 1 298 pasos en verde contra la API real (2026-12-16) |
 
 **Cómo funciona la ejecución:** `npm run bdd` levanta la API Laravel con una base de pruebas (`backend_test`, nunca la de desarrollo), reinicia la base en cada escenario y fija la fecha ("Dado que hoy es 01/12/2026") con `BDD_RELOJ`, que solo actúa en el entorno de pruebas. Los pasos llaman a la API por HTTP, igual que el frontend.
 

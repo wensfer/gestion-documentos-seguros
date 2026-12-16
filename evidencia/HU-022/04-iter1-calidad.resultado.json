@@ -1,0 +1,129 @@
+{
+  "n": "04",
+  "rol": "calidad",
+  "iteracion": 1,
+  "modelo": "sonnet",
+  "inicio": "2026-12-16T14:52:54.542Z",
+  "segundos": 25,
+  "costo_usd": 0.1372605,
+  "turnos": 13,
+  "error": false,
+  "permisos_denegados": [],
+  "salida": {
+    "veredicto": "APROBADO",
+    "motivo": "Las 7 métricas medidas en local cumplen. Los escenarios BDD-022-01 a 03 pasan: no hay pasos fallidos, omitidos ni indefinidos en cucumber.json, y el resumen medido da 23/23 escenarios y 132 pruebas PHPUnit sin fallos. La lógica nueva está en un servicio pequeño, con transacción y pruebas de integración, incluidos casos límite. No veo problemas serios de mantenibilidad. Quedan observaciones menores, sobre todo que falta documentar la ruta nueva en OpenAPI. Las métricas SIN_DATOS deben verificarse en el pipeline.",
+    "metricas": [
+      {
+        "id": "AF-01",
+        "resultado": 100,
+        "umbral": ">= 100 %",
+        "estado": "CUMPLE",
+        "comentario": "Incluye BDD-022-01 a 03."
+      },
+      {
+        "id": "AF-02",
+        "resultado": 100,
+        "umbral": ">= 100 %",
+        "estado": "CUMPLE",
+        "comentario": "132 pruebas, 0 fallidas."
+      },
+      {
+        "id": "MA-01",
+        "resultado": 1.49,
+        "umbral": "< 3 %",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "MA-02",
+        "resultado": 0,
+        "umbral": "<= 0 avisos",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "MA-03",
+        "resultado": 0,
+        "umbral": "<= 0 errores",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "SE-01",
+        "resultado": 0,
+        "umbral": "<= 0 hallazgos",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "SE-02",
+        "resultado": 0,
+        "umbral": "<= 0 paquetes",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "FI-01",
+        "resultado": null,
+        "umbral": ">= 70 %",
+        "estado": "SIN_DATOS",
+        "comentario": "Se mide en el pipeline."
+      },
+      {
+        "id": "FI-02",
+        "resultado": null,
+        "umbral": ">= 100 %",
+        "estado": "SIN_DATOS",
+        "comentario": "E2E en el pipeline."
+      },
+      {
+        "id": "SE-03",
+        "resultado": null,
+        "umbral": "<= 0 secretos",
+        "estado": "SIN_DATOS",
+        "comentario": "Gitleaks en el pipeline."
+      },
+      {
+        "id": "SE-04",
+        "resultado": null,
+        "umbral": "<= 0 alertas",
+        "estado": "SIN_DATOS",
+        "comentario": "DAST en el pipeline."
+      },
+      {
+        "id": "EF-01",
+        "resultado": null,
+        "umbral": "< 500 ms",
+        "estado": "SIN_DATOS",
+        "comentario": "k6 en el pipeline."
+      },
+      {
+        "id": "EF-02",
+        "resultado": null,
+        "umbral": "< 1 %",
+        "estado": "SIN_DATOS",
+        "comentario": "k6 en el pipeline."
+      },
+      {
+        "id": "US-01",
+        "resultado": null,
+        "umbral": "<= 0 violaciones",
+        "estado": "SIN_DATOS",
+        "comentario": "axe-core en el pipeline; PerfilPage.vue cambió."
+      },
+      {
+        "id": "US-02",
+        "resultado": null,
+        "umbral": ">= 90 puntos",
+        "estado": "SIN_DATOS",
+        "comentario": "Lighthouse en el pipeline."
+      }
+    ],
+    "observaciones": [
+      "Contrato desactualizado: `POST /logout/todas` (src/backend/routes/api.php) lo consume la SPA y no está en docs/arquitectura/openapi.yaml. El modelo de calidad (Compatibilidad) pide que las rutas usadas por la SPA estén en el contrato. Conviene añadirlo antes de integrar y aclarar en `PUT /me/password` que revoca las demás sesiones.",
+      "Duplicación en pruebas: `abrirSesion`, `con` y `cambiarContrasena` se repiten en CerrarSesionesApiTest.php y CerrarSesionesBordesApiTest.php. Se pueden mover a ApiTestCase o a un trait.",
+      "Caso límite a confirmar: si un administrador cambia su propia contraseña desde la gestión de usuarios (UsuarioController::update), se revocan todos sus tokens, incluido el actual. Es comportamiento anterior a este cambio, pero RN-01 dice que la sesión desde la que se cambia la contraseña sigue abierta.",
+      "PerfilPage.vue y la acción `cerrarTodasLasSesiones` del store no tienen en el diff una prueba de interfaz o E2E (diálogo de confirmación y redirección al login)."
+    ],
+    "observaciones_para_desarrollador": [
+      "Documentar `POST /logout/todas` en docs/arquitectura/openapi.yaml y actualizar la descripción de `PUT /me/password`.",
+      "Extraer los helpers de sesión repetidos en las dos pruebas nuevas a ApiTestCase o a un trait."
+    ],
+    "alertas_inyeccion": []
+  }
+}

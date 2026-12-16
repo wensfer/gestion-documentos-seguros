@@ -1,0 +1,129 @@
+{
+  "n": "16",
+  "rol": "calidad",
+  "iteracion": 2,
+  "modelo": "sonnet",
+  "inicio": "2026-12-16T18:56:19.934Z",
+  "segundos": 23,
+  "costo_usd": 0.21255610000000003,
+  "turnos": 10,
+  "error": false,
+  "permisos_denegados": [],
+  "salida": {
+    "veredicto": "APROBADO",
+    "motivo": "Las 7 métricas medidas cumplen su umbral. Según el resumen del orquestador, pasan las 147 pruebas PHPUnit y los 25 escenarios BDD; los 5 de HU-020 (BDD-020-01 a 05) están en cucumber.json, sin estados fallidos, pendientes ni indefinidos. La revisión del diff no muestra problemas serios de mantenibilidad. Las 9 métricas restantes quedan SIN_DATOS porque se miden en el pipeline; esta aprobación no las cubre.",
+    "metricas": [
+      {
+        "id": "AF-01",
+        "resultado": 100,
+        "umbral": ">= 100 %",
+        "estado": "CUMPLE",
+        "comentario": "25 escenarios, 0 fallidos; incluye los 5 de HU-020."
+      },
+      {
+        "id": "AF-02",
+        "resultado": 100,
+        "umbral": ">= 100 %",
+        "estado": "CUMPLE",
+        "comentario": "147 pruebas, 0 fallidas."
+      },
+      {
+        "id": "MA-01",
+        "resultado": 1.45,
+        "umbral": "< 3 %",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "MA-02",
+        "resultado": 0,
+        "umbral": "<= 0 avisos",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "MA-03",
+        "resultado": 0,
+        "umbral": "<= 0 errores",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "SE-01",
+        "resultado": 0,
+        "umbral": "<= 0 hallazgos",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "SE-02",
+        "resultado": 0,
+        "umbral": "<= 0 paquetes",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "FI-01",
+        "resultado": null,
+        "umbral": ">= 70 %",
+        "estado": "SIN_DATOS",
+        "comentario": "Se mide en el pipeline."
+      },
+      {
+        "id": "FI-02",
+        "resultado": null,
+        "umbral": ">= 100 %",
+        "estado": "SIN_DATOS",
+        "comentario": "Se mide en el pipeline."
+      },
+      {
+        "id": "SE-03",
+        "resultado": null,
+        "umbral": "<= 0 secretos",
+        "estado": "SIN_DATOS",
+        "comentario": "Se mide en el pipeline."
+      },
+      {
+        "id": "SE-04",
+        "resultado": null,
+        "umbral": "<= 0 alertas",
+        "estado": "SIN_DATOS",
+        "comentario": "Se mide en el pipeline."
+      },
+      {
+        "id": "EF-01",
+        "resultado": null,
+        "umbral": "< 500 ms",
+        "estado": "SIN_DATOS",
+        "comentario": "Se mide en el pipeline."
+      },
+      {
+        "id": "EF-02",
+        "resultado": null,
+        "umbral": "< 1 %",
+        "estado": "SIN_DATOS",
+        "comentario": "Se mide en el pipeline."
+      },
+      {
+        "id": "US-01",
+        "resultado": null,
+        "umbral": "<= 0 violaciones",
+        "estado": "SIN_DATOS",
+        "comentario": "Se mide en el pipeline."
+      },
+      {
+        "id": "US-02",
+        "resultado": null,
+        "umbral": ">= 90 puntos",
+        "estado": "SIN_DATOS",
+        "comentario": "Se mide en el pipeline."
+      }
+    ],
+    "observaciones": [
+      "Menor, contrato de la API: la búsqueda en el repositorio no encontró GET /api/eventos-seguridad en docs/arquitectura/openapi.yaml. Conviene documentarlo, junto con la nueva respuesta 429 LIMITE_PETICIONES de POST /login.",
+      "Menor: las peticiones rechazadas por el límite por IP (429 LIMITE_PETICIONES) no dejan evento de seguridad. RN-01 no lo exige, pero un barrido de correos desde una IP solo quedaría registrado hasta la petición 30 de cada minuto.",
+      "Menor: AuthController::MAX_PETICIONES_IP se usa desde AppServiceProvider, lo que acopla el proveedor a un controlador. Podría moverse a config/seguridad.php.",
+      "Menor: TRUSTED_PROXIES vale '*' por defecto en docker-compose.yml. Es seguro solo mientras el backend no publique puertos, como advierte el comentario; conviene mantenerlo documentado en el despliegue.",
+      "Menor: en AuthController::login la consulta del usuario ahora se hace antes de comprobar el bloqueo, así que cada intento bloqueado consulta la base e inserta un evento. El límite por IP acota este costo para cada origen."
+    ],
+    "observaciones_para_desarrollador": [
+      "Agregar al contrato OpenAPI el endpoint GET /api/eventos-seguridad (parámetros tipo y por_pagina) y la respuesta 429 LIMITE_PETICIONES de POST /login."
+    ],
+    "alertas_inyeccion": []
+  }
+}

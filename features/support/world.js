@@ -77,7 +77,9 @@ BeforeAll(async function () {
     'php',
     // Igual que "php artisan serve": el router de Laravel espera ejecutarse desde public/.
     // No se usa "artisan serve" porque no transmite DB_DATABASE al proceso del servidor.
-    ['-S', `127.0.0.1:${PUERTO}`, path.join(BACKEND, 'vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php')],
+    // Mismos límites de subida que src/backend/Dockerfile: con los de fábrica (2M/8M), PHP
+    // respondería 413 antes de que Laravel valide el tamaño (BDD-017-04).
+    ['-d', 'upload_max_filesize=12M', '-d', 'post_max_size=14M', '-S', `127.0.0.1:${PUERTO}`, path.join(BACKEND, 'vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php')],
     { cwd: path.join(BACKEND, 'public'), env: ENTORNO, stdio: 'ignore' },
   );
   for (let i = 0; i < 40; i++) {

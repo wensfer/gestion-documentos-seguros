@@ -55,6 +55,9 @@ Los agentes son instrucciones de sistema reutilizables escritas para el proyecto
 | 17 | **El orquestador mezclaba la salida de error con los reportes JSON:** PHPStan (MA-02) y SCA (SE-02) quedaban "SIN DATOS" y el gate local los toleraba. | Revisión de `quality-gate.txt` antes de reanudar HU-021. | Los reportes se leen solo de `stdout` (`d26ab85`); en la medición siguiente apareció el hallazgo SEC-03. |
 | 18 | **La reanudación del ciclo creaba un bucle:** tras un rechazo repetía la revisión de la misma iteración en vez de devolver el trabajo al desarrollador. | El registro del orquestador en el primer rechazo real (HU-021). | Se detuvo el proceso y se corrigió la transición de etapas (`0120f7e`). |
 | 19 | **El orquestador conservaba reportes de mediciones anteriores:** Semgrep no estaba en el PATH y los revisores de HU-021 leyeron como actual un `semgrep.json` de la noche anterior (SE-01 = 0). | En HU-020, sin reporte previo, apareció "Semgrep no disponible"; se compararon las fechas de los archivos. | Los reportes se borran antes de medir y las mediciones se repitieron con Semgrep disponible. |
+| 20 | **El BDD pasaba en el equipo de desarrollo y fallaba en GitHub:** el servidor de los escenarios heredaba los límites de subida de cada PHP. Con los de fábrica (2M/8M), un archivo grande recibía 413 en vez de 422 (BDD-017-04). | El pipeline en rojo; se reprodujo en local con esos mismos límites. Se descartó antes otra hipótesis, el límite de inicios de sesión de HU-020. | El servidor del BDD arranca con los límites del Dockerfile (12M/14M). |
+| 21 | **Falso positivo de Gitleaks (SE-03):** 27 avisos por una contraseña ficticia de una prueba de HU-020 y sus copias en los registros de los agentes. No era una credencial real. | El pipeline en rojo; se revisó cada aviso con la misma versión de Gitleaks. | Excepción solo para ese texto exacto en `.gitleaks.toml`, autorizada por la estudiante. Se comprobó que otra contraseña se sigue detectando. |
+| 22 | **El job de Docker pasaba en `push` y fallaba en `pull_request` con el mismo commit** (`c270b7a`). El pipeline dependía de descargas anónimas de Docker Hub, que tienen un límite por IP, y las máquinas de GitHub comparten IP. | Se compararon las dos ejecuciones: mismo commit, permisos y variables; los fallos ocurrían en un segundo, en los pasos que descargan imágenes. Después falló igual el BDD y GitHub informó `Docker pull failed` al bajar PostgreSQL. El motivo del rechazo (límite por IP) es una deducción. | Las imágenes base y la de PostgreSQL se descargan desde un espejo público, con reintentos, y el pipeline publica el error exacto si falla. El quality gate y los umbrales no se tocaron. |
 
 ## 4. Decisiones tomadas en contra de lo que sugirió la IA
 
@@ -68,7 +71,12 @@ Los agentes son instrucciones de sistema reutilizables escritas para el proyecto
 
 ### Proyecto Final: decisiones de la estudiante sobre el trabajo de los agentes
 
-Se registran en el punto de control PC-3 de cada historia (`evidencia/HU-0xx/decisiones-humanas.md`) y se resumen en `evidencia/casos/decision-humana.md`. *(Pendiente de completar por la estudiante con su decisión y su justificación.)*
+Se registran en el punto de control PC-3 de cada historia (`evidencia/HU-0xx/decisiones-humanas.md`) y se resumen en `evidencia/casos/decision-humana.md`.
+
+| Historia | Lo que decidieron los agentes | Lo que decidió la estudiante | Justificación (en sus palabras) |
+|---|---|---|---|
+| HU-021 | Los tres revisores aprobaron la iteración 2 con el middleware registrado en `AppServiceProvider` | **Devolverla** y aprobarla en la iteración 3 | "la devolví para que el middleware quede registrado en un solo lugar" |
+| HU-022 | Los tres revisores aprobaron la iteración 1 | Aprobarla | "ok la apruebo" (siguiendo la recomendación del asistente) |
 
 ## 5. Cómo se controló lo que produjo la IA
 

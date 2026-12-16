@@ -30,6 +30,10 @@ x-backend-env: &backend-env
   MAIL_PASSWORD: ${MAIL_PASSWORD:-}
   MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-avisos@aseguradora.example}
   MONITOR_REVISION_URL: ${MONITOR_REVISION_URL:-}
+  # HU-020: la API solo es alcanzable a través de nginx (no publica puertos), así que se confía en quien
+  # se conecta directamente para conocer la IP del cliente. Si publica puertos del backend, no use "*".
+  TRUSTED_PROXIES: "${TRUSTED_PROXIES:-*}"
+  EVENTOS_SEGURIDAD_RETENCION_DIAS: ${EVENTOS_SEGURIDAD_RETENCION_DIAS:-365}
 
 services:
   db:

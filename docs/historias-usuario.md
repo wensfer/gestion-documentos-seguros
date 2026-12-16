@@ -42,7 +42,7 @@ Sistema de gestión y seguimiento de documentos en empresas aseguradoras · PRD 
 | [HU-021](#hu-021) | Como responsable de seguridad, quiero que cada respuesta de la API lleve cabeceras de seguridad, para reducir el riesgo de XSS, clickjacking y filtración de información. | RNF-10 | **Must** | 2 | 4 | `features/seguridad/HU-021-cabeceras-seguridad.feature` (4) |
 | [HU-022](#hu-022) | Como usuario del personal, quiero que al cambiar mi contraseña se cierren mis otras sesiones y poder cerrarlas todas a la vez, para que nadie siga usando una sesión robada. | RNF-11 | **Should** | 2 | 3 | `features/seguridad/HU-022-cerrar-otras-sesiones.feature` (3) |
 
-**Total:** 22 historias estimables (17 originales más las 5 partes de HU-011 y HU-012), 82 SP. Must: 10 · Should: 8 · Could: 4. HU-017 se agregó en la v0.9 a pedido del docente; HU-011 y HU-012 se dividieron en la v1.0; HU-018 y HU-019 se agregaron en la v1.1 con las ideas de mejora de la revisión (HU-005 y HU-017 ganaron un criterio cada una).
+**Total:** 25 historias estimables (20 enteras más las 5 partes de HU-011 y HU-012), 89 SP. Must: 11 · Should: 10 · Could: 4. HU-020, HU-021 y HU-022 se agregaron en el Proyecto Final (seguridad). HU-017 se agregó en la v0.9 a pedido del docente; HU-011 y HU-012 se dividieron en la v1.0; HU-018 y HU-019 se agregaron en la v1.1 con las ideas de mejora de la revisión (HU-005 y HU-017 ganaron un criterio cada una).
 
 ### Won't (fuera de la v1)
 

@@ -1,0 +1,104 @@
+{
+  "n": "06",
+  "rol": "desarrollador",
+  "iteracion": 2,
+  "modelo": "opus",
+  "inicio": "2026-12-16T14:16:38.109Z",
+  "segundos": 311,
+  "costo_usd": 0.4817554,
+  "turnos": 30,
+  "error": false,
+  "permisos_denegados": [
+    {
+      "herramienta": "Bash",
+      "entrada": "{\"command\":\"cat src/backend/app/Http/Middleware/CabecerasSeguridad.php; git diff main --stat; grep -rln \\\"CabecerasSeguridad\\\\|021\\\" src/backend/tests src/backend/app src/backend/bootstrap/*.php featu"
+    },
+    {
+      "herramienta": "Bash",
+      "entrada": "{\"command\":\"cat features/seguridad/HU-021*.feature; git grep -il \\\"cabeceras\\\" -- src features | xargs ls; cat $(git grep -il \\\"cabeceras\\\" -- src/backend/tests)\"}"
+    },
+    {
+      "herramienta": "Edit",
+      "entrada": "{\"file_path\":\"D:\\\\PROY_AGENTES\\\\src\\\\frontend\\\\docker\\\\nginx.conf\",\"old_string\":\"    location /api/ {\\n\",\"new_string\":\"    # HU-021: la API define sus propias X-Frame-Options, CSP, nosniff y Referrer-"
+    }
+  ],
+  "salida": {
+    "resumen": "El middleware de HU-021 no cambia: los revisores lo dieron por correcto. En esta iteración unifiqué en ApiTestCase el helper de aserción de cabeceras que estaba duplicado en dos clases de prueba.\nPHPUnit pasa 134/134, pasan los 25 escenarios de @HU-021 y @HU-012, y PHPStan no da errores.\nPENDIENTE: SEC-HU-021-5 (BAJA, nginx) NO está corregida. La guardia de permisos me impide escribir en src/frontend/docker/nginx.conf; el parche propuesto, sin probar, está en \"decisiones\" para que lo aplique una persona.\nHasta entonces, en Docker (puerto 8080) nginx añade X-Frame-Options DENY y su propia CSP a /api. Por eso CA-04 se cumple en la API, pero no al abrir la URL de la vista previa en un marco a través de nginx.",
+    "archivos_modificados": [
+      "tests/integration/Api/ApiTestCase.php",
+      "tests/integration/Api/CabecerasSeguridadApiTest.php",
+      "tests/integration/Api/CabecerasSeguridadCasosLimiteApiTest.php"
+    ],
+    "criterios_implementados": [
+      {
+        "ca": "CA-01",
+        "como": "Middleware global CabecerasSeguridad (iteración 1, sin cambios): pone nosniff, X-Frame-Options DENY, Referrer-Policy y la CSP restrictiva en todas las respuestas de /api que genera Laravel, incluidos los errores.",
+        "prueba": "BDD-021-01; test_las_respuestas_de_error_llevan_las_cabeceras, test_cada_rol_recibe_las_cabeceras, test_el_preflight_cors_lleva_las_cabeceras, test_un_error_interno_lleva_las_cabeceras"
+      },
+      {
+        "ca": "CA-02",
+        "como": "El middleware elimina X-Powered-By de la respuesta de Laravel y de las cabeceras de PHP. El helper unificado ahora lo comprueba en todas las pruebas que lo usan.",
+        "prueba": "BDD-021-02; test_la_api_no_revela_la_tecnologia_del_servidor"
+      },
+      {
+        "ca": "CA-03",
+        "como": "Cache-Control: no-store en toda la API, incluido /login porque entrega el token.",
+        "prueba": "BDD-021-03; test_los_datos_autenticados_llevan_las_cabeceras_y_no_se_guardan_en_cache, test_el_inicio_de_sesion_no_se_guarda_en_cache"
+      },
+      {
+        "ca": "CA-04",
+        "como": "La vista previa entregada con éxito responde con frame-ancestors 'self' y el origen de FRONTEND_URL, sin X-Frame-Options. Verificado contra la API, no a través de nginx en Docker, donde falta aplicar el parche pendiente.",
+        "prueba": "BDD-021-04; test_la_vista_previa_solo_admite_marcos_del_sitio_y_de_la_spa, test_un_frontend_url_invalido_no_amplia_los_marcos_permitidos, test_la_descarga_y_los_errores_de_la_vista_previa_no_admiten_marcos"
+      }
+    ],
+    "pruebas_ejecutadas": {
+      "phpunit_total": 134,
+      "phpunit_fallidas": 0,
+      "bdd_escenarios": 25,
+      "bdd_fallidos": 0
+    },
+    "respuesta_a_observaciones": [
+      {
+        "observacion": "1. [seguridad] Rechazo por SCA: 7 avisos altos en Symfony 7.4.26",
+        "accion": "Sin acción mía, según la observación 8. Comprobé que composer.lock tiene http-foundation, http-kernel y mime en v7.4.27. No ejecuté composer audit porque no está entre mis comandos permitidos: la medición queda para el orquestador."
+      },
+      {
+        "observacion": "2. [SEC-HU-021-1 ALTA] symfony/http-foundation 7.4.26",
+        "accion": "Resuelta fuera de esta entrega (SEC-03, integrada desde main): composer.lock indica v7.4.27. Con esa versión pasan PHPUnit (134/134) y los 25 escenarios de @HU-021 y @HU-012."
+      },
+      {
+        "observacion": "3. [SEC-HU-021-2 MEDIA] symfony/mime 7.4.26",
+        "accion": "Resuelta con la misma actualización: composer.lock indica v7.4.27."
+      },
+      {
+        "observacion": "4. [SEC-HU-021-5 BAJA] nginx agrega sus cabeceras a /api y anula la excepción de la vista previa",
+        "accion": "NO CORREGIDA. Confirmé en la configuración que location /api/ no declara add_header y por eso hereda las del servidor. Intenté aplicar la corrección, pero la guardia la bloqueó: src/frontend/docker/ no está entre mis rutas de escritura. El parche está en 'decisiones'. Tampoco hice la petición por el puerto 8080."
+      },
+      {
+        "observacion": "5. [calidad] SE-02 no cumple",
+        "accion": "La causa está corregida con Symfony 7.4.27. Falta que el orquestador repita la medición para confirmarlo."
+      },
+      {
+        "observacion": "6. [calidad] Actualizar los paquetes de Symfony",
+        "accion": "Hecho por una persona en main e integrado en esta rama. No toqué composer.json ni composer.lock."
+      },
+      {
+        "observacion": "7. [calidad, opcional] Unificar el helper de aserción de cabeceras",
+        "accion": "Hecho: assertCabecerasRestrictivas está ahora en ApiTestCase y lo usan las dos clases. Conserva todas las comprobaciones de ambas versiones, incluida la ausencia de X-Powered-By."
+      },
+      {
+        "observacion": "8. [orquestador] Dependencias ya resueltas; no tocar composer",
+        "accion": "Respetado."
+      }
+    ],
+    "decisiones": [
+      "REQUIERE UNA PERSONA (SEC-HU-021-5): añadir dentro de 'location /api/ {' en src/frontend/docker/nginx.conf estas dos líneas: add_header Permissions-Policy \"camera=(), microphone=(), geolocation=()\" always; y add_header Cross-Origin-Opener-Policy \"same-origin\" always; Declarar add_header ahí corta la herencia de las cabeceras del servidor, y la API pasa a definir X-Frame-Options, CSP, nosniff y Referrer-Policy. Es una propuesta sin probar: validar con nginx -t y con una petición a /api por el puerto 8080.",
+      "Efecto secundario de ese parche: las respuestas que genera el propio nginx en /api (413 por archivo de más de 14 MB, 502 si el backend no responde) dejarían de llevar X-Frame-Options, CSP, nosniff y Referrer-Policy. Conviene decidir si se acepta o si se cubre aparte.",
+      "Impacto actual del problema de nginx: la SPA descarga la vista previa y la muestra desde una URL blob: (ArchivosDocumento.vue), no carga la URL de la API en el marco. Por el código, la pantalla no debería verse afectada; no lo comprobé en un navegador.",
+      "Cache-Control: no-store se aplica a toda la API y no solo a las respuestas autenticadas (RN-02), porque /login entrega el token.",
+      "pint --test señala archivos de tests/integration/Api, casi todos por finales de línea (line_ending), incluido ApiTestCase.php, y DigitalizacionApiTest.php por single_quote. Salvo ApiTestCase.php, son archivos que no modifiqué; no cambié el formato."
+    ],
+    "mensaje_commit": "HU-021: unifica la aserción de cabeceras en las pruebas\n\nIteración 2, tras las observaciones de los revisores:\n- assertCabecerasRestrictivas pasa a ApiTestCase y reemplaza los dos\n  helpers duplicados; conserva todas sus comprobaciones.\n- El middleware CabecerasSeguridad no cambia.\n- Los avisos de Symfony se resolvieron en main (SEC-03, 7.4.27).\n\nPendiente: SEC-HU-021-5 (BAJA). nginx sigue agregando sus cabeceras a\n/api en Docker; nginx.conf está fuera de los permisos del agente\ndesarrollador y debe corregirlo una persona.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "alertas_inyeccion": []
+  }
+}

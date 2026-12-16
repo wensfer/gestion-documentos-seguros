@@ -1,0 +1,131 @@
+{
+  "n": "05",
+  "rol": "calidad",
+  "iteracion": 1,
+  "modelo": "sonnet",
+  "inicio": "2026-12-16T14:39:37.218Z",
+  "segundos": 30,
+  "costo_usd": 0.190521,
+  "turnos": 17,
+  "error": false,
+  "permisos_denegados": [],
+  "salida": {
+    "veredicto": "APROBADO",
+    "motivo": "Las 7 métricas medidas en el quality gate cumplen sus umbrales. El orquestador informa 140 pruebas PHPUnit sin fallos y 25 escenarios BDD sin fallos, incluidos los de HU-020 (BDD-020-01 a 05). La lógica nueva es pequeña, está separada en servicio, middleware, modelo, resource y controlador, tiene pruebas de integración y de casos límite, y jscpd no marca clones en los archivos revisados del backend. Quedan solo observaciones menores. FI-01, FI-02, SE-03, SE-04, EF-01, EF-02, US-01 y US-02 no se midieron en local y deben verificarse en el pipeline.",
+    "metricas": [
+      {
+        "id": "AF-01",
+        "resultado": 100,
+        "umbral": ">= 100 %",
+        "estado": "CUMPLE",
+        "comentario": "25 de 25 escenarios pasan."
+      },
+      {
+        "id": "AF-02",
+        "resultado": 100,
+        "umbral": ">= 100 %",
+        "estado": "CUMPLE",
+        "comentario": "140 pruebas, 0 fallidas."
+      },
+      {
+        "id": "FI-01",
+        "resultado": null,
+        "umbral": ">= 70 %",
+        "estado": "SIN_DATOS",
+        "comentario": "Cobertura: se mide en el pipeline."
+      },
+      {
+        "id": "FI-02",
+        "resultado": null,
+        "umbral": ">= 100 %",
+        "estado": "SIN_DATOS",
+        "comentario": "E2E: se mide en el pipeline."
+      },
+      {
+        "id": "MA-01",
+        "resultado": 1.47,
+        "umbral": "< 3 %",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "MA-02",
+        "resultado": 0,
+        "umbral": "<= 0 avisos",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "MA-03",
+        "resultado": 0,
+        "umbral": "<= 0 errores",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "SE-01",
+        "resultado": 0,
+        "umbral": "<= 0 hallazgos",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "SE-02",
+        "resultado": 0,
+        "umbral": "<= 0 paquetes",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "SE-03",
+        "resultado": null,
+        "umbral": "<= 0 secretos",
+        "estado": "SIN_DATOS",
+        "comentario": "Gitleaks: pipeline."
+      },
+      {
+        "id": "SE-04",
+        "resultado": null,
+        "umbral": "<= 0 alertas",
+        "estado": "SIN_DATOS",
+        "comentario": "DAST: pipeline."
+      },
+      {
+        "id": "EF-01",
+        "resultado": null,
+        "umbral": "< 500 ms",
+        "estado": "SIN_DATOS",
+        "comentario": "Carga: pipeline."
+      },
+      {
+        "id": "EF-02",
+        "resultado": null,
+        "umbral": "< 1 %",
+        "estado": "SIN_DATOS",
+        "comentario": "Carga: pipeline."
+      },
+      {
+        "id": "US-01",
+        "resultado": null,
+        "umbral": "<= 0 violaciones",
+        "estado": "SIN_DATOS",
+        "comentario": "Pipeline."
+      },
+      {
+        "id": "US-02",
+        "resultado": null,
+        "umbral": ">= 90 puntos",
+        "estado": "SIN_DATOS",
+        "comentario": "Pipeline."
+      }
+    ],
+    "observaciones": [
+      "docs/arquitectura/openapi.yaml no incluye GET /eventos-seguridad (parámetros tipo y por_pagina, respuestas 401, 403 y 422). El diff no lo actualiza y conviene agregarlo para mantener el contrato de la API.",
+      "docs/seguridad/asvs.md (7.1.4) afirma que cada evento guarda el 'agente de usuario', pero ni la migración ni el servicio lo registran. RN-02 no lo exige, así que hay que corregir el documento o decidir si se agrega el dato.",
+      "docs/seguridad/asvs.md cita escenarios que no corresponden: 7.1.1 (sin contraseñas) cita BDD-020-04 y debería ser BDD-020-02; 7.2.2 (fallas de control de acceso) cita BDD-020-05 y debería ser BDD-020-04.",
+      "La validación y paginación 'por_pagina' (min:1, max:200, valor por defecto 25) de EventoSeguridadController repite la de AlertaController y otros puntos. Son números literales que se podrían centralizar.",
+      "La lista de tipos está en EventoSeguridad::TIPOS y otra vez, escrita a mano, en la restricción CHECK de la migración. Es aceptable en una migración, pero un tipo nuevo exigirá otra migración.",
+      "AuthController ahora busca al usuario antes de comprobar el bloqueo, y cada intento bloqueado inserta una fila. No hay límite ni política de retención, así que la tabla puede crecer mucho ante ataques repetidos. Conviene que lo revise el agente de seguridad o el humano."
+    ],
+    "observaciones_para_desarrollador": [
+      "Agregar GET /eventos-seguridad a docs/arquitectura/openapi.yaml.",
+      "Corregir en docs/seguridad/asvs.md la mención al 'agente de usuario' y las referencias a BDD-020-04 y BDD-020-05."
+    ],
+    "alertas_inyeccion": []
+  }
+}

@@ -108,6 +108,17 @@ erDiagram
         timestamp created_at
     }
 
+    eventos_seguridad {
+        bigint id PK
+        varchar(20) tipo "LOGIN_EXITOSO | LOGIN_FALLIDO | LOGIN_BLOQUEADO | ACCESO_DENEGADO"
+        bigint usuario_id FK "nulo: correo sin usuario"
+        varchar(255) correo "nulo"
+        varchar(45) ip "nulo"
+        varchar(10) metodo
+        varchar(255) ruta
+        timestamp created_at
+    }
+
     clientes             ||--o{ documentos           : "posee"
     tipos_documento      ||--o{ documentos           : "clasifica"
     users                ||--o{ documentos           : "es responsable de"
@@ -122,3 +133,4 @@ erDiagram
     users                |o--o{ historial_documentos : "responsable anterior / nuevo"
     documentos           ||--o{ archivos_documento   : "se respalda en"
     users                ||--o{ archivos_documento   : "digitaliza"
+    users                |o--o{ eventos_seguridad    : "origina"

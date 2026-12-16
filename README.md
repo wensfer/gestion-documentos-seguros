@@ -13,9 +13,9 @@ El Proyecto Final agrega al sistema del Segundo Parcial: arquitectura documentad
 
 | Punto del enunciado | Dónde está |
 |---|---|
-| 3.1 Arquitectura | [`docs/arquitectura/c4.md`](docs/arquitectura/c4.md) (niveles 1, 2 y 3), [`docs/arquitectura/adr/`](docs/arquitectura/adr/) (6 ADR), [`docs/arquitectura/openapi.yaml`](docs/arquitectura/openapi.yaml) |
+| 3.1 Arquitectura | [`docs/arquitectura/c4.md`](docs/arquitectura/c4.md) (niveles 1, 2 y 3), [`docs/arquitectura/adr/`](docs/arquitectura/adr/) (8 ADR), [`docs/arquitectura/openapi.yaml`](docs/arquitectura/openapi.yaml) |
 | 3.2 Implementación | `src/backend`, `src/frontend`; historias Must con BDD en verde; [`.env.example`](.env.example) (nunca `.env`) |
-| 3.3 Seguridad | [`docs/seguridad/`](docs/seguridad/): `modelo-amenazas.md` (DFD + STRIDE), `asvs.md`, `owasp-top10.md`, `owasp-llm-top10.md`, `hallazgos.md` (SEC-01 corregido: `e2f98da` → `fdeaa58`) |
+| 3.3 Seguridad | [`docs/seguridad/`](docs/seguridad/): `modelo-amenazas.md` (DFD + STRIDE), `asvs.md`, `owasp-top10.md`, `owasp-llm-top10.md`, `hallazgos.md` (SEC-01 corregido: `e2f98da` → `fdeaa58`; SEC-03 corregido: `e5a40d8` → `1ceff32`) |
 | 3.4 Calidad | [`docs/calidad/modelo-calidad.md`](docs/calidad/modelo-calidad.md) (métrica, herramienta, umbral, resultado y pirámide de pruebas), [`docs/calidad/umbrales.json`](docs/calidad/umbrales.json) |
 | 3.5 CI/CD | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) + [`tools/quality-gate.mjs`](tools/quality-gate.mjs) |
 | 3.6 Agentes | [`agents/`](agents/README.md): desarrollador, pruebas, seguridad, calidad, documentación y orquestador; flujo, puntos de control humano y plataforma |
@@ -81,7 +81,7 @@ psql -d gestion_documentos -f database/schema.sql
 psql -d gestion_documentos -f database/seed.sql
 ```
 
-El seed crea 5 usuarios **ficticios solo para pruebas locales** (comparten una contraseña de prueba que no se publica en el repositorio: pídala a la autora; no usar ese script en un entorno real), por ejemplo `carla.mendoza@aseguradora.local`, Administrador), 8 clientes, 15 documentos en los tres estados, 2 renovaciones, 19 alertas y 32 eventos de historial. Las fechas son relativas al día en que se ejecuta.
+El seed crea 5 usuarios **ficticios solo para pruebas locales** (comparten una contraseña de prueba que no se publica en el repositorio: pídala a la autora; no usar ese script en un entorno real), por ejemplo `carla.mendoza@aseguradora.local`, Administrador, 8 clientes, 15 documentos en los tres estados, 2 renovaciones, 19 alertas y 32 eventos de historial. Las fechas son relativas al día en que se ejecuta.
 
 ### 2. Sistema completo
 
@@ -120,7 +120,7 @@ npm run bdd             # todos los escenarios de las 22 historias (más de 30 m
 ### 4. Pruebas automatizadas
 
 ```bash
-cd src/backend && php artisan test          # 123 pruebas PHPUnit (tests/unit + tests/integration)
+cd src/backend && php artisan test          # 167 pruebas PHPUnit (tests/unit + tests/integration)
 cd ../.. && npx playwright test -c tests/e2e/playwright.config.mjs   # E2E + accesibilidad (necesita la app en marcha y E2E_PASSWORD)
 k6 run tests/performance/consulta-documentos.k6.js                 # carga (necesita K6_PASSWORD)
 node tools/quality-gate.mjs --permitir-sin-datos                   # compara los reportes de reports/ con los umbrales
@@ -135,6 +135,12 @@ node --test agents/orquestador/guardia.test.mjs              # pruebas de la gua
 ```
 
 Detalle en [`agents/README.md`](agents/README.md).
+
+## Funciones de seguridad agregadas por el ciclo de agentes
+
+- **Eventos de seguridad (HU-020):** se registran los inicios de sesión correctos y fallidos, los bloqueos y los accesos denegados; solo el Administrador los consulta (`GET /api/eventos-seguridad`). `POST /api/login` admite 30 peticiones por minuto e IP. Variables: `TRUSTED_PROXIES` (en Docker vale `*`, seguro solo mientras el backend no publique puertos) y `EVENTOS_SEGURIDAD_RETENCION_DIAS` (365 por defecto, mínimo 30). Ver [ADR-008](docs/arquitectura/adr/ADR-008-registro-eventos-seguridad.md).
+- **Cabeceras de seguridad (HU-021):** middleware global de la API. Ver [ADR-007](docs/arquitectura/adr/ADR-007-cabeceras-seguridad-middleware-global.md).
+- **Cierre de sesiones (HU-022):** al cambiar la propia contraseña se cierran las demás sesiones; "Cerrar todas las sesiones" (`POST /api/logout/todas`) las cierra todas, incluida la actual.
 
 ## Reglas del repositorio
 

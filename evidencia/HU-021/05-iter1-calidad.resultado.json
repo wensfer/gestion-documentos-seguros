@@ -1,0 +1,125 @@
+{
+  "n": "05",
+  "rol": "calidad",
+  "iteracion": 1,
+  "modelo": "sonnet",
+  "inicio": "2026-12-16T14:09:51.201Z",
+  "segundos": 32,
+  "costo_usd": 0.1979154,
+  "turnos": 19,
+  "error": false,
+  "permisos_denegados": [],
+  "salida": {
+    "veredicto": "RECHAZADO",
+    "motivo": "SE-02 no cumple: el quality gate mide 7 vulnerabilidades altas o críticas y el umbral es 0. En composer-audit.json son 7 avisos de severidad alta en symfony/http-foundation, symfony/http-kernel y symfony/mime. No los introduce esta historia, porque el diff no toca dependencias, y los avisos revisados en el reporte están fechados el 2026-12-16. Aun así, la métrica medida NO_CUMPLE. La historia en sí está bien: los escenarios BDD pasan (25/25 en la suite), PHPUnit pasa 134/134 y no hay problemas serios de mantenibilidad.",
+    "metricas": [
+      {
+        "id": "AF-01",
+        "resultado": 100,
+        "umbral": ">= 100 %",
+        "estado": "CUMPLE",
+        "comentario": "25/25 escenarios, incluidos BDD-021-01 a BDD-021-04."
+      },
+      {
+        "id": "AF-02",
+        "resultado": 100,
+        "umbral": ">= 100 %",
+        "estado": "CUMPLE",
+        "comentario": "134 pruebas, 0 fallidas."
+      },
+      {
+        "id": "FI-01",
+        "resultado": null,
+        "umbral": ">= 70 %",
+        "estado": "SIN_DATOS",
+        "comentario": "Cobertura: se mide en el pipeline."
+      },
+      {
+        "id": "FI-02",
+        "resultado": null,
+        "umbral": ">= 100 %",
+        "estado": "SIN_DATOS",
+        "comentario": "E2E: se mide en el pipeline."
+      },
+      {
+        "id": "MA-01",
+        "resultado": 1.5,
+        "umbral": "< 3 %",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "MA-02",
+        "resultado": 0,
+        "umbral": "<= 0 avisos",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "MA-03",
+        "resultado": 0,
+        "umbral": "<= 0 errores",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "SE-01",
+        "resultado": 0,
+        "umbral": "<= 0 hallazgos",
+        "estado": "CUMPLE"
+      },
+      {
+        "id": "SE-02",
+        "resultado": 7,
+        "umbral": "<= 0 paquetes",
+        "estado": "NO_CUMPLE",
+        "comentario": "7 avisos altos de Composer en 3 paquetes de Symfony. npm audit (raíz y frontend) reporta 0."
+      },
+      {
+        "id": "SE-03",
+        "resultado": null,
+        "umbral": "<= 0 secretos",
+        "estado": "SIN_DATOS",
+        "comentario": "Sin reporte de Gitleaks en local."
+      },
+      {
+        "id": "SE-04",
+        "resultado": null,
+        "umbral": "<= 0 alertas",
+        "estado": "SIN_DATOS",
+        "comentario": "DAST con ZAP: se mide en el pipeline."
+      },
+      {
+        "id": "EF-01",
+        "resultado": null,
+        "umbral": "< 500 ms",
+        "estado": "SIN_DATOS"
+      },
+      {
+        "id": "EF-02",
+        "resultado": null,
+        "umbral": "< 1 %",
+        "estado": "SIN_DATOS"
+      },
+      {
+        "id": "US-01",
+        "resultado": null,
+        "umbral": "<= 0 violaciones",
+        "estado": "SIN_DATOS"
+      },
+      {
+        "id": "US-02",
+        "resultado": null,
+        "umbral": ">= 90 puntos",
+        "estado": "SIN_DATOS"
+      }
+    ],
+    "observaciones": [
+      "Menor: las aserciones de cabeceras restrictivas y la CSP esperada están repetidas en CabecerasSeguridadApiTest (assertCabecerasRestrictivas) y CabecerasSeguridadCasosLimiteApiTest (assertCabeceras). Solo difieren en la comprobación de X-Powered-By; conviene un único helper en ApiTestCase o en un trait.",
+      "Menor: en BDD-021-04, el paso 'no trae la cabecera X-Frame-Options con DENY' también pasaría con SAMEORIGIN u otro valor, y el escenario no comprueba el origen de FRONTEND_URL. Las pruebas PHPUnit sí cubren ambas cosas (assertHeaderMissing y CSP exacta).",
+      "Para el humano, sin cambiar el umbral: SE-02 está definido en 'paquetes', pero tools/quality-gate.mjs cuenta avisos en Composer. El valor 7 corresponde a 3 paquetes. El veredicto es el mismo con cualquiera de los dos conteos."
+    ],
+    "observaciones_para_desarrollador": [
+      "Para desbloquear SE-02: actualizar symfony/http-foundation, symfony/http-kernel y symfony/mime a versiones corregidas (por ejemplo, con composer update sobre esos paquetes y sus dependencias), y volver a ejecutar composer audit y las pruebas. Puede hacerse en un cambio aparte, porque no es un defecto del código de HU-021.",
+      "Opcional: unificar el helper de aserción de cabeceras de las dos clases de prueba."
+    ],
+    "alertas_inyeccion": []
+  }
+}

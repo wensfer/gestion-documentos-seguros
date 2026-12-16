@@ -1,0 +1,13 @@
+{
+  "n": "12",
+  "rol": "seguridad",
+  "iteracion": 3,
+  "modelo": "opus",
+  "inicio": "2026-12-16T14:58:33.619Z",
+  "segundos": 2,
+  "costo_usd": 0,
+  "turnos": 1,
+  "error": true,
+  "permisos_denegados": [],
+  "salida": null
+}

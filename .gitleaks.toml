@@ -1,0 +1,10 @@
+title = "Gitleaks: reglas por defecto más una excepción puntual"
+
+[extend]
+useDefault = true
+
+# Falso positivo: texto ficticio de EventosSeguridadBordesApiTest.php (HU-020), que
+# comprueba que el cuerpo de la petición NO se guarda. No es una credencial.
+[allowlist]
+description = "Valor ficticio de una prueba de HU-020"
+regexes = ['''^CuerpoPrivado99$''']

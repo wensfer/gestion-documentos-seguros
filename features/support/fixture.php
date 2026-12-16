@@ -16,7 +16,8 @@
  *   php features/support/fixture.php vencimiento < json    ({codigo, vencimiento}) cambia la fecha guardada sin historial
  *   php features/support/fixture.php clave      < json     ({correo}) escribe la contraseña tal como está almacenada
  *   php features/support/fixture.php ids                   (JSON: ids de usuarios, clientes, tipos y documentos)
- *   php features/support/fixture.php contar     < json     ({tabla}) escribe el total de filas
+ *   php features/support/fixture.php eventos-seguridad     (JSON: filas de eventos_seguridad) HU-020
+ *   php features/support/fixture.php contar     < json    ({tabla}) escribe el total de filas
  *
  * La base se toma de las variables de entorno (DB_DATABASE). Por seguridad se
  * niega a trabajar sobre la base de desarrollo "backend".
@@ -298,6 +299,15 @@ switch ($accion) {
             'tipos' => TipoDocumento::query()->pluck('id', 'nombre'),
             'documentos' => Documento::query()->pluck('id', 'codigo'),
         ], JSON_UNESCAPED_UNICODE) . "\n";
+        exit(0);
+
+    case 'eventos-seguridad':
+        // HU-020: filas completas (todas las columnas), para comprobar también lo que NO deben guardar.
+        echo DB::table('eventos_seguridad')
+            ->leftJoin('users', 'users.id', '=', 'eventos_seguridad.usuario_id')
+            ->orderBy('eventos_seguridad.id')
+            ->get(['eventos_seguridad.*', 'users.email as usuario'])
+            ->toJson(JSON_UNESCAPED_UNICODE) . "\n";
         exit(0);
 
     case 'contar':

@@ -1,0 +1,69 @@
+{
+  "n": "01",
+  "rol": "desarrollador",
+  "iteracion": 1,
+  "modelo": "opus",
+  "inicio": "2026-12-16T03:46:36.641Z",
+  "segundos": 1393,
+  "costo_usd": 1.3092172000000002,
+  "turnos": 6,
+  "error": false,
+  "permisos_denegados": [
+    {
+      "herramienta": "Grep",
+      "entrada": "{\"pattern\":\"^\\\\d+ (scenarios|steps)|^\\\\s+\\\\d+\\\\) |Error|✖|^Failures|^Undefined\",\"path\":\"~\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\98e1f36638ed92e5\\\\7df0a6c5-c8f8-4525-a5df-d4840de605ad\\\\tasks\\\\b"
+    }
+  ],
+  "salida": {
+    "resumen": "Sustituye a mi entrega anterior, que daba los escenarios BDD como no ejecutados.\nImplementada la HU-021 con un middleware global (CabecerasSeguridad) que pone las cabeceras en todas las respuestas de /api, incluidos los errores, y relaja los marcos solo en la vista previa entregada con éxito.\nResultados: PHPUnit 129 en verde (6 nuevas); PHPStan sin errores; @HU-021 5 de 5 escenarios; @HU-017 y @HU-012 35 de 35.\nSIN RESULTADO: la suite BDD completa, lanzada en segundo plano, terminó con código 1 y sin ninguna salida. No sé si la cortó el límite de tiempo o si hubo fallos, así que las demás historias no están verificadas con BDD.\nPENDIENTE FUERA DE MI ÁMBITO: con Docker, nginx añade X-Frame-Options DENY y frame-ancestors 'none' a /api, así que CA-04 no se cumple a través del proxy hasta corregir nginx.conf (ver decisiones).",
+    "archivos_modificados": [
+      "src/backend/app/Http/Middleware/CabecerasSeguridad.php",
+      "src/backend/app/Providers/AppServiceProvider.php",
+      "src/backend/routes/api.php",
+      "features/step_definitions/cabeceras.steps.js",
+      "features/step_definitions/digitalizacion.steps.js",
+      "tests/integration/Api/CabecerasSeguridadApiTest.php"
+    ],
+    "criterios_implementados": [
+      {
+        "ca": "CA-01",
+        "como": "El middleware global pone nosniff, X-Frame-Options DENY, Referrer-Policy no-referrer y la CSP restrictiva en toda respuesta de /api, también en los errores.",
+        "prueba": "BDD-021-01 (2 ejemplos) y CabecerasSeguridadApiTest: test_las_respuestas_de_error_llevan_las_cabeceras, test_los_datos_autenticados_llevan_las_cabeceras_y_no_se_guardan_en_cache"
+      },
+      {
+        "ca": "CA-02",
+        "como": "Se quita X-Powered-By de la respuesta de Laravel y, con header_remove, la que agrega PHP.",
+        "prueba": "BDD-021-02 (servidor PHP real) y CabecerasSeguridadApiTest: test_la_api_no_revela_la_tecnologia_del_servidor"
+      },
+      {
+        "ca": "CA-03",
+        "como": "Cache-Control: no-store en toda la API.",
+        "prueba": "BDD-021-03 y CabecerasSeguridadApiTest: test_los_datos_autenticados_llevan_las_cabeceras_y_no_se_guardan_en_cache"
+      },
+      {
+        "ca": "CA-04",
+        "como": "La vista previa responde frame-ancestors 'self' más el origen de FRONTEND_URL, sin X-Frame-Options. Sus errores y la descarga siguen sin admitir marcos. Cumplido en la API; a través del proxy nginx falta corregir nginx.conf.",
+        "prueba": "BDD-021-04 y CabecerasSeguridadApiTest: test_la_vista_previa_solo_admite_marcos_del_sitio_y_de_la_spa, test_un_frontend_url_invalido_no_amplia_los_marcos_permitidos, test_la_descarga_y_los_errores_de_la_vista_previa_no_admiten_marcos"
+      }
+    ],
+    "pruebas_ejecutadas": {
+      "phpunit_total": 129,
+      "phpunit_fallidas": 0,
+      "bdd_escenarios": 40,
+      "bdd_fallidos": 0
+    },
+    "decisiones": [
+      "ACCIÓN HUMANA: src/frontend/docker/nginx.conf está fuera de mi ámbito de escritura. Su bloque 'location /api/' hereda las cabeceras del servidor y las suma a las de la API, lo que bloquea mostrar la URL de la vista previa en un marco. Propuesta: declarar dentro de ese bloque solo add_header Permissions-Policy y Cross-Origin-Opener-Policy, con lo que deja de heredar el resto. Contrapartida: los errores que genera el propio nginx en /api (413, 502) quedarían sin las demás cabeceras. La SPA actual carga el archivo con fetch y lo muestra como blob:, no con la URL directa en el marco.",
+      "Falta obtener un resultado de la suite BDD completa: tarda más de 10 minutos y mi ejecución terminó con código 1 sin salida. Los 40 escenarios informados son @HU-021 (5) más @HU-017 y @HU-012 (35).",
+      "El middleware se registra en AppServiceProvider y no en bootstrap/app.php, donde están los alias de los demás, porque la guardia no me permite escribir en bootstrap/. Un humano puede moverlo a withMiddleware con $middleware->prepend(...).",
+      "no-store se aplica a toda la API y no solo a las respuestas autenticadas, porque /api/login entrega el token.",
+      "De FRONTEND_URL se usa solo el origen (esquema, host y puerto). Si no es una URL http(s) válida se ignora y queda solo 'self'.",
+      "La vista previa conserva default-src 'none'. No probé en un navegador real cómo muestra el PDF al abrir su URL directamente.",
+      "Pint --test avisa de formato en 6 archivos que no modifiqué (modelos y ReglaNegocioException); no los toqué. ESLint no se pudo ejecutar en features/: no hay eslint.config en la raíz.",
+      "No incluir en el commit src/backend/storage/framework/bdd-hoy.txt: es un archivo generado por los escenarios BDD y aparece sin seguimiento en git."
+    ],
+    "mensaje_commit": "HU-021: cabeceras de seguridad en la API\n\n- Middleware global CabecerasSeguridad: nosniff, X-Frame-Options DENY,\n  Referrer-Policy y CSP restrictiva en todas las respuestas de /api,\n  incluidos los errores (RN-01); sin X-Powered-By (CA-02).\n- Cache-Control: no-store en toda la API (RN-02).\n- La vista previa de la copia digital admite marcos solo del propio\n  sitio y del origen de FRONTEND_URL (RN-03).\n- Pasos BDD de HU-021 y pruebas de integración de las cabeceras.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "alertas_inyeccion": [],
+    "respuesta_a_observaciones": []
+  }
+}

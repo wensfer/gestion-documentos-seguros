@@ -1,0 +1,137 @@
+{
+  "n": "08",
+  "rol": "seguridad",
+  "iteracion": 2,
+  "modelo": "opus",
+  "inicio": "2026-12-16T14:26:23.640Z",
+  "segundos": 72,
+  "costo_usd": 0.5389544,
+  "turnos": 28,
+  "error": false,
+  "permisos_denegados": [],
+  "salida": {
+    "veredicto": "APROBADO",
+    "motivo": "No hay hallazgos CRÍTICOS, ALTOS ni MEDIOS. El middleware global CabecerasSeguridad cumple RN-01 a RN-03. Cubre también 401, 403, 404, 405, 422, 500 y el preflight CORS. La excepción de marcos se limita a la respuesta exitosa de la ruta nombrada archivos.vista, y FRONTEND_URL se valida antes de entrar en la CSP. La ruta conserva auth:sanctum, 'activo' y Gate::authorize('view'). Semgrep, PHPStan, composer audit y npm audit no reportan hallazgos; los 7 avisos de ESLint son falsos positivos preexistentes fuera del diff. Se informan 1 hallazgo BAJO (nginx duplica y contradice las cabeceras de la API; falla hacia el lado restrictivo) y 3 INFORMATIVOS, incluido el de ESLint. Revisión estática: no se ejecutó la aplicación y no había reporte de ZAP entre las entradas.",
+    "hallazgos": [
+      {
+        "id": "SEC-HU-021-1",
+        "severidad": "BAJA",
+        "titulo": "nginx agrega sus propias cabeceras a /api: quedan duplicadas y contradicen la excepción de la vista previa",
+        "archivo": "src/backend/app/Http/Middleware/CabecerasSeguridad.php",
+        "linea": 33,
+        "descripcion": "En el despliegue Docker, `location /api/` (src/frontend/docker/nginx.conf:18-24) no define add_header, por lo que hereda los del bloque server (líneas 11-16) y los suma a los que ya envía Laravel. Según la configuración, las respuestas de la API saldrían con X-Frame-Options, X-Content-Type-Options, Referrer-Policy y Content-Security-Policy repetidas. En /api/archivos/{id}/vista, nginx repone `X-Frame-Options: DENY` y `frame-ancestors 'none'`, que el middleware quita a propósito (línea 36 del middleware). El navegador aplica todas las CSP a la vez, así que gana la más restrictiva: no se abre ninguna exposición. La vista previa actual tampoco se rompe, porque la SPA descarga el archivo y lo muestra con una URL blob: (ArchivosDocumento.vue:141). Sin embargo, RN-03 no se cumple a nivel de cabeceras detrás del proxy, y las pruebas no lo detectan porque llaman directamente a Laravel. Deducido de la configuración, no medido en ejecución.",
+        "recomendacion": "Dejar una sola fuente de cabeceras para /api. En `location /api/` de nginx.conf, usar proxy_hide_header para las cabeceras repetidas solo si nginx pasa a ser la fuente; o, preferible, declarar ahí únicamente las que Laravel no envía (`add_header Permissions-Policy ... always;` y `add_header Cross-Origin-Opener-Policy ... always;`), lo que anula la herencia del bloque server. Comprobar las cabeceras de /api/login y de la vista previa a través del puerto 8080 en el trabajo docker-dast.",
+        "fuente": "REVISION_MANUAL",
+        "cwe": "CWE-16",
+        "owasp_top10": "A02:2025",
+        "asvs": "14.4.3, 14.4.7",
+        "stride": "Spoofing (T-02)",
+        "es_falso_positivo": false
+      },
+      {
+        "id": "SEC-HU-021-2",
+        "severidad": "INFORMATIVA",
+        "titulo": "No se encontró Strict-Transport-Security (HSTS) en la API, nginx ni la documentación",
+        "archivo": "src/backend/app/Http/Middleware/CabecerasSeguridad.php",
+        "linea": 31,
+        "descripcion": "El modelo de amenazas asume HTTPS en producción para las credenciales y el token Bearer, pero ni el middleware ni nginx.conf envían HSTS, y docs/seguridad no lo menciona. No forma parte de RN-01, y en el despliegue local por HTTP la cabecera no tendría efecto, por lo que no bloquea la historia.",
+        "recomendacion": "Agregar `Strict-Transport-Security: max-age=31536000; includeSubDomains` en el punto donde termina TLS en producción y registrar ASVS 14.4.5 en docs/seguridad/asvs.md como cumplido o pendiente.",
+        "fuente": "REVISION_MANUAL",
+        "cwe": "CWE-319",
+        "owasp_top10": "A02:2025",
+        "asvs": "14.4.5",
+        "stride": "Information disclosure",
+        "es_falso_positivo": false
+      },
+      {
+        "id": "SEC-HU-021-3",
+        "severidad": "INFORMATIVA",
+        "titulo": "La matriz ASVS cita un escenario equivocado como evidencia de no-store",
+        "archivo": "docs/seguridad/asvs.md",
+        "linea": 112,
+        "descripcion": "El control 8.1.1 cita BDD-021-02 (ausencia de X-Powered-By) como evidencia de `Cache-Control: no-store`, cuando el escenario que lo comprueba es BDD-021-03. Está fuera del diff y no afecta la seguridad del código, solo la trazabilidad.",
+        "recomendacion": "Cambiar la referencia a BDD-021-03 en la fila 8.1.1.",
+        "fuente": "REVISION_MANUAL",
+        "owasp_top10": "A02:2025",
+        "asvs": "8.1.1",
+        "es_falso_positivo": false
+      },
+      {
+        "id": "SEC-HU-021-4",
+        "severidad": "INFORMATIVA",
+        "titulo": "7 avisos security/detect-object-injection de ESLint en el frontend",
+        "archivo": "src/frontend/src/boot/api.js",
+        "linea": 40,
+        "descripcion": "Avisos de nivel warning en api.js, DocumentoDetallePage.vue (2), DocumentoFormPage.vue (2), UsuariosPage.vue y utils/formato.js. Son preexistentes: el diff no toca src/frontend. Falso positivo: los accesos por clave revisados leen tablas constantes de etiquetas (por ejemplo ROLES y ESTADOS_DOCUMENTO) o copian campos en objetos locales usando las claves del propio formulario o de los parámetros armados por la SPA. No se ejecuta ninguna función elegida por el usuario.",
+        "recomendacion": "No requiere cambios en esta historia. Opcionalmente, usar Map u Object.fromEntries para eliminar el ruido.",
+        "fuente": "SAST",
+        "cwe": "CWE-1321",
+        "owasp_top10": "A05:2025",
+        "es_falso_positivo": true
+      }
+    ],
+    "controles_verificados": [
+      {
+        "control": "RN-01 / CA-01: cabeceras en todas las respuestas de /api (A02, ASVS 14.4)",
+        "estado": "CUMPLE",
+        "evidencia": "Middleware antepuesto a la pila global (AppServiceProvider.php:29). Las pruebas cubren 200, 401, 403, 404, 405, 422, 500 y el preflight; las dos clases de HU-021 pasan sus 11 pruebas según junit.xml."
+      },
+      {
+        "control": "CA-02: sin X-Powered-By (T-04)",
+        "estado": "CUMPLE",
+        "evidencia": "CabecerasSeguridad.php:45-48 la quita de la respuesta y de PHP; además expose_php=Off en src/backend/Dockerfile:21. BDD-021-02."
+      },
+      {
+        "control": "RN-02 / CA-03: Cache-Control no-store (ASVS 8.2.1)",
+        "estado": "CUMPLE",
+        "evidencia": "CabecerasSeguridad.php:42 lo aplica a toda la API, incluido /login, que entrega el token. BDD-021-03 y test_el_inicio_de_sesion_no_se_guarda_en_cache."
+      },
+      {
+        "control": "RN-03 / CA-04: excepción de marcos limitada a la vista previa (T-02)",
+        "estado": "CUMPLE",
+        "evidencia": "Solo con routeIs('archivos.vista') y respuesta exitosa. La descarga, el 403 y el 401 conservan DENY y 'none'. Verificado en Laravel; detrás de nginx ver SEC-HU-021-1."
+      },
+      {
+        "control": "Inyección en cabeceras o CSP mediante FRONTEND_URL (A05)",
+        "estado": "CUMPLE",
+        "evidencia": "origenesDeLaSpa() solo acepta esquema, host y puerto con una expresión anclada; ante '*', ';' o varios orígenes queda en 'self'. El valor viene de la configuración, no del usuario. Hay prueba con valores inválidos."
+      },
+      {
+        "control": "Control de acceso (A01, ASVS V4)",
+        "estado": "CUMPLE",
+        "evidencia": "La ruta vista solo recibe un nombre; sigue dentro de auth:sanctum y 'activo', con Gate::authorize('view') en ArchivoDocumentoController.php:57. Se prueba el 403 para otro responsable y el 401 sin sesión."
+      },
+      {
+        "control": "Inyección SQL, XSS y logs (A05)",
+        "estado": "CUMPLE",
+        "evidencia": "El diff no agrega consultas, v-html, {!! !!} ni logs. Semgrep: results vacío y CabecerasSeguridad.php figura en el reporte."
+      },
+      {
+        "control": "Datos sensibles y secretos en el diff (A04, ASVS V8)",
+        "estado": "CUMPLE",
+        "evidencia": "Sin secretos reales; 'Secreta123' es un dato de prueba."
+      },
+      {
+        "control": "Manejo de errores (A10, ASVS 7.4.1)",
+        "estado": "CUMPLE",
+        "evidencia": "Los errores conservan las cabeceras restrictivas, incluido el 500 (test_un_error_interno_lleva_las_cabeceras). APP_DEBUG es false por defecto en docker-compose.yml:9."
+      },
+      {
+        "control": "Dependencias (SCA)",
+        "estado": "CUMPLE",
+        "evidencia": "composer-audit.json sin avisos; npm-audit-raiz y npm-audit-frontend con 0 vulnerabilidades."
+      },
+      {
+        "control": "Autenticación y sesiones (A07, ASVS V2/V3)",
+        "estado": "NO_APLICA",
+        "evidencia": "El diff no cambia el login, los tokens ni los límites de intentos."
+      },
+      {
+        "control": "Registro y monitoreo (A09, ASVS V7)",
+        "estado": "NO_APLICA",
+        "evidencia": "La historia no agrega ni modifica eventos de seguridad."
+      }
+    ],
+    "alertas_inyeccion": []
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "n": "03",
+  "rol": "seguridad",
+  "iteracion": 1,
+  "modelo": "opus",
+  "inicio": "2026-12-16T14:51:42.980Z",
+  "segundos": 72,
+  "costo_usd": 0.6597316,
+  "turnos": 38,
+  "error": false,
+  "permisos_denegados": [],
+  "salida": {
+    "veredicto": "APROBADO",
+    "motivo": "Sin hallazgos CRITICA, ALTA ni MEDIA. El cambio mitiga T-07 y cumple ASVS 3.3.3: las rutas están bajo auth:sanctum + activo, la revocación usa solo la relación tokens() del usuario autenticado (no recibe ids, sin IDOR), y el cambio de contraseña exige la actual y es atómico con la revocación. Mediciones: PHPUnit 132/132, BDD 23/23, Semgrep 0, PHPStan 0, composer/npm audit 0. Quedan 3 hallazgos BAJA (sin límite de intentos en la contraseña actual, preexistente; sin evento de seguridad; carrera con un login simultáneo) y 1 falso positivo de ESLint. No bloquean.",
+    "hallazgos": [
+      {
+        "id": "SEC-HU-022-1",
+        "severidad": "BAJA",
+        "titulo": "PUT /me/password no limita los intentos fallidos de la contraseña actual",
+        "archivo": "src/backend/app/Http/Controllers/Api/AuthController.php",
+        "linea": 98,
+        "descripcion": "La regla current_password:sanctum permite probar contraseñas sin límite con un token válido; el RateLimiter solo protege /login y la ruta no tiene throttle. Con un token robado se podría adivinar la contraseña y, desde esta historia, el cambio expulsa además a todas las sesiones del titular. Es un defecto preexistente que el diff no introduce. Se clasifica BAJA porque requiere un token ya robado, el token expira a las 8 h, bcrypt con 12 rondas frena los intentos y el titular puede usar 'cerrar todas las sesiones'.",
+        "recomendacion": "Aplicar un RateLimiter por usuario (por ejemplo, clave 'password:'.$usuario->id, 5 fallos en 15 minutos, respuesta 429 BLOQUEO_TEMPORAL) o un middleware throttle en la ruta PUT /me/password, con su prueba.",
+        "fuente": "REVISION_MANUAL",
+        "cwe": "CWE-307",
+        "owasp_top10": "A07:2025",
+        "asvs": "2.2.1",
+        "stride": "Spoofing",
+        "es_falso_positivo": false
+      },
+      {
+        "id": "SEC-HU-022-2",
+        "severidad": "BAJA",
+        "titulo": "El cambio de contraseña y el cierre de todas las sesiones no dejan evento de seguridad",
+        "archivo": "src/backend/app/Services/SesionUsuarioService.php",
+        "linea": 19,
+        "descripcion": "Ni cambiarContrasena ni cerrarTodas registran quién, cuándo y desde qué IP se hizo la operación, así que no habría rastro para investigar un secuestro de cuenta. En esta rama no existe todavía la tabla eventos_seguridad (HU-020 está en otra rama) y la historia no pide el registro, por lo que no bloquea.",
+        "recomendacion": "Cuando se integre HU-020, registrar eventos como CONTRASENA_CAMBIADA y SESIONES_CERRADAS con usuario, IP, agente de usuario y fecha, sin contraseñas ni tokens.",
+        "fuente": "REVISION_MANUAL",
+        "cwe": "CWE-778",
+        "owasp_top10": "A09:2025",
+        "asvs": "7.1.3",
+        "stride": "Repudiation",
+        "es_falso_positivo": false
+      },
+      {
+        "id": "SEC-HU-022-3",
+        "severidad": "BAJA",
+        "titulo": "Un login simultáneo con la contraseña anterior puede sobrevivir a la revocación",
+        "archivo": "src/backend/app/Services/SesionUsuarioService.php",
+        "linea": 24,
+        "descripcion": "La transacción no bloquea la fila del usuario. Un login que ya verificó la contraseña anterior (AuthController.php:54) pero crea su token (línea 63) después del delete conserva una sesión válida. La ventana es de milisegundos, exige conocer la contraseña anterior y el token expira a las 8 h. Deducido por lectura del código; no se reprodujo.",
+        "recomendacion": "Bloquear la fila del usuario con lockForUpdate en la transacción del cambio y, en login, verificar la contraseña y crear el token dentro de una transacción con el mismo bloqueo.",
+        "fuente": "REVISION_MANUAL",
+        "cwe": "CWE-362",
+        "owasp_top10": "A07:2025",
+        "asvs": "3.3.3",
+        "stride": "Spoofing",
+        "es_falso_positivo": false
+      },
+      {
+        "id": "SEC-HU-022-4",
+        "severidad": "INFORMATIVA",
+        "titulo": "Avisos security/detect-object-injection de ESLint en archivos ajenos al cambio",
+        "archivo": "src/frontend/src/boot/api.js",
+        "linea": 40,
+        "descripcion": "ESLint da avisos (no errores) en api.js, DocumentoDetallePage.vue, DocumentoFormPage.vue, UsuariosPage.vue y formato.js, ninguno modificado por el diff. Falso positivo: son lecturas de diccionarios constantes con valores de la API (estado, rol, evento) o asignaciones con claves de objetos definidos por la propia SPA; ninguna clave la elige un atacante para escribir en un prototipo ni para ejecutar código.",
+        "recomendacion": "No requiere cambio en esta historia. Opcional: usar Map en los diccionarios o documentar la excepción de la regla.",
+        "fuente": "SAST",
+        "cwe": "CWE-1321",
+        "owasp_top10": "A05:2025",
+        "asvs": "5.1.2",
+        "stride": "Tampering",
+        "es_falso_positivo": true
+      }
+    ],
+    "controles_verificados": [
+      {
+        "control": "ASVS 3.3.3 - Cerrar las demás sesiones al cambiar la contraseña",
+        "estado": "CUMPLE",
+        "evidencia": "SesionUsuarioService.php:24-27 (whereKeyNot del token actual); BDD-022-01; CerrarSesionesApiTest y CerrarSesionesBordesApiTest en todos los roles"
+      },
+      {
+        "control": "ASVS 3.3.4 - Cerrar las sesiones activas",
+        "estado": "CUMPLE",
+        "evidencia": "POST /logout/todas (routes/api.php:26), SesionUsuarioService.php:33; BDD-022-02. Solo se verificó el cierre; la historia no pide listar sesiones"
+      },
+      {
+        "control": "ASVS 3.3.1 - El cierre invalida el token en el servidor",
+        "estado": "CUMPLE",
+        "evidencia": "Se borran los tokens en la base; las pruebas comprueban 401 con tokens reales"
+      },
+      {
+        "control": "ASVS 4.1.1 / A01 - Autenticación en la API",
+        "estado": "CUMPLE",
+        "evidencia": "Ruta dentro del grupo auth:sanctum + activo (routes/api.php:23-27); pruebas sin sesión y con usuario inactivo devuelven 401"
+      },
+      {
+        "control": "ASVS 4.2.1 / A01 - Protección contra IDOR",
+        "estado": "CUMPLE",
+        "evidencia": "Opera solo sobre $request->user()->tokens(), sin ids de entrada; BDD-022-03 confirma que la sesión ajena sigue activa"
+      },
+      {
+        "control": "ASVS 2.1.6 / 3.7.1 - El cambio exige la contraseña actual",
+        "estado": "CUMPLE",
+        "evidencia": "AuthController.php:98 current_password:sanctum; un cambio rechazado no cierra sesiones (prueba)"
+      },
+      {
+        "control": "ASVS 2.2.1 - Controles contra fuerza bruta",
+        "estado": "NO_CUMPLE",
+        "evidencia": "Login sí limitado (AuthController.php:43); PUT /me/password sin límite, defecto preexistente: SEC-HU-022-1 (BAJA)"
+      },
+      {
+        "control": "ASVS 5.3.4 / A05 - Inyección SQL y XSS",
+        "estado": "CUMPLE",
+        "evidencia": "Solo Eloquent en el diff, sin v-html ni consultas concatenadas; Semgrep 0 resultados y 0 errores"
+      },
+      {
+        "control": "ASVS V8 / A04 - Datos sensibles",
+        "estado": "CUMPLE",
+        "evidencia": "Las respuestas solo llevan un mensaje; contraseña con cast hashed (User.php:60); el diff no escribe en logs"
+      },
+      {
+        "control": "ASVS 7.1.3 / A09 - Registro de eventos de seguridad",
+        "estado": "NO_CUMPLE",
+        "evidencia": "Sin evento para estas operaciones; depende de HU-020, que no está en esta rama: SEC-HU-022-2 (BAJA)"
+      },
+      {
+        "control": "A10 - Condiciones excepcionales",
+        "estado": "CUMPLE",
+        "evidencia": "Cambio y revocación en DB::transaction; si la petición falla, la SPA conserva la sesión y avisa (stores/auth.js:59-63, PerfilPage.vue)"
+      },
+      {
+        "control": "A02 - Configuración (cabeceras, debug, CORS)",
+        "estado": "NO_APLICA",
+        "evidencia": "El diff no modifica configuración"
+      },
+      {
+        "control": "A03 / SCA - Dependencias",
+        "estado": "CUMPLE",
+        "evidencia": "composer-audit.json, npm-audit-frontend.json y npm-audit-raiz.json con 0 vulnerabilidades; el diff no agrega dependencias"
+      }
+    ],
+    "alertas_inyeccion": []
+  }
+}

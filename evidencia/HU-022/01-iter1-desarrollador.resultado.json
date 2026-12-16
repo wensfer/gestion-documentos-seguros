@@ -1,0 +1,67 @@
+{
+  "n": "01",
+  "rol": "desarrollador",
+  "iteracion": 1,
+  "modelo": "opus",
+  "inicio": "2026-12-16T14:32:14.798Z",
+  "segundos": 511,
+  "costo_usd": 0.867031,
+  "turnos": 57,
+  "error": false,
+  "permisos_denegados": [
+    {
+      "herramienta": "Bash",
+      "entrada": "{\"command\":\"cat features/seguridad/HU-022*.feature; ls features features/step_definitions features/support src/backend/tests/integration src/backend/app/Services src/backend/app/Http/Controllers; cat "
+    },
+    {
+      "herramienta": "Bash",
+      "entrada": "{\"command\":\"cat features/support/*.js; ls evidencia evidencia/HU-022\"}"
+    }
+  ],
+  "salida": {
+    "resumen": "Al cambiar la propia contraseña se revocan los demás tokens del usuario, en la misma transacción, y sigue abierta la sesión desde la que se hizo el cambio (RN-01).\nLa operación nueva POST /api/logout/todas cierra todas las sesiones propias, incluida la actual (RN-02), sin tocar las de otros usuarios (CA-03).\nLa lógica está en SesionUsuarioService. En \"Mi cuenta\" hay un botón \"Cerrar todas las sesiones\" con confirmación.\nSe agregaron los pasos BDD de HU-022 y 4 pruebas de integración con tokens reales.\nVerificado en verde: PHPUnit completo (127), BDD de HU-022 y HU-012 (23 escenarios), PHPStan sin errores y ESLint en los dos archivos de la SPA modificados.\nNo verificado: la pantalla nueva no se probó en navegador ni con las pruebas E2E/axe, y no se ejecutó la suite BDD completa.",
+    "archivos_modificados": [
+      "src/backend/app/Services/SesionUsuarioService.php",
+      "src/backend/app/Http/Controllers/Api/AuthController.php",
+      "src/backend/routes/api.php",
+      "src/frontend/src/pages/PerfilPage.vue",
+      "src/frontend/src/stores/auth.js",
+      "features/step_definitions/seguridad.steps.js",
+      "tests/integration/Api/CerrarSesionesApiTest.php"
+    ],
+    "criterios_implementados": [
+      {
+        "ca": "CA-01",
+        "como": "PUT /api/me/password llama a SesionUsuarioService::cambiarContrasena, que guarda la contraseña y borra en una transacción los tokens del usuario distintos del actual. Si el cambio se rechaza, no se cierra ninguna sesión.",
+        "prueba": "BDD-022-01; CerrarSesionesApiTest::test_cambiar_la_contrasena_cierra_las_otras_sesiones_y_conserva_la_actual y test_un_cambio_de_contrasena_rechazado_no_cierra_sesiones"
+      },
+      {
+        "ca": "CA-02",
+        "como": "POST /api/logout/todas (requiere sesión) borra todos los tokens del usuario autenticado, incluido el actual.",
+        "prueba": "BDD-022-02; CerrarSesionesApiTest::test_cerrar_todas_revoca_todas_las_sesiones_propias_y_ninguna_ajena y test_cerrar_todas_exige_sesion"
+      },
+      {
+        "ca": "CA-03",
+        "como": "El borrado se hace sobre la relación tokens() del usuario autenticado; la ruta no recibe ningún identificador de usuario.",
+        "prueba": "BDD-022-03; CerrarSesionesApiTest::test_cerrar_todas_revoca_todas_las_sesiones_propias_y_ninguna_ajena"
+      }
+    ],
+    "pruebas_ejecutadas": {
+      "phpunit_total": 127,
+      "phpunit_fallidas": 0,
+      "bdd_escenarios": 23,
+      "bdd_fallidos": 0
+    },
+    "decisiones": [
+      "La ruta elegida es POST /api/logout/todas, junto a /logout. La historia no define la ruta y falta agregarla a docs/arquitectura/openapi.yaml, porque el agente no puede escribir en docs/.",
+      "Cerrar todas las sesiones no pide la contraseña: la interfaz solo pide confirmación. Quien tenga un token robado podría cerrar las sesiones del usuario, pero no obtiene acceso adicional.",
+      "El mensaje de éxito de PUT /api/me/password ahora es \"Contraseña actualizada. Se cerraron sus demás sesiones.\"",
+      "SesionUsuarioService supone que siempre hay un token Bearer actual, porque la API no usa statefulApi. Si más adelante se habilitan sesiones por cookie de Sanctum, habrá que revisar cambiarContrasena.",
+      "No se registran eventos de seguridad por estos cierres: no se encontró en el código ningún registro de eventos de HU-020. Al implementarla convendría incluirlos.",
+      "Si falla el cierre de todas las sesiones, la SPA mantiene la sesión local y muestra el error, a diferencia del cierre normal, para no dar a entender que las demás sesiones se cerraron."
+    ],
+    "respuesta_a_observaciones": [],
+    "mensaje_commit": "HU-022: cerrar las demás sesiones del usuario\n\n- Al cambiar la propia contraseña se revocan los demás tokens y sigue\n  abierta la sesión actual (RN-01), en una sola transacción.\n- POST /api/logout/todas cierra todas las sesiones propias, incluida la\n  actual (RN-02), sin afectar a otros usuarios (CA-03).\n- SPA: opción \"Cerrar todas las sesiones\" en Mi cuenta, con confirmación.\n- Pasos BDD de HU-022 y pruebas de integración con tokens reales.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "alertas_inyeccion": []
+  }
+}

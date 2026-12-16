@@ -11,7 +11,15 @@ info:
 
     Errores: 401 sin token o token vencido; 403 sin permiso (`{"message","codigo"}`); 404 recurso
     inexistente; 422 validación (`{"message","errors"}`) o regla de negocio (`{"message","codigo"}`);
-    429 bloqueo por intentos de login.
+    429 bloqueo por intentos de login o límite de peticiones de login por IP.
+
+    Cabeceras de seguridad (HU-021, ADR-007): las respuestas de `/api` que genera Laravel, incluidos
+    los errores y el preflight CORS, llevan `X-Content-Type-Options: nosniff`,
+    `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`,
+    `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'` y `Cache-Control` con
+    `no-store`, sin `X-Powered-By`. Única excepción: la respuesta exitosa de
+    `GET /archivos/{archivo}/vista`. Los errores que genera nginx sin llegar a Laravel
+    (413, 502, 504) no llevan estas cabeceras.
 servers:
   - url: /api
     description: Mismo origen (nginx en Docker hace de proxy a la API)
@@ -29,6 +37,7 @@ tags:
   - name: Copias digitales
   - name: Alertas
   - name: Reportes
+  - name: Seguridad
   - name: Salud
 
 paths:
@@ -60,13 +69,16 @@ paths:
                   usuario: { $ref: '#/components/schemas/Usuario' }
         '422': { $ref: '#/components/responses/Validacion' }
         '429':
-          description: Bloqueo temporal por intentos fallidos
+          description: Bloqueo temporal por intentos fallidos (BLOQUEO_TEMPORAL) o más de 30 peticiones por minuto desde la misma IP (LIMITE_PETICIONES, con cabecera Retry-After; HU-020)
           content:
             application/json:
               schema:
-                allOf:
-                  - $ref: '#/components/schemas/ErrorNegocio'
-                example: { message: 'Demasiados intentos fallidos. Intente de nuevo en 15 minutos.', codigo: BLOQUEO_TEMPORAL }
+                $ref: '#/components/schemas/ErrorNegocio'
+              examples:
+                bloqueo:
+                  value: { message: 'Demasiados intentos fallidos. Intente de nuevo en 15 minutos.', codigo: BLOQUEO_TEMPORAL }
+                limiteIp:
+                  value: { message: 'Demasiadas solicitudes de inicio de sesión. Intente de nuevo en un minuto.', codigo: LIMITE_PETICIONES }
   /me:
     get:
       tags: [Autenticación]
@@ -84,7 +96,8 @@ paths:
   /me/password:
     put:
       tags: [Autenticación]
-      summary: Cambiar la contraseña propia
+      summary: Cambiar la contraseña propia (HU-022)
+      description: Exige la contraseña actual. Si el cambio se acepta, revoca los demás tokens del usuario y conserva el de esta petición (HU-022 RN-01). Si se rechaza, no se cierra ninguna sesión.
       requestBody:
         required: true
         content:
@@ -104,6 +117,14 @@ paths:
     post:
       tags: [Autenticación]
       summary: Cerrar sesión (revoca el token actual)
+      responses:
+        '200': { $ref: '#/components/responses/Mensaje' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+  /logout/todas:
+    post:
+      tags: [Autenticación]
+      summary: Cerrar todas las sesiones propias (HU-022)
+      description: Revoca todos los tokens del usuario autenticado, incluido el de esta petición (HU-022 RN-02). No recibe parámetros y no afecta las sesiones de otros usuarios.
       responses:
         '200': { $ref: '#/components/responses/Mensaje' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
@@ -399,7 +420,13 @@ paths:
       tags: [Copias digitales]
       summary: Vista previa en línea (única respuesta que puede mostrarse en un iframe del frontend; HU-021 RN-03)
       responses:
-        '200': { description: Archivo, content: { application/pdf: { schema: { type: string, format: binary } }, image/png: { schema: { type: string, format: binary } }, image/jpeg: { schema: { type: string, format: binary } } } }
+        '200':
+          description: Archivo. No lleva X-Frame-Options; el resto de cabeceras de seguridad se mantiene
+          headers:
+            Content-Security-Policy:
+              description: "default-src 'none'; frame-ancestors 'self' y el origen de FRONTEND_URL (solo 'self' si no es una URL válida)"
+              schema: { type: string }
+          content: { application/pdf: { schema: { type: string, format: binary } }, image/png: { schema: { type: string, format: binary } }, image/jpeg: { schema: { type: string, format: binary } } }
         '403': { $ref: '#/components/responses/SinPermiso' }
 
   /alertas:
@@ -429,6 +456,20 @@ paths:
         '200': { description: 'Reporte {tipo, titulo, filas, totales}', content: { application/json: { schema: { type: object } } } }
         '403': { $ref: '#/components/responses/SinPermiso' }
         '404': { $ref: '#/components/responses/NoEncontrado' }
+
+  /eventos-seguridad:
+    get:
+      tags: [Seguridad]
+      summary: Consultar eventos de seguridad, más recientes primero (ADM; HU-020). Solo lectura
+      parameters:
+        - { name: tipo, in: query, schema: { $ref: '#/components/schemas/TipoEventoSeguridad' } }
+        - { name: por_pagina, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 25 } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200': { description: Lista paginada, content: { application/json: { schema: { $ref: '#/components/schemas/PaginaEventosSeguridad' } } } }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '422': { $ref: '#/components/responses/Validacion' }
 
   /up:
     servers: [{ url: / }]
@@ -619,6 +660,27 @@ components:
         - $ref: '#/components/schemas/Pagina'
         - type: object
           properties: { data: { type: array, items: { $ref: '#/components/schemas/Documento' } } }
+    TipoEventoSeguridad: { type: string, enum: [LOGIN_EXITOSO, LOGIN_FALLIDO, LOGIN_BLOQUEADO, ACCESO_DENEGADO] }
+    EventoSeguridad:
+      type: object
+      properties:
+        id: { type: integer }
+        tipo: { $ref: '#/components/schemas/TipoEventoSeguridad' }
+        usuario:
+          type: object
+          nullable: true
+          description: Nulo si el correo intentado no corresponde a ningún usuario
+          properties: { id: { type: integer }, nombre: { type: string }, email: { type: string, format: email } }
+        correo: { type: string, nullable: true, description: 'Correo intentado, en minúsculas; nulo en ACCESO_DENEGADO' }
+        ip: { type: string, nullable: true }
+        metodo: { type: string }
+        ruta: { type: string, description: 'Sin parámetros de consulta' }
+        created_at: { type: string, format: date-time }
+    PaginaEventosSeguridad:
+      allOf:
+        - $ref: '#/components/schemas/Pagina'
+        - type: object
+          properties: { data: { type: array, items: { $ref: '#/components/schemas/EventoSeguridad' } } }
     PaginaUsuarios:
       allOf:
         - $ref: '#/components/schemas/Pagina'

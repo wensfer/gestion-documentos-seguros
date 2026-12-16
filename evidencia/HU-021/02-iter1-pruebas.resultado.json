@@ -1,0 +1,71 @@
+{
+  "n": "02",
+  "rol": "pruebas",
+  "iteracion": 1,
+  "modelo": "sonnet",
+  "inicio": "2026-12-16T04:11:19.115Z",
+  "segundos": 52,
+  "costo_usd": 0.11085489999999999,
+  "turnos": 8,
+  "error": false,
+  "permisos_denegados": [
+    {
+      "herramienta": "Bash",
+      "entrada": "{\"command\":\"cd D:/PROY_AGENTES && cat reports/agentes/HU-021/diff.patch | head -300; cat features/seguridad/HU-021-cabeceras-seguridad.feature; cat reports/agentes/HU-021/cucumber.txt | head -60\"}"
+    }
+  ],
+  "salida": {
+    "veredicto": "APROBADO",
+    "motivo": "Ejecuté las pruebas yo mismo. PHPUnit: 129 pasan, 0 fallan. Cucumber con @HU-021: 5 escenarios y 25 pasos, todos pasan. Los cuatro CA tienen pruebas que verifican el comportamiento. El fallo de BDD que reportó el orquestador (bdd_escenarios 0, bdd_fallidos 1) no viene del código. Cucumber no pudo interpretar la ruta `json:D:\\...\\cucumber.json` porque lleva dos puntos, y por eso nunca ejecutó los escenarios.",
+    "cobertura_criterios": [
+      {
+        "ca": "CA-01",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-021-01 (/api/login y /api/documentos)",
+          "CabecerasSeguridadApiTest::test_las_respuestas_de_error_llevan_las_cabeceras (401, 405, 404, 422, 403)",
+          "CabecerasSeguridadApiTest::test_los_datos_autenticados_llevan_las_cabeceras_y_no_se_guardan_en_cache"
+        ]
+      },
+      {
+        "ca": "CA-02",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-021-02",
+          "CabecerasSeguridadApiTest::test_la_api_no_revela_la_tecnologia_del_servidor"
+        ]
+      },
+      {
+        "ca": "CA-03",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-021-03",
+          "CabecerasSeguridadApiTest::test_los_datos_autenticados_llevan_las_cabeceras_y_no_se_guardan_en_cache"
+        ]
+      },
+      {
+        "ca": "CA-04",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-021-04",
+          "CabecerasSeguridadApiTest::test_la_vista_previa_solo_admite_marcos_del_sitio_y_de_la_spa",
+          "CabecerasSeguridadApiTest::test_un_frontend_url_invalido_no_amplia_los_marcos_permitidos",
+          "CabecerasSeguridadApiTest::test_la_descarga_y_los_errores_de_la_vista_previa_no_admiten_marcos"
+        ]
+      }
+    ],
+    "resultados": {
+      "phpunit_total": 129,
+      "phpunit_fallidas": 0,
+      "bdd_escenarios": 5,
+      "bdd_fallidos": 0
+    },
+    "pruebas_agregadas": [],
+    "fallos": [],
+    "observaciones_para_desarrollador": [
+      "El fallo de BDD que midió el orquestador viene del entorno, no del código. Cucumber rechazó la ruta `json:D:\\PROY_AGENTES\\reports\\agentes\\HU-021\\cucumber.json` por los dos puntos de la unidad. El orquestador debe poner la ruta entre comillas dobles, por ejemplo `--format \"json:D:\\...\\cucumber.json\"`.",
+      "Mejora opcional: el BDD solo comprueba que `Content-Security-Policy` contenga `frame-ancestors 'none'`. La prueba PHPUnit sí verifica la CSP completa, así que la cobertura es suficiente."
+    ],
+    "alertas_inyeccion": []
+  }
+}

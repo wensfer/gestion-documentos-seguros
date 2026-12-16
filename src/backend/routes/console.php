@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\EventoSeguridad;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -18,3 +19,9 @@ Schedule::command('documentos:revisar-vencimientos')
     ->dailyAt('01:00')
     ->withoutOverlapping()
     ->pingOnSuccessIf($avisoMonitor !== '', $avisoMonitor);
+
+// HU-020: retención de los eventos de seguridad (config/seguridad.php). Es la única
+// forma prevista de borrarlos: la API no tiene rutas para hacerlo (RN-03).
+Schedule::command('model:prune', ['--model' => [EventoSeguridad::class]])
+    ->dailyAt('02:00')
+    ->withoutOverlapping();

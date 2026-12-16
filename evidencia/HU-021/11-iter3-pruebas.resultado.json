@@ -1,0 +1,81 @@
+{
+  "n": "11",
+  "rol": "pruebas",
+  "iteracion": 3,
+  "modelo": "sonnet",
+  "inicio": "2026-12-16T14:46:06.765Z",
+  "segundos": 163,
+  "costo_usd": 0.1347499,
+  "turnos": 13,
+  "error": false,
+  "permisos_denegados": [
+    {
+      "herramienta": "Bash",
+      "entrada": "{\"command\":\"cd /d/PROY_AGENTES; git status --short; cat reports/agentes/HU-021/diff.patch; cat features/seguridad/HU-021-cabeceras-seguridad.feature; ls reports/agentes/HU-021/; cat reports/agentes/HU"
+    },
+    {
+      "herramienta": "Grep",
+      "entrada": "{\"pattern\":\"frontend_url|FRONTEND_URL|expose_php\",\"path\":\"D:\\\\PROY_AGENTES\\\\src\",\"glob\":\"!{vendor,node_modules,.env,.env.*}/**\",\"output_mode\":\"content\"}"
+    }
+  ],
+  "salida": {
+    "veredicto": "APROBADO",
+    "motivo": "Pasan las 134 pruebas PHPUnit (594 aserciones) y los 5 escenarios @HU-021 (25 pasos) que ejecuté. Los cuatro CA tienen escenario BDD y prueba de integración que comprueban los valores de las cabeceras, incluidos los errores, los roles y la excepción de la vista previa.",
+    "cobertura_criterios": [
+      {
+        "ca": "CA-01",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-021-01",
+          "CabecerasSeguridadApiTest::test_las_respuestas_de_error_llevan_las_cabeceras",
+          "CabecerasSeguridadApiTest::test_los_datos_autenticados_llevan_las_cabeceras_y_no_se_guardan_en_cache",
+          "CabecerasSeguridadCasosLimiteApiTest::test_cada_rol_recibe_las_cabeceras",
+          "CabecerasSeguridadCasosLimiteApiTest::test_el_preflight_cors_lleva_las_cabeceras",
+          "CabecerasSeguridadCasosLimiteApiTest::test_un_error_interno_lleva_las_cabeceras"
+        ]
+      },
+      {
+        "ca": "CA-02",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-021-02",
+          "CabecerasSeguridadApiTest::test_la_api_no_revela_la_tecnologia_del_servidor"
+        ]
+      },
+      {
+        "ca": "CA-03",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-021-03",
+          "CabecerasSeguridadApiTest::test_los_datos_autenticados_llevan_las_cabeceras_y_no_se_guardan_en_cache",
+          "CabecerasSeguridadCasosLimiteApiTest::test_el_inicio_de_sesion_no_se_guarda_en_cache"
+        ]
+      },
+      {
+        "ca": "CA-04",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-021-04",
+          "CabecerasSeguridadApiTest::test_la_vista_previa_solo_admite_marcos_del_sitio_y_de_la_spa",
+          "CabecerasSeguridadApiTest::test_un_frontend_url_invalido_no_amplia_los_marcos_permitidos",
+          "CabecerasSeguridadApiTest::test_la_descarga_y_los_errores_de_la_vista_previa_no_admiten_marcos",
+          "CabecerasSeguridadCasosLimiteApiTest::test_la_vista_previa_sin_sesion_no_admite_marcos"
+        ]
+      }
+    ],
+    "resultados": {
+      "phpunit_total": 134,
+      "phpunit_fallidas": 0,
+      "bdd_escenarios": 5,
+      "bdd_fallidos": 0
+    },
+    "pruebas_agregadas": [],
+    "fallos": [],
+    "observaciones_para_desarrollador": [
+      "No bloquea: ninguna prueba automática de las que revisé verifica el cambio de src/frontend/docker/nginx.conf (bloque location /api/). Conviene comprobar en el despliegue, por ejemplo con ZAP o curl a través de nginx, que las cabeceras de /api no se duplican y que la vista previa no recibe X-Frame-Options.",
+      "No bloquea: según la configuración de nginx, los errores que genere nginx mismo en /api/ (por ejemplo 413 o 502) no llevarán nosniff, X-Frame-Options ni Referrer-Policy, porque el bloque ya no hereda los add_header del server. No lo probé en ejecución.",
+      "Sobre las cifras: mi ejecución BDD se limitó a @HU-021 (5 escenarios). Los 25 escenarios del resumen del orquestador corresponden a su propia medición, que no repetí."
+    ],
+    "alertas_inyeccion": []
+  }
+}

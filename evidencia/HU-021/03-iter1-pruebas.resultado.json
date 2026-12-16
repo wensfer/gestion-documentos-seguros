@@ -1,0 +1,77 @@
+{
+  "n": "03",
+  "rol": "pruebas",
+  "iteracion": 1,
+  "modelo": "sonnet",
+  "inicio": "2026-12-16T14:02:37.729Z",
+  "segundos": 111,
+  "costo_usd": 0.18247539999999998,
+  "turnos": 13,
+  "error": false,
+  "permisos_denegados": [
+    {
+      "herramienta": "Bash",
+      "entrada": "{\"command\":\"cat reports/agentes/HU-021/diff.patch; cat features/seguridad/HU-021-cabeceras-seguridad.feature; ls reports/agentes/HU-021 tests/integration tests/unit; git status --short\"}"
+    }
+  ],
+  "salida": {
+    "veredicto": "APROBADO",
+    "motivo": "Los cuatro CA tienen escenario BDD y pruebas PHPUnit que comprueban los valores de las cabeceras. Ejecuté PHPUnit (134 de 134 pasan, con 5 pruebas que agregué) y los escenarios @HU-021 (5 de 5 pasan). No ejecuté la suite BDD completa; el orquestador midió 25 escenarios sin fallos.",
+    "cobertura_criterios": [
+      {
+        "ca": "CA-01",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-021-01",
+          "CabecerasSeguridadApiTest::test_las_respuestas_de_error_llevan_las_cabeceras",
+          "CabecerasSeguridadCasosLimiteApiTest::test_cada_rol_recibe_las_cabeceras",
+          "CabecerasSeguridadCasosLimiteApiTest::test_el_preflight_cors_lleva_las_cabeceras",
+          "CabecerasSeguridadCasosLimiteApiTest::test_un_error_interno_lleva_las_cabeceras"
+        ]
+      },
+      {
+        "ca": "CA-02",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-021-02",
+          "CabecerasSeguridadApiTest::test_la_api_no_revela_la_tecnologia_del_servidor"
+        ]
+      },
+      {
+        "ca": "CA-03",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-021-03",
+          "CabecerasSeguridadApiTest::test_los_datos_autenticados_llevan_las_cabeceras_y_no_se_guardan_en_cache",
+          "CabecerasSeguridadCasosLimiteApiTest::test_el_inicio_de_sesion_no_se_guarda_en_cache"
+        ]
+      },
+      {
+        "ca": "CA-04",
+        "estado": "CUBIERTO",
+        "pruebas": [
+          "BDD-021-04",
+          "CabecerasSeguridadApiTest::test_la_vista_previa_solo_admite_marcos_del_sitio_y_de_la_spa",
+          "CabecerasSeguridadApiTest::test_un_frontend_url_invalido_no_amplia_los_marcos_permitidos",
+          "CabecerasSeguridadApiTest::test_la_descarga_y_los_errores_de_la_vista_previa_no_admiten_marcos",
+          "CabecerasSeguridadCasosLimiteApiTest::test_la_vista_previa_sin_sesion_no_admite_marcos"
+        ]
+      }
+    ],
+    "resultados": {
+      "phpunit_total": 134,
+      "phpunit_fallidas": 0,
+      "bdd_escenarios": 5,
+      "bdd_fallidos": 0
+    },
+    "pruebas_agregadas": [
+      "tests/integration/Api/CabecerasSeguridadCasosLimiteApiTest.php: cabeceras para los roles ADM, SEG y SUPER",
+      "tests/integration/Api/CabecerasSeguridadCasosLimiteApiTest.php: preflight CORS",
+      "tests/integration/Api/CabecerasSeguridadCasosLimiteApiTest.php: error 500",
+      "tests/integration/Api/CabecerasSeguridadCasosLimiteApiTest.php: inicio de sesión correcto sin caché",
+      "tests/integration/Api/CabecerasSeguridadCasosLimiteApiTest.php: vista previa sin sesión sin marcos"
+    ],
+    "fallos": [],
+    "alertas_inyeccion": []
+  }
+}
