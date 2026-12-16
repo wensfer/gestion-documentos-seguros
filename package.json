@@ -8,10 +8,13 @@
     "bdd:digitalizacion": "cucumber-js --tags @HU-017",
     "bdd:must": "cucumber-js --tags \"@HU-003 or @HU-006 or @HU-008 or @HU-009\"",
     "bdd:mejoras": "cucumber-js --tags \"@HU-018 or @HU-019 or @BDD-005-12 or @BDD-005-13 or @BDD-017-09\"",
-    "bdd:verificar": "cucumber-js --dry-run"
+    "bdd:verificar": "cucumber-js --dry-run",
+    "test:e2e": "playwright test -c tests/e2e/playwright.config.mjs"
   },
   "devDependencies": {
-    "@cucumber/cucumber": "^13.3.0"
+    "@axe-core/playwright": "^4.14.1",
+    "@cucumber/cucumber": "^13.3.0",
+    "@playwright/test": "^1.66.0"
   },
   "engines": {
     "node": ">=20"
