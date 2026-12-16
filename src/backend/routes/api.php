@@ -23,6 +23,7 @@ Route::post('/login', [AuthController::class, 'login'])->name('login');
 Route::middleware(['auth:sanctum', 'activo'])->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::post('/logout/todas', [AuthController::class, 'logoutTodas']); // HU-022 RN-02
     Route::put('/me/password', [AuthController::class, 'cambiarContrasena']);
 
     Route::get('/catalogos', [CatalogoController::class, 'index']);
