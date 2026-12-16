@@ -17,7 +17,7 @@ El Proyecto Final agrega al sistema del Segundo Parcial: arquitectura documentad
 | 3.2 Implementación | `src/backend`, `src/frontend`; historias Must con BDD en verde; [`.env.example`](.env.example) (nunca `.env`) |
 | 3.3 Seguridad | [`docs/seguridad/`](docs/seguridad/): `modelo-amenazas.md` (DFD + STRIDE), `asvs.md`, `owasp-top10.md`, `owasp-llm-top10.md`, `hallazgos.md` (SEC-01 corregido: `e2f98da` → `fdeaa58`; SEC-03 corregido: `e5a40d8` → `1ceff32`) |
 | 3.4 Calidad | [`docs/calidad/modelo-calidad.md`](docs/calidad/modelo-calidad.md) (métrica, herramienta, umbral, resultado y pirámide de pruebas), [`docs/calidad/umbrales.json`](docs/calidad/umbrales.json) |
-| 3.5 CI/CD | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) + [`tools/quality-gate.mjs`](tools/quality-gate.mjs) |
+| 3.5 CI/CD | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) + [`tools/quality-gate.mjs`](tools/quality-gate.mjs). Corre en GitHub Actions: [ejecuciones](https://github.com/wensfer/gestion-documentos-seguros/actions) · [capturas en verde y en rojo, y protección de `main`](evidencia/pipeline/README.md) |
 | 3.6 Agentes | [`agents/`](agents/README.md): desarrollador, pruebas, seguridad, calidad, documentación y orquestador; flujo, puntos de control humano y plataforma |
 | 3.7 Trazabilidad | [`docs/trazabilidad.md`](docs/trazabilidad.md) §4 |
 | 3.8 Evidencia | [`evidencia/`](evidencia/README.md) |
