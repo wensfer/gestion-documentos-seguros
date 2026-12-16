@@ -1,0 +1,21 @@
+{
+  "$comentario": "Umbrales de aceptación del modelo de calidad ISO/IEC 25010 (docs/calidad/modelo-calidad.md). Los usa tools/quality-gate.mjs en el pipeline y el agente de calidad. Cambiarlos requiere aprobación humana (punto de control PC-4).",
+  "version": "1.0",
+  "umbrales": {
+    "AF-01": { "caracteristica": "Adecuación funcional", "metrica": "Escenarios BDD que pasan", "operador": ">=", "valor": 100, "unidad": "%" },
+    "AF-02": { "caracteristica": "Adecuación funcional", "metrica": "Pruebas PHPUnit que pasan", "operador": ">=", "valor": 100, "unidad": "%" },
+    "FI-01": { "caracteristica": "Fiabilidad", "metrica": "Cobertura de líneas del backend (app/)", "operador": ">=", "valor": 70, "unidad": "%" },
+    "FI-02": { "caracteristica": "Fiabilidad", "metrica": "Pruebas E2E que pasan", "operador": ">=", "valor": 100, "unidad": "%" },
+    "MA-01": { "caracteristica": "Mantenibilidad", "metrica": "Duplicación de código (jscpd)", "operador": "<", "valor": 3, "unidad": "%" },
+    "MA-02": { "caracteristica": "Mantenibilidad", "metrica": "Avisos nuevos de PHPStan nivel 5 (fuera de la línea base)", "operador": "<=", "valor": 0, "unidad": "avisos" },
+    "MA-03": { "caracteristica": "Mantenibilidad", "metrica": "Errores de ESLint en el frontend", "operador": "<=", "valor": 0, "unidad": "errores" },
+    "SE-01": { "caracteristica": "Seguridad", "metrica": "Hallazgos SAST (Semgrep) de severidad ERROR", "operador": "<=", "valor": 0, "unidad": "hallazgos" },
+    "SE-02": { "caracteristica": "Seguridad", "metrica": "Dependencias con vulnerabilidad alta o crítica (SCA)", "operador": "<=", "valor": 0, "unidad": "paquetes" },
+    "SE-03": { "caracteristica": "Seguridad", "metrica": "Secretos detectados en el repositorio y su historial (Gitleaks)", "operador": "<=", "valor": 0, "unidad": "secretos" },
+    "SE-04": { "caracteristica": "Seguridad", "metrica": "Alertas DAST de riesgo alto (OWASP ZAP)", "operador": "<=", "valor": 0, "unidad": "alertas" },
+    "EF-01": { "caracteristica": "Eficiencia de desempeño", "metrica": "Tiempo de respuesta p95 de GET /api/documentos con 20 usuarios (k6)", "operador": "<", "valor": 500, "unidad": "ms" },
+    "EF-02": { "caracteristica": "Eficiencia de desempeño", "metrica": "Tasa de errores bajo carga (k6)", "operador": "<", "valor": 1, "unidad": "%" },
+    "US-01": { "caracteristica": "Usabilidad", "metrica": "Violaciones graves o críticas de WCAG 2.1 AA (axe-core)", "operador": "<=", "valor": 0, "unidad": "violaciones" },
+    "US-02": { "caracteristica": "Usabilidad", "metrica": "Puntaje de accesibilidad de Lighthouse (login)", "operador": ">=", "valor": 90, "unidad": "puntos" }
+  }
+}

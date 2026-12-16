@@ -1,0 +1,8 @@
+10020	FAIL	(Anti-clickjacking Header)
+10021	FAIL	(X-Content-Type-Options Header Missing)
+10038	WARN	(Content Security Policy Header Not Set)
+10055	WARN	(CSP: style-src unsafe-inline — requerido por Quasar)
+10036	FAIL	(Server Leaks Version Information via "Server" HTTP Response Header Field)
+10037	FAIL	(Server Leaks Information via "X-Powered-By" HTTP Response Header Field)
+10049	IGNORE	(Non-Storable Content / Storable and Cacheable Content — informativo)
+10109	IGNORE	(Modern Web Application — informativo)

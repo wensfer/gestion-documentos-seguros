@@ -1,0 +1,20 @@
+# SCA continuo: Dependabot abre PR cuando una dependencia tiene una versión con parche de seguridad.
+version: 2
+updates:
+  - package-ecosystem: composer
+    directory: /src/backend
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+  - package-ecosystem: npm
+    directory: /src/frontend
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+  - package-ecosystem: docker
+    directory: /src/backend
+    schedule: { interval: weekly }

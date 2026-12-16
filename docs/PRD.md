@@ -297,6 +297,9 @@ Formato: **RNF-XX** (antes `NFR-00X`; NFR-002 = RNF-02).
 | RNF-06 | Los datos de vigencia y vencimiento deberán ser consistentes y sin duplicidades | Data Integrity | CRÍTICA | Validación en registro, modificación y renovación (RN-09) |
 | RNF-07 | El sistema deberá funcionar en los navegadores disponibles en el entorno académico | Compatibility | OPCIONAL | Navegadores compatibles con Vue 3 / Quasar |
 | RNF-08 | Las sesiones y contraseñas deberán cumplir la política de seguridad: contraseñas de 8 caracteres o más con letras y números, guardadas con hash; bloqueo de 15 minutos tras 5 intentos fallidos; sesión que expira a las 8 horas | Security | CRÍTICA | Detalle en RN-13 (SOL-05) |
+| RNF-09 | El sistema deberá registrar los eventos de seguridad (inicios de sesión exitosos y fallidos, bloqueos por intentos y accesos denegados) con fecha, usuario o correo intentado, IP y ruta, sin guardar contraseñas ni tokens; solo el Administrador los consulta | Security | ALTA | Proyecto Final: OWASP A09, ASVS V7.1–V7.2. HU-020 |
+| RNF-10 | Toda respuesta de la API deberá incluir cabeceras de seguridad (nosniff, protección contra clickjacking, política de referer, CSP restrictiva y no-store en datos autenticados) y no revelar la tecnología del servidor | Security | ALTA | Proyecto Final: OWASP A02, ASVS V14.4, hallazgos DAST. HU-021 |
+| RNF-11 | Al cambiar la contraseña, el sistema deberá cerrar las demás sesiones abiertas del usuario; el usuario podrá cerrar todas sus sesiones a la vez | Security | ALTA | Proyecto Final: ASVS V3.3.3 (L2), V2.1.x. HU-022 |
 
 > Nota v0.8: RNF-01 (rendimiento) y RNF-03 (disponibilidad) ocupan los números que estaban libres desde la v0.4; RNF-08 formaliza como requisito la política de RN-13. Cobertura por categoría: seguridad (RNF-02, RNF-04, RNF-08), rendimiento (RNF-01), disponibilidad (RNF-03), usabilidad (RNF-05), integridad (RNF-06), compatibilidad (RNF-07).
 
@@ -762,3 +765,14 @@ Origen: "Ideas para mejorar tu sistema" de la revisión del Segundo Parcial (202
 
 **PRD v1.0 — ESTADO: APROBADO (2026-12-08)**
 Historias de usuario: HU-001 a HU-017 en `docs/historias-usuario.md` (HU-011 y HU-012 divididas). Trazabilidad: `docs/trazabilidad.md`.
+
+
+### 12.7 Control de cambios (v1.1 → v1.2) — Proyecto Final
+
+| Cambio | Motivo |
+|---|---|
+| RNF-09 Registro de eventos de seguridad (HU-020) | Modelado de amenazas (STRIDE: repudio) y OWASP A09: el sistema no registraba inicios de sesión fallidos ni accesos denegados. |
+| RNF-10 Cabeceras de seguridad de la API (HU-021) | OWASP A02 y análisis dinámico (ZAP): las respuestas de la API no traían cabeceras de seguridad. |
+| RNF-11 Cerrar las demás sesiones al cambiar la contraseña (HU-022) | ASVS 3.3.3: un token robado seguía sirviendo después de que la víctima cambiaba su contraseña. |
+
+Las tres historias se implementaron con el sistema de agentes del Proyecto Final (`agents/`, evidencia en `evidencia/`).

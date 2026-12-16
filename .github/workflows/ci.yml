@@ -1,0 +1,279 @@
+# Pipeline CI/CD del Proyecto Final (sección 3.5). Se ejecuta en cada push y pull request.
+# El último job, "quality-gate", es el check obligatorio de la protección de la rama main:
+# si un umbral de docs/calidad/umbrales.json no se cumple, el PR no se puede integrar.
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PHP_VERSION: '8.2'
+  NODE_VERSION: '22'
+
+jobs:
+  # 1. Compilación / instalación de dependencias + 2. pruebas unitarias e integración + 3. cobertura
+  pruebas-backend:
+    name: Pruebas unitarias e integración (PHPUnit + cobertura)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: pdo_pgsql, pdo_sqlite, zip
+          coverage: pcov
+      - name: Instalar dependencias (composer)
+        working-directory: src/backend
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: PHPUnit con cobertura
+        working-directory: src/backend
+        run: |
+          cp .env.example .env && php artisan key:generate
+          mkdir -p ../../reports
+          php artisan test --coverage-clover ../../reports/coverage.xml --log-junit ../../reports/junit.xml --coverage-text
+      - name: Umbrales AF-02 y FI-01
+        run: node tools/quality-gate.mjs --solo AF-02,FI-01
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: reportes-pruebas-backend, path: reports/ }
+
+  # 2. Pruebas de aceptación BDD (Cucumber.js contra la API y PostgreSQL)
+  bdd:
+    name: Escenarios BDD (Cucumber)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: backend_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 20
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: '5432'
+      DB_USERNAME: postgres
+      BDD_DB: backend_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '${{ env.PHP_VERSION }}', extensions: 'pdo_pgsql, zip', coverage: none }
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: composer install --no-interaction --prefer-dist --no-progress
+        working-directory: src/backend
+      - run: cp .env.example .env && php artisan key:generate
+        working-directory: src/backend
+      - run: npm ci
+      - name: Cucumber (todas las historias)
+        run: npx cucumber-js --format json:reports/cucumber.json
+      - name: Umbral AF-01
+        if: always()
+        run: node tools/quality-gate.mjs --solo AF-01
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: reportes-bdd, path: reports/ }
+
+  # 4. SAST + análisis de calidad del código (5)
+  sast-calidad:
+    name: SAST (Semgrep, PHPStan, ESLint) y calidad (jscpd)
+    runs-on: ubuntu-latest
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '${{ env.PHP_VERSION }}', coverage: none }
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ env.NODE_VERSION }}' }
+      - run: composer install --no-interaction --prefer-dist --no-progress
+        working-directory: src/backend
+      - run: npm ci
+        working-directory: src/frontend
+      - run: mkdir -p reports
+      - name: Semgrep (OWASP Top 10, PHP, JavaScript, secretos)
+        run: |
+          pip install semgrep==1.189.0
+          semgrep scan --config p/owasp-top-ten --config p/security-audit --config p/php --config p/javascript --config p/secrets \
+            --metrics=off --json -o reports/semgrep.json src/backend/app src/backend/routes src/backend/config src/frontend/src
+      - name: PHPStan / Larastan nivel 5
+        working-directory: src/backend
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G --error-format=json > ../../reports/phpstan.json || true
+      - name: ESLint (reglas de seguridad)
+        working-directory: src/frontend
+        run: npx eslint src -f json -o ../../reports/eslint.json || true
+      - name: Duplicación (jscpd)
+        run: npx --yes jscpd@4 src/backend/app src/backend/routes src/frontend/src --min-tokens 70 --reporters json,console --output reports/jscpd --silent
+      - name: SonarCloud (opcional, si el repositorio tiene el secreto SONAR_TOKEN)
+        if: ${{ env.SONAR_TOKEN != '' }}
+        uses: SonarSource/sonarqube-scan-action@v5
+      - name: Umbrales MA-01, MA-02, MA-03 y SE-01
+        run: node tools/quality-gate.mjs --solo MA-01,MA-02,MA-03,SE-01
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: reportes-sast-calidad, path: reports/ }
+
+  # 4. SCA + detección de secretos
+  sca-secretos:
+    name: SCA (composer/npm audit, Trivy) y secretos (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 } # Gitleaks revisa todo el historial (regla 5 del enunciado)
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '${{ env.PHP_VERSION }}', coverage: none }
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ env.NODE_VERSION }}' }
+      - run: mkdir -p reports
+      - name: composer audit
+        working-directory: src/backend
+        run: composer audit --locked --format=json > ../../reports/composer-audit.json || true
+      - name: npm audit (frontend y herramientas de prueba)
+        run: |
+          (cd src/frontend && npm audit --package-lock-only --json > ../../reports/npm-audit-frontend.json) || true
+          npm audit --package-lock-only --json > reports/npm-audit-raiz.json || true
+      - name: Trivy (dependencias, configuración e IaC)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scanners: vuln,misconfig
+          severity: HIGH,CRITICAL
+          format: table
+          exit-code: '0'
+          output: reports/trivy-fs.txt
+      - name: Gitleaks (repositorio e historial completo)
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.21.2 git /repo \
+            --redact --report-format json --report-path /repo/reports/gitleaks.json --exit-code 0
+      - name: Umbrales SE-02 y SE-03
+        run: node tools/quality-gate.mjs --solo SE-02,SE-03
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: reportes-sca-secretos, path: reports/ }
+
+  # 6. Imagen Docker + 7. DAST, E2E y carga sobre el sistema levantado
+  docker-dast:
+    name: Docker, E2E, carga (k6) y DAST (OWASP ZAP)
+    runs-on: ubuntu-latest
+    needs: [pruebas-backend]
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - name: Secretos efímeros de la ejecución (nunca en el repositorio)
+        run: |
+          {
+            echo "APP_KEY=base64:$(openssl rand -base64 32)"
+            echo "DB_PASSWORD=$(openssl rand -hex 16)"
+            echo "DEMO_PASSWORD=Demo$(openssl rand -hex 6)9"
+            echo "DEMO_SEED=true"
+            echo "APP_ENV=production"
+            echo "APP_DEBUG=false"
+          } > .env
+          CLAVE=$(grep DEMO_PASSWORD .env | cut -d= -f2)
+          echo "::add-mask::$CLAVE"
+          echo "E2E_PASSWORD=$CLAVE" >> "$GITHUB_ENV"
+          echo "K6_PASSWORD=$CLAVE" >> "$GITHUB_ENV"
+          mkdir -p reports/performance
+      - name: Construir imágenes Docker
+        run: docker compose build
+      - name: Levantar el sistema
+        run: |
+          docker compose up -d
+          for i in $(seq 1 60); do curl -fsS http://localhost:8080/up && break; sleep 3; done
+          curl -fsS http://localhost:8080/up
+      - name: Trivy (imagen de la API)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: gestion-documentos/backend:local
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          format: table
+          exit-code: '0'
+          output: reports/trivy-imagen.txt
+      - name: Pruebas E2E (Playwright) y accesibilidad (axe)
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          E2E_BASE_URL=http://localhost:8080 npm run test:e2e
+      - uses: grafana/setup-k6-action@v1
+        if: always()
+      - name: Prueba de carga (k6) sobre GET /api/documentos
+        if: always()
+        run: k6 run -e BASE_URL=http://localhost:8080 tests/performance/consulta-documentos.k6.js || true
+      - name: Lighthouse (accesibilidad del login)
+        if: always()
+        run: npx --yes lighthouse@12 http://localhost:8080/login --only-categories=accessibility --output=json --output-path=reports/lighthouse.json --chrome-flags="--headless=new" --quiet
+      - name: DAST - OWASP ZAP baseline
+        if: always()
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: http://localhost:8080
+          rules_file_name: .zap/rules.tsv
+          cmd_options: '-a -J report_json.json'
+          allow_issue_writing: false
+          fail_action: false
+          artifact_name: zap-baseline
+      - name: Copiar reporte ZAP
+        if: always()
+        run: mkdir -p reports/zap && cp report_json.json reports/zap/ 2>/dev/null || true
+      - name: Umbrales FI-02, EF-01, EF-02, US-01, US-02 y SE-04
+        if: always()
+        run: node tools/quality-gate.mjs --solo FI-02,EF-01,EF-02,US-01,US-02,SE-04
+      - name: Registros del sistema si algo falló
+        if: failure()
+        run: docker compose logs --tail=200
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: reportes-docker-dast, path: reports/ }
+
+  # Coherencia del sistema de agentes: los prompts versionados en agents/ son los que usa Claude Code.
+  agentes:
+    name: Sistema de agentes (definiciones sincronizadas)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ env.NODE_VERSION }}' }
+      - run: node agents/orquestador/sincronizar.mjs --verificar
+
+  # Quality gate: reúne los reportes de todas las etapas y decide.
+  quality-gate:
+    name: Quality gate
+    runs-on: ubuntu-latest
+    if: always()
+    needs: [pruebas-backend, bdd, sast-calidad, sca-secretos, docker-dast, agentes]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: artefactos }
+      - name: Unir reportes
+        run: |
+          mkdir -p reports
+          for d in artefactos/reportes-*; do cp -rn "$d"/. reports/ 2>/dev/null || true; done
+          ls -R reports | head -50
+      - name: Evaluar todos los umbrales (ISO/IEC 25010)
+        run: node tools/quality-gate.mjs
+      - name: Todas las etapas deben terminar bien
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: |
+          echo "Una o más etapas fallaron: ${{ join(needs.*.result, ', ') }}"
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: quality-gate, path: reports/quality-gate.json }

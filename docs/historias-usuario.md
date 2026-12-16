@@ -5,7 +5,7 @@ Sistema de gestión y seguimiento de documentos en empresas aseguradoras · PRD 
 ## Convenciones
 
 - **Formato:** *Como [rol], quiero [acción], para [beneficio]*.
-- **Identificador:** `HU-001` … `HU-019`; cada historia indica el requisito que cubre (`RF-xx`, `RNF-xx`). Una historia dividida conserva su ID como **épica** y sus partes usan `HU-011.1`, `HU-011.2`… para no romper la trazabilidad con el PRD y los `.feature`.
+- **Identificador:** `HU-001` … `HU-022`; cada historia indica el requisito que cubre (`RF-xx`, `RNF-xx`). Una historia dividida conserva su ID como **épica** y sus partes usan `HU-011.1`, `HU-011.2`… para no romper la trazabilidad con el PRD y los `.feature`.
 - **Prioridad MoSCoW:** se deriva de la criticidad asignada en el levantamiento: CRÍTICA → **Must**, ALTA → **Should**, BAJA → **Could**. Lo que queda fuera de la v1 se lista como **Won't**.
 - **Estimación:** puntos de historia (SP) en escala Fibonacci (1, 2, 3, 5, 8). Desde la v1.0 ninguna historia supera 5 SP: HU-011 y HU-012, que estaban en 8 SP (el máximo), se dividieron (ver [División de historias grandes](#division)).
 - **Criterios de aceptación:** cada historia tiene criterios `CA-xx` verificables y su archivo `.feature` en `features/`.
@@ -38,6 +38,9 @@ Sistema de gestión y seguimiento de documentos en empresas aseguradoras · PRD 
 | [HU-017](#hu-017) | Como Personal de seguros responsable de un documento, quiero subir la copia digital (PDF o imagen escaneada) del documento, para tenerlo como respaldo y poder consultarlo o descargarlo sin buscar el original en papel. | RF-17 · RNF-04 · RNF-08 | **Must** | 5 | 9 | `features/documentos/HU-017-digitalizar-documentos.feature` (9) |
 | [HU-018](#hu-018) | Como Personal de seguros responsable de un documento, quiero recibir por correo las alertas de 30, 15 y 7 días, para enterarme del vencimiento aunque no entre al sistema. | RF-18 · RNF-04 | **Could** | 3 | 4 | `features/alertas/HU-018-avisar-por-correo.feature` (4) |
 | [HU-019](#hu-019) | Como Personal de seguros, quiero ver al entrar cuántos documentos tengo en cada estado y cuáles vencen esta semana, para saber qué atender primero sin buscarlo. | RF-05 | **Should** | 2 | 3 | `features/consultas/HU-019-panel-de-inicio.feature` (3) |
+| [HU-020](#hu-020) | Como Administrador, quiero que el sistema registre los inicios de sesión, los bloqueos y los accesos denegados, para detectar intentos de acceso indebido y saber quién hizo qué. | RNF-09 | **Should** | 3 | 5 | `features/seguridad/HU-020-registrar-eventos-seguridad.feature` (5) |
+| [HU-021](#hu-021) | Como responsable de seguridad, quiero que cada respuesta de la API lleve cabeceras de seguridad, para reducir el riesgo de XSS, clickjacking y filtración de información. | RNF-10 | **Must** | 2 | 4 | `features/seguridad/HU-021-cabeceras-seguridad.feature` (4) |
+| [HU-022](#hu-022) | Como usuario del personal, quiero que al cambiar mi contraseña se cierren mis otras sesiones y poder cerrarlas todas a la vez, para que nadie siga usando una sesión robada. | RNF-11 | **Should** | 2 | 3 | `features/seguridad/HU-022-cerrar-otras-sesiones.feature` (3) |
 
 **Total:** 22 historias estimables (17 originales más las 5 partes de HU-011 y HU-012), 82 SP. Must: 10 · Should: 8 · Could: 4. HU-017 se agregó en la v0.9 a pedido del docente; HU-011 y HU-012 se dividieron en la v1.0; HU-018 y HU-019 se agregaron en la v1.1 con las ideas de mejora de la revisión (HU-005 y HU-017 ganaron un criterio cada una).
 
@@ -3151,3 +3154,169 @@ Documentos con 0 a 7 días restantes (hoy incluido), ordenados por fecha de venc
 ### Gherkin / BDD
 
 Escenarios en `features/consultas/HU-019-panel-de-inicio.feature` (BDD-019-01 a BDD-019-03).
+
+
+---
+
+<a id="hu-020"></a>
+
+## HU-020 — Registrar eventos de seguridad
+
+> **Agregada 2026-12-15 (PRD v1.2, Proyecto Final):** sale del modelo de amenazas (STRIDE, repudio) y de OWASP A09. Implementada por el sistema de agentes (`evidencia/HU-020/`).
+
+### Identificación
+
+| Campo | Valor |
+|---|---|
+| ID | HU-020 |
+| Título | Registrar eventos de seguridad |
+| Módulo | Seguridad |
+| Actor principal | Sistema (consulta: Administrador) |
+| Prioridad (MoSCoW) | **Should** |
+| Estimación | 3 SP |
+| Dependencias | HU-012 |
+| Requisito origen | RNF-09 |
+
+### Historia de usuario
+
+> **Como** Administrador,
+> **quiero** que el sistema registre los inicios de sesión, los bloqueos y los accesos denegados,
+> **para** detectar intentos de acceso indebido y saber quién hizo qué.
+
+### Reglas de negocio
+
+#### RN-01 — Eventos registrados
+`LOGIN_EXITOSO`, `LOGIN_FALLIDO`, `LOGIN_BLOQUEADO` y `ACCESO_DENEGADO` (respuesta 403 de la API).
+
+#### RN-02 — Datos de cada evento
+Tipo, fecha y hora, usuario (si se conoce), correo intentado (normalizado en minúsculas), IP, método y ruta. **Nunca** la contraseña, el token ni el cuerpo de la petición. *(RNF-04, ASVS 7.1.1)*
+
+#### RN-03 — Solo lectura para el Administrador
+Solo el ADM consulta los eventos (más recientes primero, con filtro por tipo). Nadie los modifica ni borra desde la API. *(ASVS 7.3.x)*
+
+### Criterios de aceptación
+
+#### CA-01 — Inicio de sesión exitoso
+**Cuando** Ana inicia sesión correctamente **Entonces** se registra `LOGIN_EXITOSO` con su usuario y la IP.
+
+#### CA-02 — Inicio de sesión fallido sin la contraseña
+**Cuando** alguien intenta entrar como ana@aseguradora.com con una contraseña incorrecta **Entonces** se registra `LOGIN_FALLIDO` con el correo intentado y el evento no contiene la contraseña.
+
+#### CA-03 — Bloqueo
+**Dado que** se fallaron 5 intentos **Cuando** se intenta otra vez **Entonces** se registra `LOGIN_BLOQUEADO`.
+
+#### CA-04 — Acceso denegado
+**Cuando** el Personal de seguros llama a una operación solo del ADM **Entonces** se registra `ACCESO_DENEGADO` con su usuario, el método y la ruta.
+
+#### CA-05 — Consulta solo del Administrador
+**Cuando** el Supervisor pide los eventos de seguridad **Entonces** la API lo rechaza; el Administrador sí los ve.
+
+### Gherkin / BDD
+
+Escenarios en `features/seguridad/HU-020-registrar-eventos-seguridad.feature` (BDD-020-01 a BDD-020-05).
+
+---
+
+<a id="hu-021"></a>
+
+## HU-021 — Cabeceras de seguridad en la API
+
+> **Agregada 2026-12-15 (PRD v1.2, Proyecto Final):** OWASP A02 (configuración insegura) y análisis dinámico con ZAP. Implementada por el sistema de agentes (`evidencia/HU-021/`).
+
+### Identificación
+
+| Campo | Valor |
+|---|---|
+| ID | HU-021 |
+| Título | Cabeceras de seguridad en la API |
+| Módulo | Seguridad |
+| Actor principal | Sistema |
+| Prioridad (MoSCoW) | **Must** |
+| Estimación | 2 SP |
+| Dependencias | HU-012, HU-017 |
+| Requisito origen | RNF-10 |
+
+### Historia de usuario
+
+> **Como** responsable de seguridad,
+> **quiero** que cada respuesta de la API lleve cabeceras de seguridad,
+> **para** reducir el riesgo de XSS, clickjacking y filtración de información.
+
+### Reglas de negocio
+
+#### RN-01 — Cabeceras en todas las respuestas de /api
+`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'` y sin `X-Powered-By`.
+
+#### RN-02 — Datos autenticados no se guardan en caché
+Las respuestas autenticadas llevan `Cache-Control: no-store`. *(ASVS 8.2.1)*
+
+#### RN-03 — Excepción de la vista previa
+La vista previa de la copia digital (`GET /api/archivos/{id}/vista`, HU-017 BDD-017-09) se muestra dentro de la SPA: permite marcos solo desde el propio sitio y desde la SPA (`frame-ancestors 'self'` y `FRONTEND_URL`), nunca desde otros sitios.
+
+### Criterios de aceptación
+
+#### CA-01 — Cabeceras básicas
+**Cuando** se consulta cualquier operación de la API **Entonces** la respuesta trae nosniff, X-Frame-Options DENY, Referrer-Policy y la CSP restrictiva.
+
+#### CA-02 — Sin pistas del servidor
+**Entonces** la respuesta no trae `X-Powered-By`.
+
+#### CA-03 — Sin caché de datos autenticados
+**Cuando** Ana consulta sus documentos **Entonces** la respuesta trae `Cache-Control: no-store`.
+
+#### CA-04 — La vista previa sigue funcionando
+**Cuando** Ana abre la vista previa de una copia digital **Entonces** la respuesta permite mostrarla en la SPA y no en otros sitios.
+
+### Gherkin / BDD
+
+Escenarios en `features/seguridad/HU-021-cabeceras-seguridad.feature` (BDD-021-01 a BDD-021-04).
+
+---
+
+<a id="hu-022"></a>
+
+## HU-022 — Cerrar las demás sesiones
+
+> **Agregada 2026-12-15 (PRD v1.2, Proyecto Final):** ASVS 3.3.3. Implementada por el sistema de agentes (`evidencia/HU-022/`).
+
+### Identificación
+
+| Campo | Valor |
+|---|---|
+| ID | HU-022 |
+| Título | Cerrar las demás sesiones |
+| Módulo | Seguridad |
+| Actor principal | Personal de seguros, Supervisor, Administrador |
+| Prioridad (MoSCoW) | **Should** |
+| Estimación | 2 SP |
+| Dependencias | HU-012.1 |
+| Requisito origen | RNF-11 |
+
+### Historia de usuario
+
+> **Como** usuario del personal,
+> **quiero** que al cambiar mi contraseña se cierren mis otras sesiones y poder cerrarlas todas a la vez,
+> **para** que nadie siga usando una sesión robada.
+
+### Reglas de negocio
+
+#### RN-01 — Cambio de contraseña
+Al cambiar la propia contraseña se revocan todos los demás tokens del usuario; la sesión desde la que se hizo el cambio sigue abierta.
+
+#### RN-02 — Cerrar todas las sesiones
+El usuario puede cerrar todas sus sesiones (incluida la actual) con una sola operación.
+
+### Criterios de aceptación
+
+#### CA-01 — Las otras sesiones se cierran
+**Dado que** Ana tiene una sesión en la oficina y otra en su casa **Cuando** cambia su contraseña desde la oficina **Entonces** la sesión de su casa ya no sirve y la de la oficina sí.
+
+#### CA-02 — Cerrar todas
+**Dado que** Ana tiene dos sesiones **Cuando** cierra todas sus sesiones **Entonces** ninguna de las dos sirve.
+
+#### CA-03 — Solo las propias
+**Cuando** Ana cierra todas sus sesiones **Entonces** la sesión de Luis sigue funcionando.
+
+### Gherkin / BDD
+
+Escenarios en `features/seguridad/HU-022-cerrar-otras-sesiones.feature` (BDD-022-01 a BDD-022-03).
