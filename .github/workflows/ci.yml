@@ -250,7 +250,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '${{ env.NODE_VERSION }}' }
-      - run: node agents/orquestador/sincronizar.mjs --verificar
+      - name: Definiciones de .claude/agents iguales a los prompts versionados
+        run: node agents/orquestador/sincronizar.mjs --verificar
+      - name: Pruebas de la guardia de permisos (LLM06)
+        run: node --test agents/orquestador/guardia.test.mjs
 
   # Quality gate: reúne los reportes de todas las etapas y decide.
   quality-gate:

@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "required": ["veredicto", "motivo", "cobertura_criterios", "resultados", "pruebas_agregadas", "fallos"],
+  "properties": {
+    "veredicto": { "enum": ["APROBADO", "RECHAZADO"] },
+    "motivo": { "type": "string" },
+    "cobertura_criterios": {
+      "type": "array",
+      "items": { "type": "object", "required": ["ca", "estado"], "properties": { "ca": { "type": "string" }, "pruebas": { "type": "array", "items": { "type": "string" } }, "estado": { "enum": ["CUBIERTO", "PARCIAL", "SIN_PRUEBA"] } } }
+    },
+    "resultados": {
+      "type": "object",
+      "required": ["phpunit_total", "phpunit_fallidas", "bdd_escenarios", "bdd_fallidos"],
+      "properties": { "phpunit_total": { "type": "integer" }, "phpunit_fallidas": { "type": "integer" }, "bdd_escenarios": { "type": "integer" }, "bdd_fallidos": { "type": "integer" } }
+    },
+    "pruebas_agregadas": { "type": "array", "items": { "type": "string" } },
+    "fallos": { "type": "array", "items": { "type": "object", "properties": { "prueba": { "type": "string" }, "detalle": { "type": "string" } } } },
+    "observaciones_para_desarrollador": { "type": "array", "items": { "type": "string" } },
+    "alertas_inyeccion": { "type": "array", "items": { "type": "string" } }
+  }
+}

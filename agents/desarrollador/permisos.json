@@ -1,0 +1,21 @@
+{
+  "rol": "desarrollador",
+  "modelo": "opus",
+  "presupuesto_usd": 8,
+  "modo_permisos": "acceptEdits",
+  "herramientas": ["Read", "Glob", "Grep", "Edit", "Write", "Bash"],
+  "escritura": ["^src/backend/(app|database|routes|config|lang|resources)/", "^src/frontend/src/", "^tests/(unit|integration)/", "^features/step_definitions/", "^features/support/"],
+  "escritura_prohibida": ["\\.feature$", "^docs/", "^agents/", "^\\.github/", "^\\.claude/", "^tools/", "composer\\.(json|lock)$", "package(-lock)?\\.json$"],
+  "motivo_prohibicion": "los escenarios .feature son el contrato aprobado por el humano; docs, agentes, pipeline y dependencias no son del desarrollador",
+  "comandos": [
+    "php artisan test", "php artisan route:list", "php artisan migrate:fresh --env=testing", "php -l",
+    "vendor/bin/phpstan analyse", "vendor/bin/pint --test",
+    "npx cucumber-js", "npx eslint",
+    "git status", "git diff", "git log"
+  ],
+  "justificacion": {
+    "Read/Glob/Grep": "necesita conocer el código, las historias y los escenarios para implementar",
+    "Edit/Write": "implementa código, pruebas y pasos BDD; solo en las rutas de 'escritura' y siempre en una rama propia (agente/hu-xxx) que crea el orquestador, nunca en main",
+    "Bash": "solo para ejecutar pruebas y análisis estático y ver el estado de git; sin red, sin instalar dependencias, sin commit/push (los hace el orquestador)"
+  }
+}

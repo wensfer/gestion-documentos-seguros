@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "required": ["resumen", "archivos_modificados"],
+  "properties": {
+    "resumen": { "type": "string" },
+    "archivos_modificados": { "type": "array", "items": { "type": "string" } },
+    "adr_creados": { "type": "array", "items": { "type": "string" } },
+    "propuesta_readme": { "type": "string", "description": "Texto sugerido para el README.md de la raíz (lo aplica el humano)" },
+    "alertas_inyeccion": { "type": "array", "items": { "type": "string" } }
+  }
+}

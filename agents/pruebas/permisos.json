@@ -1,0 +1,16 @@
+{
+  "rol": "pruebas",
+  "modelo": "sonnet",
+  "presupuesto_usd": 4,
+  "modo_permisos": "acceptEdits",
+  "herramientas": ["Read", "Glob", "Grep", "Write", "Edit", "Bash"],
+  "escritura": ["^tests/(unit|integration)/"],
+  "escritura_prohibida": ["^src/", "^features/", "^docs/", "^agents/", "^\\.github/"],
+  "motivo_prohibicion": "el agente de pruebas no corrige el código que evalúa ni cambia los escenarios aprobados",
+  "comandos": ["php artisan test", "vendor/bin/phpunit", "npx cucumber-js", "git diff", "git log", "git status"],
+  "justificacion": {
+    "Read/Glob/Grep": "lee el código, los criterios de aceptación y los escenarios para buscar casos sin probar",
+    "Write/Edit": "solo agrega pruebas PHPUnit en tests/unit y tests/integration; no puede tocar el código de producción (así no 'arregla' el código para que pase)",
+    "Bash": "solo ejecuta las pruebas (PHPUnit y Cucumber) y consulta el diff"
+  }
+}

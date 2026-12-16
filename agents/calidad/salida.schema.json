@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "required": ["veredicto", "motivo", "metricas", "observaciones"],
+  "properties": {
+    "veredicto": { "enum": ["APROBADO", "RECHAZADO"] },
+    "motivo": { "type": "string" },
+    "metricas": {
+      "type": "array",
+      "items": { "type": "object", "required": ["id", "resultado", "umbral", "estado"], "properties": { "id": { "type": "string" }, "resultado": { "type": ["number", "null"] }, "umbral": { "type": "string" }, "estado": { "enum": ["CUMPLE", "NO_CUMPLE", "SIN_DATOS"] }, "comentario": { "type": "string" } } }
+    },
+    "observaciones": { "type": "array", "items": { "type": "string" }, "description": "Problemas de mantenibilidad del diff (duplicación, complejidad, nombres, pruebas débiles)" },
+    "observaciones_para_desarrollador": { "type": "array", "items": { "type": "string" } },
+    "alertas_inyeccion": { "type": "array", "items": { "type": "string" } }
+  }
+}

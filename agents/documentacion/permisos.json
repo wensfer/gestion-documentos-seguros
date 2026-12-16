@@ -1,0 +1,15 @@
+{
+  "rol": "documentacion",
+  "modelo": "sonnet",
+  "presupuesto_usd": 3,
+  "modo_permisos": "acceptEdits",
+  "herramientas": ["Read", "Glob", "Grep", "Edit", "Write"],
+  "escritura": ["^docs/"],
+  "escritura_prohibida": ["^docs/calidad/umbrales\\.json$", "^docs/reflexion\\.md$", "^docs/bitacora-ia\\.md$"],
+  "motivo_prohibicion": "los umbrales los aprueba el humano; la reflexión y la bitácora son del estudiante",
+  "comandos": [],
+  "justificacion": {
+    "Read/Glob/Grep": "lee el código integrado, las historias y la evidencia para documentar",
+    "Edit/Write": "solo en docs/ (trazabilidad, ADR, README técnico); el README de la raíz lo propone en su salida y lo aplica el humano"
+  }
+}

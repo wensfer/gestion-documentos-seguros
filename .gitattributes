@@ -1,0 +1,3 @@
+# Las definiciones generadas se comparan byte a byte en el pipeline
+.claude/agents/*.md text eol=lf
+agents/**/*.md text eol=lf

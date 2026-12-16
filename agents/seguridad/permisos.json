@@ -1,0 +1,12 @@
+{
+  "rol": "seguridad",
+  "modelo": "opus",
+  "presupuesto_usd": 4,
+  "modo_permisos": "default",
+  "herramientas": ["Read", "Glob", "Grep"],
+  "escritura": [],
+  "comandos": [],
+  "justificacion": {
+    "Read/Glob/Grep": "revisa el diff, el código, los reportes SAST/SCA y el modelo de amenazas. Solo lectura: un revisor que puede escribir podría 'arreglar' y aprobar su propio arreglo, o ser usado por una inyección de prompt para modificar el código"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "rol": "calidad",
+  "modelo": "sonnet",
+  "presupuesto_usd": 3,
+  "modo_permisos": "default",
+  "herramientas": ["Read", "Glob", "Grep"],
+  "escritura": [],
+  "comandos": [],
+  "justificacion": {
+    "Read/Glob/Grep": "lee las métricas que midió el orquestador (reports/agentes/<HU>/) y los umbrales. Solo lectura: no puede cambiar los umbrales ni volver a medir 'a su favor'"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "required": ["veredicto", "motivo", "hallazgos", "controles_verificados", "alertas_inyeccion"],
+  "properties": {
+    "veredicto": { "enum": ["APROBADO", "RECHAZADO"] },
+    "motivo": { "type": "string" },
+    "hallazgos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "severidad", "titulo", "archivo", "descripcion", "recomendacion", "fuente"],
+        "properties": {
+          "id": { "type": "string", "description": "SEC-<HU>-<n>" },
+          "severidad": { "enum": ["CRITICA", "ALTA", "MEDIA", "BAJA", "INFORMATIVA"] },
+          "titulo": { "type": "string" },
+          "archivo": { "type": "string" }, "linea": { "type": "integer" },
+          "cwe": { "type": "string" }, "owasp_top10": { "type": "string" }, "asvs": { "type": "string" }, "stride": { "type": "string" },
+          "fuente": { "enum": ["REVISION_MANUAL", "SAST", "SCA", "DAST", "SECRETOS"] },
+          "es_falso_positivo": { "type": "boolean" },
+          "descripcion": { "type": "string" }, "recomendacion": { "type": "string" }
+        }
+      }
+    },
+    "controles_verificados": { "type": "array", "items": { "type": "object", "properties": { "control": { "type": "string" }, "estado": { "enum": ["CUMPLE", "NO_CUMPLE", "NO_APLICA"] }, "evidencia": { "type": "string" } } } },
+    "alertas_inyeccion": { "type": "array", "items": { "type": "string" } }
+  }
+}
