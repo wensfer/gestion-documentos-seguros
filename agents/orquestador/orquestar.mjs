@@ -19,7 +19,7 @@
 // Opciones: --max-iteraciones 3, --solo-mediciones (repite las mediciones), --modelo-revisores sonnet
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync, readdirSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { homedir } from 'node:os'
 
@@ -224,13 +224,14 @@ function medir () {
   log('▶ Mediciones con herramientas (PHPUnit, Cucumber, PHPStan, ESLint, Semgrep, SCA, jscpd)')
   const r = (f) => join(REP, f)
 
-  writeFileSync(r('diff.patch'), git('diff', `${estado.base}..HEAD`, '--', '.', ':(exclude)evidencia', ':(exclude)reports').salida)
+  // Solo los cambios de la rama respecto de main (si se integró main en la rama, no aparecen sus cambios).
+  writeFileSync(r('diff.patch'), git('diff', 'main...HEAD', '--', '.', ':(exclude)evidencia', ':(exclude)reports').salida)
 
   const phpunit = ejecutar('php', ['artisan', 'test', '--log-junit', r('junit.xml')], { cwd: BACKEND })
   writeFileSync(r('phpunit.txt'), redactar(phpunit.salida.slice(-6000)))
 
   const tags = HU === 'HU-012' ? TAG : `${TAG} or @HU-012`
-  const bdd = ejecutar('node', [join(RAIZ, 'node_modules', '@cucumber', 'cucumber', 'bin', 'cucumber.js'), '--tags', tags, '--format', `json:${r('cucumber.json')}`, '--format', 'summary'], { cwd: RAIZ })
+  const bdd = ejecutar('node', [join(RAIZ, 'node_modules', '@cucumber', 'cucumber', 'bin', 'cucumber.js'), '--tags', tags, '--format', `json:${relative(RAIZ, r('cucumber.json')).replace(/\\/g, '/')}`, '--format', 'summary'], { cwd: RAIZ })
   writeFileSync(r('cucumber.txt'), redactar(bdd.salida.slice(-6000)))
 
   writeFileSync(r('phpstan.json'), ejecutar('php', ['vendor/bin/phpstan', 'analyse', '--no-progress', '--memory-limit=1G', '--error-format=json'], { cwd: BACKEND }).salida.replace(/^[^{]*/, ''))
@@ -341,12 +342,18 @@ function prepararRama () {
 async function cicloRevision (observacionesIniciales = []) {
   let observaciones = observacionesIniciales
   while (estado.iteracion < MAX_ITER) {
-    estado.iteracion += 1
-    estado.etapa = 'desarrollo'
-    guardarEstado()
-
-    const dev = await ejecutarAgente('desarrollador', tareaDesarrollador(observaciones))
-    commitDe('desarrollador', dev.mensaje_commit)
+    // Reanudación: si la revisión de esta iteración se interrumpió, el desarrollador ya entregó (hay commit):
+    // se repiten las mediciones y la revisión, sin volver a ejecutar al desarrollador.
+    const reanudar = estado.etapa === 'revision' && (estado.commits ?? []).some((c) => c.rol === 'desarrollador' && c.iteracion === estado.iteracion)
+    if (reanudar) {
+      log(`↻ Se reanuda la revisión de la iteración ${estado.iteracion} (la entrega del desarrollador ya está versionada).`)
+    } else {
+      estado.iteracion += 1
+      estado.etapa = 'desarrollo'
+      guardarEstado()
+      const dev = await ejecutarAgente('desarrollador', tareaDesarrollador(observaciones))
+      commitDe('desarrollador', dev.mensaje_commit)
+    }
 
     medir()
     estado.etapa = 'revision'
@@ -385,7 +392,7 @@ async function cicloRevision (observacionesIniciales = []) {
 }
 
 function escribirResumen () {
-  const filas = estado.ejecuciones.map((e) => `| ${e.n} | ${e.iteracion} | ${e.rol} | ${e.veredicto ?? 'entregó'} | ${e.segundos} s | ${e.costo_usd ?? '—'} | [${e.archivo}](${e.archivo}) |`)
+  const filas = estado.ejecuciones.map((e) => `| ${e.n} | ${e.iteracion} | ${e.rol} | ${e.anulada ? `~~${e.veredicto ?? 'entregó'}~~ (anulada: ${e.anulada})` : (e.veredicto ?? 'entregó')} | ${e.segundos} s | ${e.costo_usd ?? '—'} | [${e.archivo}](${e.archivo}) |`)
   const commits = (estado.commits ?? []).map((c) => `- \`${c.sha}\` (${c.rol}, iteración ${c.iteracion}): ${c.titulo}`)
   const humanas = estado.decisiones_humanas.map((d) => `- ${d.fecha} — **${d.decision.toUpperCase()}** por ${d.persona}: ${d.justificacion}`)
   writeFileSync(join(EVID, 'README.md'), `# Evidencia de ${HU} — ciclo de agentes
@@ -443,6 +450,15 @@ async function decisionHumana () {
 
 async function main () {
   log(`════ Ciclo de agentes para ${HU} ════`)
+  const anular = opcion('--anular-ejecucion')
+  if (anular) {
+    const [num, ...motivo] = anular.split(':')
+    const e = estado.ejecuciones.find((x) => x.n === num)
+    if (!e) salir(`No existe la ejecución ${num}`)
+    e.anulada = motivo.join(':').trim() || 'anulada'
+    log(`⊘ Ejecución ${num} (${e.rol}) anulada: ${e.anulada}`)
+    guardarEstado()
+  }
   if (bandera('--solo-mediciones')) { prepararRama(); medir(); escribirResumen(); return }
 
   if (estado.etapa === 'inicio' || estado.etapa === 'desarrollo' || estado.etapa === 'revision') {
