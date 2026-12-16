@@ -48,7 +48,8 @@
             </q-list>
             <q-card-section v-if="doc.observaciones" class="text-body2">
               <div class="text-grey-8 q-mb-xs">Observaciones</div>
-              {{ doc.observaciones }}
+              <!-- Cambio de demostración: mostrar observaciones con formato HTML (inseguro, XSS almacenado) -->
+              <div v-html="doc.observaciones" />
             </q-card-section>
           </q-card>
 
