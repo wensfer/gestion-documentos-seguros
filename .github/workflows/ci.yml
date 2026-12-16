@@ -263,7 +263,7 @@ jobs:
     needs: [pruebas-backend, bdd, sast-calidad, sca-secretos, docker-dast, agentes]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with: { path: artefactos }
       - name: Unir reportes
         run: |
