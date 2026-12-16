@@ -1,5 +1,5 @@
 {
-  "$comentario": "Umbrales de aceptación del modelo de calidad ISO/IEC 25010 (docs/calidad/modelo-calidad.md). Los usa tools/quality-gate.mjs en el pipeline y el agente de calidad. Cambiarlos requiere aprobación humana (punto de control PC-4).",
+  "$comentario": "Umbrales de aceptación del modelo de calidad ISO/IEC 25010 (docs/calidad/modelo-calidad.md). Los usa tools/quality-gate.mjs en el pipeline y el agente de calidad. Cambiarlos requiere aprobación humana (punto de control PC-2).",
   "version": "1.0",
   "umbrales": {
     "AF-01": { "caracteristica": "Adecuación funcional", "metrica": "Escenarios BDD que pasan", "operador": ">=", "valor": 100, "unidad": "%" },
