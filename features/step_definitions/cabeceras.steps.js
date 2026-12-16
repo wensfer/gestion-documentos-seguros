@@ -27,5 +27,7 @@ Then('la respuesta no trae la cabecera {string}', function (cabecera) {
 });
 
 Then('la respuesta no trae la cabecera {string} con {string}', function (cabecera, valor) {
-  assert.notEqual(this.respuesta.headers.get(cabecera), valor);
+  // HU-021 RN-03: la cabecera no debe estar; otro valor (p. ej. SAMEORIGIN) también bloquearía la SPA.
+  const recibido = this.respuesta.headers.get(cabecera);
+  assert.equal(recibido, null, `${cabecera} no debe estar (ni con "${valor}"), pero vino "${recibido}"`);
 });

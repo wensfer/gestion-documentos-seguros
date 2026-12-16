@@ -2,8 +2,6 @@
 
 namespace App\Providers;
 
-use App\Http\Middleware\CabecerasSeguridad;
-use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -25,9 +23,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // HU-021: el primero de la pila global, para cubrir también las respuestas de error.
-        $this->app->make(Kernel::class)->prependMiddleware(CabecerasSeguridad::class);
-
         $this->fijarFechaDePrueba();
 
         // RNF-03: el monitor de disponibilidad consulta GET /up cada minuto. Laravel
