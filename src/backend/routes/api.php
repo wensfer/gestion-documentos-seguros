@@ -20,7 +20,8 @@ use Illuminate\Support\Facades\Route;
 | asignados) los aplica App\Policies\DocumentoPolicy.
 */
 
-Route::post('/login', [AuthController::class, 'login'])->name('login');
+// throttle:login-ip (AppServiceProvider): límite por IP, además del bloqueo por correo (HU-012, HU-020).
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login-ip')->name('login');
 
 // RegistrarAccesoDenegado (HU-020) va antes que "activo" y "rol" para ver todos los 403 del grupo.
 Route::middleware(['auth:sanctum', RegistrarAccesoDenegado::class, 'activo'])->group(function () {

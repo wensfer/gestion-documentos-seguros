@@ -30,6 +30,9 @@ class AuthController extends Controller
 
     public const BLOQUEO_SEGUNDOS = 900;
 
+    /** Peticiones de inicio de sesión por minuto desde una misma IP (HU-020). */
+    public const MAX_PETICIONES_IP = 30;
+
     public function __construct(private RegistroEventosSeguridadService $eventos) {}
 
     public function login(Request $request): JsonResponse
