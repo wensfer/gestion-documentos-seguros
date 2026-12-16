@@ -75,7 +75,7 @@ Estado: **Mitigado** (control implementado y verificado con prueba), **Parcial**
 
 | ID | STRIDE | Amenaza | P | I | Riesgo | Control de mitigación | Estado / evidencia |
 |---|---|---|---|---|---|---|---|
-| T-05 | **S**poofing | Fuerza bruta o *credential stuffing* contra `/api/login` | 3 | 3 | 9 Alto | 5 intentos fallidos por correo → bloqueo 15 min (`RateLimiter`); mensaje genérico; contraseñas ≥ 8 con letras y números | Mitigado · `AuthController.php:40-56`, BDD-012-09, BDD-020-03 |
+| T-05 | **S**poofing | Fuerza bruta o *credential stuffing* contra `/api/login` | 3 | 3 | 9 Alto | 5 intentos fallidos por correo → bloqueo 15 min (`RateLimiter`); mensaje genérico; contraseñas ≥ 8 con letras y números; límite de 30 peticiones por minuto e IP en `/login` (HU-020) | Mitigado · `AuthController.php:40-56`, BDD-012-09, BDD-020-03 |
 | T-06 | **S**poofing | Enumeración de usuarios por mensajes distintos | 2 | 2 | 4 Medio | Mismo mensaje para correo inexistente, clave errónea o usuario inactivo | Mitigado · `AuthController.php:52-56`, BDD-012-02 |
 | T-07 | **S**poofing | Token robado sigue funcionando tras cambiar la contraseña | 2 | 3 | 6 Alto | Expiración 8 h; al cambiar contraseña se revocan los demás tokens; "cerrar todas las sesiones"; desactivar usuario revoca tokens | Mitigado · HU-022, `EstadoUsuarioService.php:46`, `config/sanctum.php:54` |
 | T-08 | **E**levation of privilege | Un SEG llama directo a la API para operar como ADM | 3 | 3 | 9 Alto | Middleware `rol:` en rutas y `DocumentoPolicy` por documento; la interfaz no es el control | Mitigado · `routes/api.php:32,68`, `DocumentoPolicy.php`, BDD-012-06, `tests/unit/DocumentoPolicyTest.php` |
@@ -87,7 +87,7 @@ Estado: **Mitigado** (control implementado y verificado con prueba), **Parcial**
 | T-14 | **R**epudiation | No hay rastro de intentos de acceso fallidos ni de accesos denegados | 3 | 2 | 6 Alto | Registro de eventos de seguridad (LOGIN_EXITOSO/FALLIDO/BLOQUEADO, ACCESO_DENEGADO) sin contraseñas; consulta solo ADM | Mitigado · HU-020 (implementada por los agentes) |
 | T-15 | **I**nformation disclosure | Errores con traza, SQL o rutas internas en producción | 2 | 2 | 4 Medio | `APP_DEBUG=false` en Docker/producción; errores JSON con mensaje y código propios | Mitigado · `bootstrap/app.php`, `docker-compose.yml` |
 | T-16 | **I**nformation disclosure | Datos personales en respuestas o logs (contraseña, CI, tokens) | 2 | 3 | 6 Alto | `password` oculto y con hash bcrypt; Resources explícitos; logs sin cuerpo de petición | Mitigado · `User.php:49-60`, BDD-001-07, HU-020 RN-02 |
-| T-17 | **D**enial of service | Peticiones costosas (listas enormes, búsquedas) agotan la API | 2 | 2 | 4 Medio | Paginación con tope, validación de longitudes; prueba de carga k6 con umbral p95 | Parcial · `FiltroDocumentosRequest.php`, `tests/performance/` (falta rate limiting global: riesgo aceptado para uso interno) |
+| T-17 | **D**enial of service | Peticiones costosas (listas enormes, búsquedas) agotan la API | 2 | 2 | 4 Medio | Paginación con tope, validación de longitudes; prueba de carga k6 con umbral p95 | Parcial · `FiltroDocumentosRequest.php`, `tests/performance/` (solo `/login` tiene límite por IP, HU-020; falta rate limiting global: riesgo aceptado para uso interno) |
 | T-18 | **D**enial of service | Subidas grandes llenan el disco | 2 | 2 | 4 Medio | Máx. 10 MB por archivo (`client_max_body_size 14m`, validación); volumen dedicado | Parcial · aceptado: uso interno y autenticado |
 
 ### D1/D2 · Datos (PostgreSQL y copias digitales)

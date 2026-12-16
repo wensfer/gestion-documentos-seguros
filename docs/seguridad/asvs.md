@@ -97,7 +97,7 @@ Estado: **C** = Cumple · **NC** = No cumple · **NA** = No aplica. La evidencia
 | 7.1.1 | No se registran credenciales ni tokens de sesión | C | HU-020 RN-02: el evento guarda correo, IP y resultado, nunca la contraseña; BDD-020-04 |
 | 7.1.2 | No se registran otros datos sensibles | C | Los logs de Laravel no incluyen cuerpos de petición |
 | 7.1.3 *L2* | Se registran eventos de seguridad (login, fallos, accesos denegados) | C | HU-020: LOGIN_EXITOSO, LOGIN_FALLIDO, LOGIN_BLOQUEADO, ACCESO_DENEGADO |
-| 7.1.4 *L2* | Cada evento tiene información para investigar (quién, cuándo, desde dónde) | C | HU-020: usuario/correo, IP, agente de usuario, fecha |
+| 7.1.4 *L2* | Cada evento tiene información para investigar (quién, cuándo, desde dónde) | C | HU-020: usuario/correo, IP, método, ruta, fecha |
 | 7.2.1 *L2* | Se registran las decisiones de autenticación | C | HU-020 BDD-020-01 a 03 |
 | 7.2.2 *L2* | Se registran las fallas de control de acceso | C | HU-020 BDD-020-05 |
 | 7.3.1 *L2* | Codificación del log contra inyección | C | Eventos en tabla con columnas tipadas, no en texto concatenado |
@@ -116,7 +116,7 @@ Estado: **C** = Cumple · **NC** = No cumple · **NA** = No aplica. La evidencia
 | 8.3.1 | Datos sensibles en el cuerpo o cabeceras, no en la URL | C | Los filtros de búsqueda son de documentos (no credenciales); el token va en cabecera |
 | 8.3.4 | Se identifican los datos sensibles y se protegen | C | PRD sección 8 (datos personales); Resources explícitos sin `password`/`remember_token` (`User.php:49`) |
 | 8.3.5 *L2* | Se audita el acceso a datos sensibles | C | Historial (HU-010) + eventos de seguridad (HU-020) |
-| 8.3.x | Retención y borrado de datos | NC | No hay política automática de retención (los documentos no se eliminan: PRD RN). Pendiente |
+| 8.3.x | Retención y borrado de datos | NC | Los eventos de seguridad se depuran a diario (365 días por defecto, HU-020); no hay política de retención para el resto de los datos (los documentos no se eliminan: PRD RN). Pendiente |
 
 ## Resumen
 
