@@ -9,6 +9,14 @@ Sistema web que centraliza los documentos de seguros (pólizas, certificados, do
 
 El Proyecto Final agrega al sistema del Segundo Parcial: arquitectura documentada (C4, ADR, OpenAPI), análisis de seguridad (STRIDE, ASVS, OWASP Top 10 y LLM Top 10, SAST/SCA/DAST/secretos), modelo de calidad ISO/IEC 25010, pirámide de pruebas completa, pipeline CI/CD con *quality gate* y un **sistema de agentes de IA** que controla el ciclo de vida de cada historia con revisión independiente y aprobación humana.
 
+## Resumen para la revisión
+
+| Qué | Resultado | Documento |
+|---|---|---|
+| **OWASP Top 10** | 90/100 (autoevaluación) | [`RESUMEN-OWASP.md`](docs/seguridad/RESUMEN-OWASP.md) |
+| **ISO/IEC 25010** | 91 % (autoevaluación); 15 de 15 métricas cumplen | [`RESUMEN-ISO-25010.md`](docs/calidad/RESUMEN-ISO-25010.md) |
+| **Diagrama C4** | Contexto, contenedores y componentes | [`c4.md`](docs/arquitectura/c4.md) |
+
 ## Mapa de la entrega
 
 | Punto del enunciado | Dónde está |
