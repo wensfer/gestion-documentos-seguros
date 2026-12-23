@@ -44,7 +44,7 @@ jobs:
           php artisan test --coverage-clover ../../reports/coverage.xml --log-junit ../../reports/junit.xml --coverage-text
       - name: Umbrales AF-02 y FI-01
         run: node tools/quality-gate.mjs --solo AF-02,FI-01
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: reportes-pruebas-backend, path: reports/ }
 
@@ -85,7 +85,7 @@ jobs:
       - name: Umbral AF-01
         if: always()
         run: node tools/quality-gate.mjs --solo AF-01
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: reportes-bdd, path: reports/ }
 
@@ -124,7 +124,7 @@ jobs:
         uses: SonarSource/sonarqube-scan-action@v5
       - name: Umbrales MA-01, MA-02, MA-03 y SE-01
         run: node tools/quality-gate.mjs --solo MA-01,MA-02,MA-03,SE-01
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: reportes-sast-calidad, path: reports/ }
 
@@ -162,7 +162,7 @@ jobs:
             --redact --report-format json --report-path /repo/reports/gitleaks.json --exit-code 0
       - name: Umbrales SE-02 y SE-03
         run: node tools/quality-gate.mjs --solo SE-02,SE-03
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: reportes-sca-secretos, path: reports/ }
 
@@ -265,7 +265,7 @@ jobs:
       - name: Registros del sistema si algo falló
         if: failure()
         run: docker compose logs --tail=200
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: reportes-docker-dast, path: reports/ }
 
@@ -304,6 +304,6 @@ jobs:
         run: |
           echo "Una o más etapas fallaron: ${{ join(needs.*.result, ', ') }}"
           exit 1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: quality-gate, path: reports/quality-gate.json }
